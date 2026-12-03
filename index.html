@@ -128,6 +128,13 @@ HTML
             padding: 6px 16px;
             font-size: 0.85rem;
         }
+        .btn-danger {
+            background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+            border-color: #ef4444;
+            box-shadow: none;
+            padding: 6px 16px;
+            font-size: 0.82rem;
+        }
         .top-back-btn {
             position: absolute;
             top: 10px;
@@ -439,6 +446,7 @@ HTML
             <button type="button" class="btn" onclick="openSeasonMenu()">O'YINNI BOSHLASH</button>
             <button type="button" class="btn btn-secondary" onclick="openShop()">🛒 NINJA DO'KONI</button>
             <button type="button" class="btn btn-secondary" onclick="openAchievements()">🏆 YUTUQLAR</button>
+            <button type="button" class="btn btn-danger" onclick="resetAllProgress()">🔄 YANGIDAN BOSHLASH</button>
         </div>
     </div>
 
@@ -474,6 +482,7 @@ HTML
         <h1 style="font-size: 1.5rem; margin-top: 25px; margin-bottom: 4px;">YUTUQLAR 🏆</h1>
         <p>O'yindagi yutuqlaringiz va mukofotlar</p>
         <div class="achievement-grid" id="achievementGrid"></div>
+        <button type="button" class="btn btn-danger" onclick="resetAllProgress()">🔄 YUTUQ VA BOSQICHLARNI NOLGA TUSHIRISH</button>
     </div>
 
     <div id="winScreen" class="screen hidden">
@@ -651,7 +660,6 @@ HTML
         g.fillRect(0, 0, 64, 64);
 
         if (kind === 'ninja') {
-            // Shinobi portreti (rangiga mos)
             g.fillStyle = colorA;
             g.beginPath();
             g.roundRect(14, 34, 36, 24, 8);
@@ -672,7 +680,6 @@ HTML
             g.fillRect(24, 25, 5, 3);
             g.fillRect(35, 25, 5, 3);
         } else if (kind === 'spring_tree') {
-            // Bahor daraxti
             g.fillStyle = "#78350f";
             g.fillRect(28, 34, 8, 22);
             g.fillStyle = "#16a34a";
@@ -688,7 +695,6 @@ HTML
             g.fillRect(26, 18, 4, 4);
             g.fillRect(36, 22, 4, 4);
         } else {
-            // Bosqich / Mavsum kirish tog' manzarasi
             g.fillStyle = colorA;
             g.fillRect(0, 0, 64, 42);
             g.fillStyle = colorB;
@@ -816,8 +822,10 @@ HTML
         {
             id: 'up_speed',
             name: "Tezlik & Vaqt",
-            coinCost: 12,
-            becoCost: 1,
+            baseCoin: 12,
+            baseBeco: 1,
+            coinCost: parseInt(localStorage.getItem('up_speed_coin')) || 12,
+            becoCost: parseInt(localStorage.getItem('up_speed_beco')) || 1,
             level: parseInt(localStorage.getItem('up_speed_lvl')) || 0,
             maxLevel: 4,
             desc: "Yurish, dash va sekund tiklanishini tezlashtiradi",
@@ -826,8 +834,10 @@ HTML
         {
             id: 'up_shuriken',
             name: "Syuriken Tezligi",
-            coinCost: 15,
-            becoCost: 1,
+            baseCoin: 15,
+            baseBeco: 1,
+            coinCost: parseInt(localStorage.getItem('up_shuriken_coin')) || 15,
+            becoCost: parseInt(localStorage.getItem('up_shuriken_beco')) || 1,
             level: parseInt(localStorage.getItem('up_shuriken_lvl')) || 0,
             maxLevel: 4,
             desc: "Syuriken otish tezligi, parvozi va kuchini oshiradi",
@@ -836,8 +846,10 @@ HTML
         {
             id: 'up_jump',
             name: "Sakrash Kuchi",
-            coinCost: 12,
-            becoCost: 1,
+            baseCoin: 12,
+            baseBeco: 1,
+            coinCost: parseInt(localStorage.getItem('up_jump_coin')) || 12,
+            becoCost: parseInt(localStorage.getItem('up_jump_beco')) || 1,
             level: parseInt(localStorage.getItem('up_jump_lvl')) || 0,
             maxLevel: 4,
             desc: "Sakrash balandligi va qo'sh sakrash kuchini oshiradi",
@@ -884,6 +896,63 @@ HTML
         { id: 'ach_rich', name: "Boy Ninja", desc: "Jami 30 ta oltin yig'ing", unlocked: localStorage.getItem('ach_rich') === 'true' },
         { id: 'ach_master', name: "Master Ninja", desc: "Barcha 10 ta mavsumni yakunlang", unlocked: localStorage.getItem('ach_master') === 'true' }
     ];
+
+    function resetAllProgress() {
+        if (!confirm("Barcha yutuqlar, ochilgan bosqichlar, oltinlar, Beco va kuchaytirishlar nolga tushsinmi? Hammasini boshidan boshlaysiz!")) {
+            return;
+        }
+
+        [
+            'ninjaMaxUnlockedLevel',
+            'ninjaMaxUnlockedSeason',
+            'ninjaTotalCoins',
+            'ninjaTotalBeco',
+            'ninjaEquippedId',
+            'ninja_red_unlocked',
+            'ninja_yellow_unlocked',
+            'up_speed_lvl',
+            'up_speed_coin',
+            'up_speed_beco',
+            'up_shuriken_lvl',
+            'up_shuriken_coin',
+            'up_shuriken_beco',
+            'up_jump_lvl',
+            'up_jump_coin',
+            'up_jump_beco',
+            'ach_first_lvl',
+            'ach_first_boss',
+            'ach_rich',
+            'ach_master'
+        ].forEach(function(k) {
+            localStorage.removeItem(k);
+        });
+
+        savedMaxLevel = 1;
+        savedMaxSeason = 1;
+        totalGlobalCoins = 0;
+        totalGlobalBeco = 0;
+        equippedNinjaId = 'ninja_blue';
+        currentSeason = 1;
+        currentLevelIndex = 1;
+
+        ninjaCharacters.forEach(function(n) {
+            n.unlocked = (n.becoCost === 0);
+        });
+
+        upgradeItems.forEach(function(u) {
+            u.level = 0;
+            u.coinCost = u.baseCoin;
+            u.becoCost = u.baseBeco;
+        });
+
+        achievements.forEach(function(a) {
+            a.unlocked = false;
+        });
+
+        playSound('coin');
+        backToMainMenu();
+        showNotice("🔄 Hamma yutuq va bosqichlar nolga tushdi! Yangidan boshlandi.");
+    }
 
     var seasonCounts = [5, 10, 10, 15, 15, 20, 20, 25, 25, 30];
 
@@ -1041,7 +1110,6 @@ HTML
         enemies = [];
         boss = null;
 
-        // Asosiy tog' yer yo'li (bemalol yurish uchun) + tog' pog'onalari
         var cursorX = 0;
         var stepIdx = 0;
         while (cursorX < worldWidth) {
@@ -1063,12 +1131,11 @@ HTML
 
             cursorX += segW;
             if (!isBossLevel && cursorX < worldWidth - 260) {
-                cursorX += 58; // kichik tog' ariqchasi, qahramon bemalol sakrab/yurib o'ta oladi
+                cursorX += 58;
             }
             stepIdx++;
         }
 
-        // Yuqori tog' qoyalari va ko'priklar
         var platCount = isBossLevel ? 4 : 9;
         for (var p = 0; p < platCount; p++) {
             var px = isBossLevel ? (240 + p * 310) : (250 + p * 235);
@@ -1083,7 +1150,6 @@ HTML
             });
         }
 
-        // Sirli Beco yashirish joylari (3 ta yashirin g'or/tokcha)
         totalBecoInLevel = 3;
         becoCollected = 0;
         var spotOffsets = [0.22, 0.52, 0.80];
@@ -1132,8 +1198,6 @@ HTML
             spikes.push({ x: spX, y: spGroundY - 14, w: 28, h: 14 });
         }
 
-        // Bosqich va mavsumga qarab kuchayuvchi qurolli dushmanlar:
-        // spearman (nayza), swordsman (qilich), shooter (syuriken)
         var weaponPower = seasonIdx + lvlIdx * 0.35;
         var enemyCount = isBossLevel ? 1 : Math.min(7, 3 + Math.floor(lvlIdx / 2));
         var roles = ['spearman', 'swordsman', 'shooter'];
@@ -1436,6 +1500,8 @@ HTML
                             localStorage.setItem(u.id + '_lvl', u.level);
                             u.coinCost = Math.round(u.coinCost * 1.45);
                             u.becoCost += 1;
+                            localStorage.setItem(u.id + '_coin', u.coinCost);
+                            localStorage.setItem(u.id + '_beco', u.becoCost);
                             playSound('coin');
                             renderShopItems();
                         } else {
@@ -1718,7 +1784,6 @@ HTML
             }
         });
 
-        // Qurolli dushmanlar harakati va hujumi (nayza, qilich, syuriken)
         enemies.forEach(function(en) {
             if (!en.alive) return;
             en.x += en.vx;
@@ -1727,7 +1792,6 @@ HTML
 
             var dirToP = (player.x + player.w / 2 < en.x + en.w / 2) ? -1 : 1;
 
-            // Nayza yoki qilich qurol zonasi
             if (en.role === 'spearman') {
                 var spearBox = {
                     x: dirToP > 0 ? en.x + en.w : en.x - en.spearLen,
@@ -1780,7 +1844,6 @@ HTML
             }
         });
 
-        // Dushman syurikenlari
         for (var epIdx = enemyProjectiles.length - 1; epIdx >= 0; epIdx--) {
             var ep = enemyProjectiles[epIdx];
             ep.x += ep.vx;
@@ -1795,7 +1858,6 @@ HTML
             }
         }
 
-        // O'yinchi syurikenlari
         var shurikenDmg = 1 + Math.floor(getUpgradeLevel('up_shuriken') / 2);
         for (var k = shurikens.length - 1; k >= 0; k--) {
             var sh = shurikens[k];
@@ -2018,7 +2080,6 @@ HTML
             ctx.closePath();
             ctx.fill();
 
-            // Kuchayuvchi uzun nayza
             ctx.strokeStyle = "#e2e8f0";
             ctx.lineWidth = 2.5;
             ctx.beginPath();
@@ -2036,7 +2097,6 @@ HTML
             ctx.arc(cx, en.y + 9, 9, 0, Math.PI * 2);
             ctx.fill();
 
-            // Qilich zarbi yoyi
             ctx.strokeStyle = "#fde047";
             ctx.lineWidth = 2.5;
             ctx.beginPath();
@@ -2044,7 +2104,6 @@ HTML
             ctx.lineTo(cx + dirW * (10 + en.slashReach * 0.55), en.y + 12);
             ctx.stroke();
         } else {
-            // Syurikenchi dushman
             ctx.fillStyle = "#312e81";
             ctx.beginPath();
             ctx.roundRect(en.x + 5, en.y + 15, en.w - 10, 17, 4);
