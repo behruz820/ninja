@@ -1,14 +1,12 @@
 HTML
-
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Ninja Game - Ninja Warrior Shop & Chiroyli Rasmlar</title>
+    <title>Ninja Warrior - 3 Shinobi, Beco & Bosslar</title>
     <style>
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -62,15 +60,35 @@ HTML
             font-weight: 900;
             letter-spacing: 2px;
             margin-bottom: 6px;
-            background: linear-gradient(to right, #38bdf8, #818cf8, #f43f5e);
+            background: linear-gradient(to right, #38bdf8, #facc15, #ef4444);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 2px 10px rgba(56, 189, 248, 0.3);
         }
         p {
             color: #94a3b8;
             margin-bottom: 10px;
             font-size: 0.85rem;
+        }
+        .hero-picker {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .hero-chip {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            padding: 7px 14px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 800;
+            transition: 0.15s;
+        }
+        .hero-chip.active {
+            transform: translateY(-2px);
+            box-shadow: 0 0 14px rgba(255, 255, 255, 0.18);
         }
         .btn {
             background: linear-gradient(135deg, #2563eb, #1d4ed8);
@@ -115,7 +133,6 @@ HTML
             background: #38bdf8;
             color: #020617;
         }
-
         .menu-btn-group {
             display: flex;
             gap: 8px;
@@ -123,7 +140,6 @@ HTML
             justify-content: center;
             margin-top: 5px;
         }
-
         .season-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -168,7 +184,6 @@ HTML
             font-size: 0.72rem;
             color: #94a3b8;
         }
-
         .level-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
@@ -202,7 +217,6 @@ HTML
             background: #450a0a;
             color: #fca5a5;
         }
-
         .shop-tabs {
             display: flex;
             gap: 10px;
@@ -223,7 +237,6 @@ HTML
             border-color: #38bdf8;
             color: #ffffff;
         }
-
         .shop-container {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -252,7 +265,6 @@ HTML
             border: 2px solid #38bdf8;
             background: #020617;
         }
-
         .achievement-grid {
             display: grid;
             grid-template-columns: repeat(1, 1fr);
@@ -273,20 +285,27 @@ HTML
             align-items: center;
             text-align: left;
         }
-
         #hud {
             position: absolute;
-            top: 12px; left: 15px; right: 15px;
+            top: 10px; left: 12px; right: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
             font-weight: bold;
-            font-size: 0.8rem;
+            font-size: 0.76rem;
             color: #facc15;
             pointer-events: none;
             z-index: 5;
         }
         #hud button { pointer-events: auto; }
+        .hud-pill {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 4px 9px;
+            border-radius: 8px;
+        }
         #bossHint {
             position: absolute;
             top: 44px;
@@ -297,16 +316,32 @@ HTML
             color: #fef08a;
             padding: 4px 14px;
             border-radius: 20px;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: bold;
             z-index: 5;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        #noticeBanner {
+            position: absolute;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 41, 59, 0.95);
+            border: 1.5px solid #facc15;
+            color: #fef08a;
+            padding: 5px 14px;
+            border-radius: 12px;
+            font-size: 0.76rem;
+            font-weight: bold;
+            z-index: 6;
             pointer-events: none;
             white-space: nowrap;
         }
         #abilityBar {
             position: absolute;
             top: 72px;
-            left: 15px;
+            left: 12px;
             display: flex;
             gap: 8px;
             z-index: 5;
@@ -317,7 +352,7 @@ HTML
             color: #38bdf8;
             padding: 3px 10px;
             border-radius: 12px;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: bold;
         }
         #controls {
@@ -325,37 +360,62 @@ HTML
             bottom: 12px; left: 15px; right: 15px;
             display: flex;
             justify-content: space-between;
+            align-items: flex-end;
             z-index: 5;
+            pointer-events: none;
         }
-        .ctrl-group { display: flex; gap: 8px; }
+        .ctrl-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            pointer-events: auto;
+        }
         .c-btn {
-            width: 48px; height: 48px;
+            width: 52px; height: 52px;
             border-radius: 50%;
-            background: rgba(30, 41, 59, 0.85);
+            background: rgba(30, 41, 59, 0.9);
             border: 2px solid #38bdf8;
             color: white;
-            font-size: 1rem;
+            font-size: 1.05rem;
             font-weight: bold;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             touch-action: manipulation;
+            line-height: 1.05;
+        }
+        .c-btn span {
+            font-size: 0.55rem;
+            margin-top: 2px;
+            opacity: 0.92;
         }
         .c-btn:active { background: #38bdf8; color: #020617; }
-        .action-btn {
-            border-color: #f43f5e;
-            color: #fca5a5;
+        .dash-btn {
+            border-color: #38bdf8;
+            color: #7dd3fc;
         }
-        .action-btn:active { background: #f43f5e; color: #fff; }
+        .dash-btn:active { background: #38bdf8; color: #020617; }
+        .shuriken-btn {
+            border-color: #f43f5e;
+            color: #fda4af;
+        }
+        .shuriken-btn:active { background: #f43f5e; color: #fff; }
+        .jump-btn {
+            border-color: #facc15;
+            color: #fef08a;
+        }
+        .jump-btn:active { background: #facc15; color: #020617; }
     </style>
 </head>
 <body>
 
 <div id="gameBox">
     <div id="mainMenu" class="screen">
-        <h1>NINJA GAME</h1>
-        <p>Professional Ninja Warrior Do'koni va Sarguzashtlar!</p>
+        <h1>NINJA WARRIOR</h1>
+        <p>Qahramonni tanlang: Ko‘k, Qizil yoki Sariq Ninja</p>
+        <div class="hero-picker" id="mainHeroPicker"></div>
         <div class="menu-btn-group">
             <button type="button" class="btn" onclick="openSeasonMenu()">O'YINNI BOSHLASH</button>
             <button type="button" class="btn btn-secondary" onclick="openShop()">🛒 NINJA DO'KONI</button>
@@ -381,9 +441,9 @@ HTML
         <button type="button" class="top-back-btn" onclick="backToMainMenu()">◀ MENYU</button>
         <h1 style="font-size: 1.5rem; margin-top: 25px; margin-bottom: 3px;">NINJA DO'KONI 🛒</h1>
         <p id="shopCoinsText" style="color: #facc15; font-weight: bold; margin-bottom: 6px;">Umumiy Oltinlar: 0</p>
-        
+
         <div class="shop-tabs">
-            <button type="button" id="tabNinjaBtn" class="tab-btn active" onclick="switchShopTab('ninjas')">🥷 NINJALAR</button>
+            <button type="button" id="tabNinjaBtn" class="tab-btn active" onclick="switchShopTab('ninjas')">🥷 3 TA NINJA</button>
             <button type="button" id="tabUpgradeBtn" class="tab-btn" onclick="switchShopTab('upgrades')">⚡ KUCHAYTIRGICHLAR</button>
         </div>
 
@@ -412,13 +472,15 @@ HTML
     </div>
 
     <div id="hud" class="hidden">
-        <button type="button" class="top-back-btn" onclick="backToLevelMenu()" style="position: static; padding: 4px 10px; font-size: 0.8rem;">◀ MENYU</button>
-        <span id="hudLevelText">1-MAVSUM | 1-BOSQICH</span>
-        <span id="hudLivesText" style="color: #f43f5e;">JONLAR: 💖💖💖</span>
-        <span id="hudCoinText">OLTINLAR: 0 / 5</span>
+        <button type="button" class="top-back-btn" onclick="backToLevelMenu()" style="position: static; padding: 4px 10px; font-size: 0.78rem;">◀ MENYU</button>
+        <span class="hud-pill" id="hudLevelText">1-MAVSUM | 1-BOSQICH</span>
+        <span class="hud-pill" id="hudLivesText" style="color: #f43f5e;">JONLAR: 💖💖💖</span>
+        <span class="hud-pill" id="hudCoinText">🪙 0/5</span>
+        <span class="hud-pill" id="hudBecoText" style="color: #38bdf8; border-color: #38bdf8;">📜 BECO: 0/3</span>
     </div>
 
     <div id="bossHint" class="hidden"></div>
+    <div id="noticeBanner" class="hidden"></div>
 
     <div id="abilityBar" class="hidden">
         <span class="ab-badge" id="abDash">⚡ Tezlik (F): Tayyor</span>
@@ -427,13 +489,13 @@ HTML
 
     <div id="controls" class="hidden">
         <div class="ctrl-group">
-            <button type="button" class="c-btn" id="btnLeft">◀</button>
-            <button type="button" class="c-btn" id="btnRight">▶</button>
+            <button type="button" class="c-btn" id="btnLeft" title="Chapga">◀</button>
+            <button type="button" class="c-btn" id="btnRight" title="O'ngga">▶</button>
         </div>
         <div class="ctrl-group">
-            <button type="button" class="c-btn action-btn" id="btnSword" title="Qilich (Q)">⚔️</button>
-            <button type="button" class="c-btn action-btn" id="btnShuriken" title="Sureken (E)">🎯</button>
-            <button type="button" class="c-btn" id="btnJump" style="border-color: #facc15;" title="Sakrash">▲</button>
+            <button type="button" class="c-btn dash-btn" id="btnDash" title="Tezlik (F)">⚡<span>TEZLIK</span></button>
+            <button type="button" class="c-btn shuriken-btn" id="btnShuriken" title="Syuriken (E)">🎯<span>SYURIKEN</span></button>
+            <button type="button" class="c-btn jump-btn" id="btnJump" title="2x Sakrash">▲<span>2X SAKRA</span></button>
         </div>
     </div>
 
@@ -514,17 +576,19 @@ HTML
     var gameoverScreen = document.getElementById('gameoverScreen');
     var hud = document.getElementById('hud');
     var bossHint = document.getElementById('bossHint');
+    var noticeBanner = document.getElementById('noticeBanner');
     var abilityBar = document.getElementById('abilityBar');
     var controls = document.getElementById('controls');
+    var mainHeroPicker = document.getElementById('mainHeroPicker');
     var seasonGrid = document.getElementById('seasonGrid');
     var levelGrid = document.getElementById('levelGrid');
     var shopContainer = document.getElementById('shopContainer');
     var achievementGrid = document.getElementById('achievementGrid');
     var levelMenuTitle = document.getElementById('levelMenuTitle');
-    var levelMenuDesc = document.getElementById('levelMenuDesc');
     var hudLevelText = document.getElementById('hudLevelText');
     var hudLivesText = document.getElementById('hudLivesText');
     var hudCoinText = document.getElementById('hudCoinText');
+    var hudBecoText = document.getElementById('hudBecoText');
     var shopCoinsText = document.getElementById('shopCoinsText');
     var winTitle = document.getElementById('winTitle');
     var winDesc = document.getElementById('winDesc');
@@ -540,6 +604,9 @@ HTML
     var globalLevelId = 1;
     var coinsCollected = 0;
     var totalCoinsInLevel = 5;
+    var becoCollected = 0;
+    var totalBecoInLevel = 3;
+    var noticeTimer = 0;
     var lives = 3;
     var totalGlobalCoins = parseInt(localStorage.getItem('ninjaTotalCoins')) || 0;
 
@@ -550,27 +617,86 @@ HTML
     var savedMaxSeason = parseInt(localStorage.getItem('ninjaMaxUnlockedSeason')) || 1;
 
     var seasonsMeta = [
-        { name: "1. Tungi Bahor", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=300&auto=format&fit=crop&q=80", bg1: "#064e3b", bg2: "#022c22", particle: "leaf", treeColor: "#15803d", trunkColor: "#451a03", platTop: "#4ade80", platBody: "#166534" },
-        { name: "2. Yorqin Yoz", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=300&auto=format&fit=crop&q=80", bg1: "#1e3a8a", bg2: "#0f172a", particle: "firefly", treeColor: "#1e40af", trunkColor: "#1e293b", platTop: "#60a5fa", platBody: "#1e40af" },
-        { name: "3. Oltin Kuz", img: "https://images.unsplash.com/photo-1507783590520-4a44f844249a?w=300&auto=format&fit=crop&q=80", bg1: "#78350f", bg2: "#451a03", particle: "fallLeaf", treeColor: "#b45309", trunkColor: "#292524", platTop: "#fbbf24", platBody: "#92400e" },
-        { name: "4. Qorli Qish", img: "https://images.unsplash.com/photo-1517760444937-f6397edcbbcd?w=300&auto=format&fit=crop&q=80", bg1: "#1e293b", bg2: "#090d16", particle: "snow", treeColor: "#cbd5e1", trunkColor: "#334155", platTop: "#ffffff", platBody: "#334155" },
-        { name: "5. Sakura Guli", img: "https://images.unsplash.com/photo-1522383225653-ed111181a951?w=300&auto=format&fit=crop&q=80", bg1: "#581c87", bg2: "#2e1065", particle: "petal", treeColor: "#f472b6", trunkColor: "#3b0764", platTop: "#f472b6", platBody: "#6b21a8" },
-        { name: "6. Tungi Tuman", img: "https://images.unsplash.com/photo-1509114397022-ed747cca3f65?w=300&auto=format&fit=crop&q=80", bg1: "#312e81", bg2: "#1e1b4b", particle: "fog", treeColor: "#3730a3", trunkColor: "#1e1b4b", platTop: "#818cf8", platBody: "#312e81" },
-        { name: "7. Cho'l Quyoshi", img: "https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=300&auto=format&fit=crop&q=80", bg1: "#78716c", bg2: "#292524", particle: "dust", treeColor: "#a8a29e", trunkColor: "#44403c", platTop: "#d7d3cb", platBody: "#57534e" },
-        { name: "8. Vulqon Olovi", img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=300&auto=format&fit=crop&q=80", bg1: "#7f1d1d", bg2: "#450a0a", particle: "ember", treeColor: "#991b1b", trunkColor: "#262626", platTop: "#f87171", platBody: "#991b1b" },
-        { name: "9. Elektr Storm", img: "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=300&auto=format&fit=crop&q=80", bg1: "#172554", bg2: "#030712", particle: "spark", treeColor: "#1e40af", trunkColor: "#020617", platTop: "#facc15", platBody: "#1e3a8a" },
-        { name: "10. Kosmik Ajdaho", img: "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=300&auto=format&fit=crop&q=80", bg1: "#3b0764", bg2: "#090214", particle: "star", treeColor: "#c084fc", trunkColor: "#1e1b4b", platTop: "#e879f9", platBody: "#581c87" }
+        { name: "1. Tungi Bahor", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=300&auto=format&fit=crop&q=80", bg1: "#064e3b", bg2: "#022c22", particle: "leaf", platTop: "#4ade80", platBody: "#166534" },
+        { name: "2. Yorqin Yoz", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=300&auto=format&fit=crop&q=80", bg1: "#1e3a8a", bg2: "#0f172a", particle: "firefly", platTop: "#60a5fa", platBody: "#1e40af" },
+        { name: "3. Oltin Kuz", img: "https://images.unsplash.com/photo-1507783590520-4a44f844249a?w=300&auto=format&fit=crop&q=80", bg1: "#78350f", bg2: "#451a03", particle: "fallLeaf", platTop: "#fbbf24", platBody: "#92400e" },
+        { name: "4. Qorli Qish", img: "https://images.unsplash.com/photo-1517760444937-f6397edcbbcd?w=300&auto=format&fit=crop&q=80", bg1: "#1e293b", bg2: "#090d16", particle: "snow", platTop: "#ffffff", platBody: "#334155" },
+        { name: "5. Sakura Guli", img: "https://images.unsplash.com/photo-1522383225653-ed111181a951?w=300&auto=format&fit=crop&q=80", bg1: "#581c87", bg2: "#2e1065", particle: "petal", platTop: "#f472b6", platBody: "#6b21a8" },
+        { name: "6. Tungi Tuman", img: "https://images.unsplash.com/photo-1509114397022-ed747cca3f65?w=300&auto=format&fit=crop&q=80", bg1: "#312e81", bg2: "#1e1b4b", particle: "fog", platTop: "#818cf8", platBody: "#312e81" },
+        { name: "7. Cho'l Quyoshi", img: "https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=300&auto=format&fit=crop&q=80", bg1: "#78716c", bg2: "#292524", particle: "dust", platTop: "#d7d3cb", platBody: "#57534e" },
+        { name: "8. Vulqon Olovi", img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=300&auto=format&fit=crop&q=80", bg1: "#7f1d1d", bg2: "#450a0a", particle: "ember", platTop: "#f87171", platBody: "#991b1b" },
+        { name: "9. Elektr Storm", img: "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=300&auto=format&fit=crop&q=80", bg1: "#172554", bg2: "#030712", particle: "spark", platTop: "#facc15", platBody: "#1e3a8a" },
+        { name: "10. Kosmik Ajdaho", img: "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=300&auto=format&fit=crop&q=80", bg1: "#3b0764", bg2: "#090214", particle: "star", platTop: "#e879f9", platBody: "#581c87" }
     ];
 
     var currentShopTab = 'ninjas';
 
     var ninjaCharacters = [
-        { id: 'ninja_blue', name: "Moviy Ko'z Ninja", cost: 0, owned: true, color: '#38bdf8', speedBonus: 0, jumpBonus: 0, img: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=150&auto=format&fit=crop&q=80" },
-        { id: 'ninja_gold', name: "Oltin Legend Ninja", cost: 25, owned: localStorage.getItem('ninja_gold') === 'true', color: '#facc15', speedBonus: 0.5, jumpBonus: 0, img: "https://images.unsplash.com/photo-1563089145-599997674d42?w=150&auto=format&fit=crop&q=80" },
-        { id: 'ninja_red', name: "Qonli Axsura Ninja", cost: 45, owned: localStorage.getItem('ninja_red') === 'true', color: '#ef4444', speedBonus: 1.0, jumpBonus: -0.5, img: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=150&auto=format&fit=crop&q=80" },
-        { id: 'ninja_purple', name: "Kabisa Shadow Ninja", cost: 70, owned: localStorage.getItem('ninja_purple') === 'true', color: '#c084fc', speedBonus: 1.0, jumpBonus: -1.0, img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=150&auto=format&fit=crop&q=80" }
+        {
+            id: 'ninja_blue',
+            name: "Ko'k Ninja",
+            cost: 0,
+            owned: true,
+            color: '#2563eb',
+            scarf: '#38bdf8',
+            eye: '#7dd3fc',
+            slash: '#38bdf8',
+            speedBonus: 0.4,
+            jumpBonus: 0,
+            img: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=150&auto=format&fit=crop&q=80"
+        },
+        {
+            id: 'ninja_red',
+            name: "Qizil Ninja",
+            cost: 0,
+            owned: true,
+            color: '#dc2626',
+            scarf: '#fb7185',
+            eye: '#fecdd3',
+            slash: '#f43f5e',
+            speedBonus: 0.9,
+            jumpBonus: -0.3,
+            img: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=150&auto=format&fit=crop&q=80"
+        },
+        {
+            id: 'ninja_yellow',
+            name: "Sariq Ninja",
+            cost: 0,
+            owned: true,
+            color: '#eab308',
+            scarf: '#fef08a',
+            eye: '#ffffff',
+            slash: '#facc15',
+            speedBonus: 0.6,
+            jumpBonus: -0.8,
+            img: "https://images.unsplash.com/photo-1563089145-599997674d42?w=150&auto=format&fit=crop&q=80"
+        }
     ];
+
     var equippedNinjaId = localStorage.getItem('ninjaEquippedId') || 'ninja_blue';
+    if (!ninjaCharacters.some(function(n){ return n.id === equippedNinjaId; })) {
+        equippedNinjaId = 'ninja_blue';
+    }
+
+    function renderMainHeroPicker() {
+        mainHeroPicker.innerHTML = "";
+        ninjaCharacters.forEach(function(n) {
+            var chip = document.createElement('button');
+            chip.type = "button";
+            var isAct = equippedNinjaId === n.id;
+            chip.className = "hero-chip" + (isAct ? " active" : "");
+            chip.style.borderColor = isAct ? n.scarf : "#334155";
+            chip.style.color = n.scarf;
+            chip.innerText = (isAct ? "✔ " : "") + n.name;
+            chip.onclick = function() {
+                equippedNinjaId = n.id;
+                localStorage.setItem('ninjaEquippedId', n.id);
+                playSound('jump');
+                renderMainHeroPicker();
+            };
+            mainHeroPicker.appendChild(chip);
+        });
+    }
 
     var upgradeItems = [
         { id: 'up_speed', name: "Tezlikni Oshirish", cost: 15, level: parseInt(localStorage.getItem('up_speed_lvl')) || 0, maxLevel: 3, desc: "Yugurish tezligini oshiradi", img: "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=150&auto=format&fit=crop&q=80" },
@@ -578,19 +704,19 @@ HTML
         { id: 'up_life', name: "Qo'shimcha Jon", cost: 50, level: parseInt(localStorage.getItem('up_life_lvl')) || 0, maxLevel: 1, desc: "Boshlang'ich jonni 4 taga chiqaradi", img: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=150&auto=format&fit=crop&q=80" }
     ];
 
+    function getCurrentNinja() {
+        return ninjaCharacters.find(function(n){ return n.id === equippedNinjaId; }) || ninjaCharacters[0];
+    }
+
     function getPlayerSpeed() {
-        var base = 5.5;
-        var nObj = ninjaCharacters.find(function(n){ return n.id === equippedNinjaId; });
-        if (nObj) base += nObj.speedBonus;
+        var base = 5.5 + getCurrentNinja().speedBonus;
         var spdUp = upgradeItems.find(function(u){ return u.id === 'up_speed'; });
         if (spdUp) base += spdUp.level * 0.6;
         return base;
     }
 
     function getPlayerJump() {
-        var base = -11.5;
-        var nObj = ninjaCharacters.find(function(n){ return n.id === equippedNinjaId; });
-        if (nObj) base += nObj.jumpBonus;
+        var base = -11.5 + getCurrentNinja().jumpBonus;
         var jmpUp = upgradeItems.find(function(u){ return u.id === 'up_jump'; });
         if (jmpUp) base -= jmpUp.level * 0.8;
         return base;
@@ -629,11 +755,21 @@ HTML
 
     var abilityCooldowns = { dash: 0, shield: 0 };
     var activeShieldTimer = 0;
+    var dashBoostTimer = 0;
+
+    function showNotice(msg) {
+        noticeBanner.innerText = msg;
+        noticeBanner.classList.remove('hidden');
+        noticeTimer = 110;
+    }
 
     function useDash() {
         if (!isPlaying || abilityCooldowns.dash > 0) return;
-        player.vx = player.dir * 14;
-        abilityCooldowns.dash = 180;
+        dashBoostTimer = 28;
+        player.vx = player.dir * 13.5;
+        player.isAttacking = true;
+        player.attackTimer = 20;
+        abilityCooldowns.dash = 140;
         playSound('shuriken');
     }
 
@@ -647,12 +783,12 @@ HTML
     function saveProgress(clearedSeason, clearedLevel) {
         var clearedGlobal = getGlobalId(clearedSeason, clearedLevel);
         var nextGlobal = clearedGlobal + 1;
-        
+
         if (nextGlobal > savedMaxLevel) {
             savedMaxLevel = nextGlobal;
             localStorage.setItem('ninjaMaxUnlockedLevel', savedMaxLevel);
         }
-        
+
         var currentSeasonMaxLvl = 0;
         for (var s = 1; s <= clearedSeason; s++) {
             currentSeasonMaxLvl += seasonCounts[s - 1];
@@ -675,7 +811,6 @@ HTML
     };
 
     var shurikens = [];
-    var enemyProjectiles = [];
     var bossProjectiles = [];
     var boss = null;
     var checkpoints = [];
@@ -701,16 +836,16 @@ HTML
     }
 
     var seasonBossData = [
-        { name: "Qizil Qalqonli Shogun", title: "Orqadan zarba berish kerak!", color: "#ef4444" },
-        { name: "Tungi Axsura Ninja", title: "Tez yuguradi va uchta sureken otadi!", color: "#818cf8" },
-        { name: "Zaharli Ilon Samurai", title: "Zaharli o'qlar otadi, tez sakrang!", color: "#22c55e" },
-        { name: "Muzlik Lordi", title: "Muz parchalari bilan hujum qiladi!", color: "#38bdf8" },
-        { name: "Olovli Demin", title: "Olovli to'plar otadi, qalqoni yonadi!", color: "#f97316" },
-        { name: "Qora Tuman Kabisi", title: "G'oyib bo'lib to'satdan hujum qiladi!", color: "#a855f7" },
-        { name: "Po'lat Titan Robot", title: "Juda baquvvat, ko'p marta uring!", color: "#64748b" },
-        { name: "Qonli Ronin", title: "Ikki qo'l qilich bilan shiddatli hujum!", color: "#e11d48" },
-        { name: "Elektr Storm Lord", title: "Tezkor chaqmoq tezligida o'q otadi!", color: "#facc15" },
-        { name: "Ajdaho Qiroli (Yakuniy Boss)", title: "Uchuvchi Ajdaho! Olovli nafasdan qoching!", color: "#fb7185" }
+        { name: "Qizil Qalqonli Shogun", title: "Old qalqoni bor — orqadan yoki tepadan uring!", color: "#ef4444", kind: "shogun" },
+        { name: "Tungi Axsura Ninja", title: "3 ta syuriken otadi!", color: "#818cf8", kind: "axsura" },
+        { name: "Zaharli Ilon Samurai", title: "Zaharli o'qlar otadi!", color: "#22c55e", kind: "snake" },
+        { name: "Muzlik Lordi", title: "Muz parchalari bilan hujum qiladi!", color: "#38bdf8", kind: "ice" },
+        { name: "Olovli Demin", title: "Olovli sharlar otadi!", color: "#f97316", kind: "demon" },
+        { name: "Qora Tuman Kabisi", title: "Tuman ichida ko'rinmas bo'ladi!", color: "#a855f7", kind: "mist" },
+        { name: "Po'lat Titan Robot", title: "Zirhli titan — ko'p zarba talab etadi!", color: "#64748b", kind: "titan" },
+        { name: "Qonli Ronin", title: "Tez harakatlanib keskin hujum qiladi!", color: "#e11d48", kind: "ronin" },
+        { name: "Elektr Storm Lord", title: "Tezkor elektr o'qlar otadi!", color: "#facc15", kind: "storm" },
+        { name: "Ajdaho Qiroli (Yakuniy Boss)", title: "Olovli nafasdan sakrab qoching!", color: "#fb7185", kind: "dragon" }
     ];
 
     function getGlobalId(season, levelIndex) {
@@ -721,12 +856,18 @@ HTML
         return id + levelIndex;
     }
 
+    var platforms = [];
+    var enemies = [];
+    var coins = [];
+    var becos = [];
+    var goal = { x: 2200, y: 200, w: 36, h: 52 };
+
     function getLevelData(sIndex, lIndex, gId) {
         var seed = gId * 37;
-        var platforms = [];
+        var pList = [];
         var isBossLevel = (lIndex === seasonCounts[sIndex - 1]);
 
-        platforms.push({ x: 30, y: 375, w: 140, h: 22 });
+        pList.push({ x: 30, y: 375, w: 140, h: 22 });
 
         var stepCount = 12 + (sIndex - 1) * 2 + Math.floor((lIndex - 1) / 2);
         if (stepCount > 32) stepCount = 32;
@@ -745,7 +886,7 @@ HTML
             if (nextY < 140) nextY = 155 + ((i * 13) % 35);
             if (nextY > 380) nextY = 350 - ((i * 13) % 40);
 
-            platforms.push({ x: nextX, y: nextY, w: pw, h: 22 });
+            pList.push({ x: nextX, y: nextY, w: pw, h: 22 });
             currentX = nextX;
             currentY = nextY;
         }
@@ -755,728 +896,656 @@ HTML
             var arenaX = currentX + 145;
             var arenaY = 365;
             var arenaW = 460;
-            platforms.push({ x: arenaX, y: arenaY, w: arenaW, h: 24 });
-
-            platforms.push({ x: arenaX + 40, y: 255, w: 110, h: 18 });
-            platforms.push({ x: arenaX + 310, y: 255, w: 110, h: 18 });
+            pList.push({ x: arenaX, y: arenaY, w: arenaW, h: 24 });
+            pList.push({ x: arenaX + 40, y: 255, w: 110, h: 18 });
+            pList.push({ x: arenaX + 310, y: 255, w: 110, h: 18 });
 
             currentX = arenaX + arenaW - 100;
             currentY = arenaY;
 
             var bossMaxHp = 6 + (sIndex * 3);
-            var bInfo = seasonBossData[sIndex - 1];
-
-            var bWidth = (sIndex === 10) ? 80 : 54;
-            var bHeight = (sIndex === 10) ? 65 : 76;
-
+            var meta = seasonBossData[sIndex - 1];
+            var bVx = -2.2 - sIndex * 0.15;
             bossData = {
-                x: arenaX + arenaW - 120,
-                y: arenaY - bHeight,
-                w: bWidth,
-                h: bHeight,
-                minX: arenaX + 15,
-                maxX: arenaX + arenaW - bWidth - 15,
-                speed: 1.5 + (sIndex * 0.18),
-                dir: -1,
+                x: arenaX + arenaW - 90,
+                y: arenaY - 76,
+                w: 64,
+                h: 76,
+                vx: bVx,
+                dir: bVx >= 0 ? 1 : -1,
+                minX: arenaX + 20,
+                maxX: arenaX + arenaW - 84,
                 hp: bossMaxHp,
                 maxHp: bossMaxHp,
-                animFrame: 0,
-                shootTimer: 80,
-                hurtTimer: 0,
-                shieldFlash: 0,
-                name: bInfo.name,
-                hint: bInfo.title,
-                color: bInfo.color,
-                season: sIndex
+                name: meta.name,
+                hint: meta.title,
+                color: meta.color,
+                kind: meta.kind,
+                shootTimer: 90,
+                hitFlash: 0,
+                stealthTimer: 0
             };
         }
 
-        var lastPlat = platforms[platforms.length - 1];
-        if (isBossLevel) {
-            lastPlat = platforms[platforms.length - 3];
+        var eList = [];
+        var enemyCount = isBossLevel ? 2 : Math.min(8, 2 + Math.floor(sIndex / 2) + Math.floor(lIndex / 4));
+        for (var j = 1; j <= enemyCount; j++) {
+            var pIdx = Math.min(pList.length - (isBossLevel ? 4 : 2), Math.max(2, Math.floor((j / (enemyCount + 1)) * (pList.length - 2))));
+            var plat = pList[pIdx];
+            if (plat) {
+                var spd = (1.2 + sIndex * 0.15) * (j % 2 === 0 ? 1 : -1);
+                eList.push({
+                    x: plat.x + 15,
+                    y: plat.y - 42,
+                    w: 30,
+                    h: 42,
+                    vx: spd,
+                    dir: spd >= 0 ? 1 : -1,
+                    minX: plat.x + 4,
+                    maxX: plat.x + plat.w - 34,
+                    alive: true
+                });
+            }
         }
 
-        var calculatedWorldWidth = Math.max(2200, lastPlat.x + lastPlat.w + 150);
+        var cList = [];
+        totalCoinsInLevel = 5;
+        for (var k = 1; k <= totalCoinsInLevel; k++) {
+            var cIdx = Math.min(pList.length - 2, Math.max(1, Math.floor((k / (totalCoinsInLevel + 1)) * pList.length)));
+            var cPlat = pList[cIdx];
+            cList.push({
+                x: cPlat.x + cPlat.w / 2,
+                y: cPlat.y - 26,
+                r: 10,
+                collected: false
+            });
+        }
+
+        var bList = [];
+        totalBecoInLevel = 3;
+        for (var bIdx = 1; bIdx <= totalBecoInLevel; bIdx++) {
+            var pTarget = Math.min(pList.length - 2, Math.max(1, Math.floor((bIdx * (pList.length - 1)) / (totalBecoInLevel + 1))));
+            var bPlat = pList[pTarget];
+            bList.push({
+                x: bPlat.x + bPlat.w / 2,
+                y: bPlat.y - 28,
+                w: 22,
+                h: 16,
+                collected: false
+            });
+        }
 
         var cpList = [];
-        cpList.push({ x: platforms[0].x + 40, y: platforms[0].y, active: true });
-        if (platforms.length > 8) {
-            var midPlat1 = platforms[Math.floor(platforms.length * 0.35)];
-            cpList.push({ x: midPlat1.x + midPlat1.w / 2, y: midPlat1.y, active: false });
-        }
-        if (platforms.length > 15) {
-            var midPlat2 = platforms[Math.floor(platforms.length * 0.70)];
-            cpList.push({ x: midPlat2.x + midPlat2.w / 2, y: midPlat2.y, active: false });
+        if (pList.length > 6) {
+            var midPlat = pList[Math.floor(pList.length / 2)];
+            cpList.push({ x: midPlat.x + midPlat.w / 2, y: midPlat.y - 36, activated: false });
         }
 
-        var coins = [];
-        var targetCoinCount = Math.min(8, 5 + Math.floor(sIndex / 3));
-        var limitPlatIndex = isBossLevel ? platforms.length - 3 : platforms.length;
-        var coinStep = Math.max(1, Math.floor((limitPlatIndex - 1) / targetCoinCount));
-
-        for (var cIdx = 1; cIdx < limitPlatIndex && coins.length < targetCoinCount; cIdx += coinStep) {
-            coins.push({
-                x: platforms[cIdx].x + platforms[cIdx].w / 2,
-                y: platforms[cIdx].y - 30,
-                taken: false
-            });
-        }
-
-        var portal = {
-            x: lastPlat.x + lastPlat.w - 60,
-            y: lastPlat.y - 110,
-            w: 64,
-            h: 110
-        };
-
-        var enemies = [];
-        var balancedEnemyCount = Math.min(Math.floor(platforms.length * 0.45), 4 + sIndex + Math.floor(lIndex / 3));
-        var maxAvailablePlats = limitPlatIndex - 1;
-
-        for (var e = 0; e < balancedEnemyCount; e++) {
-            var platIndex = 2 + Math.floor((e * (maxAvailablePlats - 1)) / balancedEnemyCount);
-            var ePlat = platforms[platIndex];
-
-            var weaponType = 'spear';
-            if (lIndex <= 2) {
-                weaponType = (e % 3 === 0) ? 'sword' : 'spear';
-            } else if (lIndex <= 5) {
-                var randVal = e % 3;
-                if (randVal === 0) weaponType = 'spear';
-                else if (randVal === 1) weaponType = 'sword';
-                else weaponType = 'shuriken';
-            } else {
-                var mixVal = (e + lIndex + sIndex) % 3;
-                if (mixVal === 0) weaponType = 'spear';
-                else if (mixVal === 1) weaponType = 'sword';
-                else weaponType = 'shuriken';
-            }
-
-            var eSpeed = 1.0 + (sIndex * 0.12) + ((lIndex % 5) * 0.05);
-            enemies.push({
-                x: ePlat.x + 12,
-                y: ePlat.y - 44,
-                w: 30,
-                h: 44,
-                minX: ePlat.x + 4,
-                maxX: ePlat.x + ePlat.w - 34,
-                speed: eSpeed,
-                dir: (e % 2 === 0) ? 1 : -1,
-                animFrame: e * 1.1,
-                weapon: weaponType,
-                attackTimer: 70 + (e * 12),
-                isAttacking: false,
-                attackAnim: 0
-            });
-        }
+        var goalPos = { x: currentX + 25, y: currentY - 56, w: 36, h: 52 };
 
         return {
-            platforms: platforms,
-            coins: coins,
-            portal: portal,
-            enemies: enemies,
-            worldWidth: calculatedWorldWidth,
+            platforms: pList,
+            enemies: eList,
+            coins: cList,
+            becos: bList,
+            checkpoints: cpList,
             boss: bossData,
-            checkpoints: cpList
+            goal: goalPos,
+            worldW: goalPos.x + 220
         };
     }
 
-    var platforms = [];
-    var coins = [];
-    var enemies = [];
-    var portal = {};
-    var input = { left: false, right: false };
+    function loadLevel(sIndex, lIndex) {
+        currentSeason = sIndex;
+        currentLevelIndex = lIndex;
+        globalLevelId = getGlobalId(sIndex, lIndex);
 
-    function openSeasonMenu() {
-        mainMenu.classList.add('hidden');
-        seasonMenu.classList.remove('hidden');
-        initSeasonMenu();
+        var data = getLevelData(sIndex, lIndex, globalLevelId);
+        platforms = data.platforms;
+        enemies = data.enemies;
+        coins = data.coins;
+        becos = data.becos;
+        checkpoints = data.checkpoints;
+        boss = data.boss;
+        goal = data.goal;
+        worldWidth = data.worldW;
+
+        coinsCollected = 0;
+        becoCollected = 0;
+        noticeTimer = 0;
+        noticeBanner.classList.add('hidden');
+        lives = getMaxLives();
+        shurikens = [];
+        bossProjectiles = [];
+        abilityCooldowns = { dash: 0, shield: 0 };
+        activeShieldTimer = 0;
+        dashBoostTimer = 0;
+
+        activeCheckpoint = { x: 60, y: 300 };
+        resetPlayerToCheckpoint();
+        initParticles(sIndex);
+
+        hudLevelText.innerText = sIndex + "-MAVSUM | " + lIndex + "-BOSQICH";
+        if (boss) {
+            bossHint.innerText = "⚔️ BOSS: " + boss.name + " — " + boss.hint;
+            bossHint.classList.remove('hidden');
+        } else {
+            bossHint.classList.add('hidden');
+        }
+        updateHUD();
     }
 
-    function backToMainMenu() {
+    function resetPlayerToCheckpoint() {
+        player.x = activeCheckpoint.x;
+        player.y = activeCheckpoint.y;
+        player.vx = 0;
+        player.vy = 0;
+        player.jumpCount = 0;
+        player.isAttacking = false;
+        player.attackTimer = 0;
+        dashBoostTimer = 0;
+        cameraX = Math.max(0, player.x - 200);
+    }
+
+    function respawnAtCheckpoint() {
+        gameoverScreen.classList.add('hidden');
+        lives = getMaxLives();
+        bossProjectiles = [];
+        resetPlayerToCheckpoint();
+        updateHUD();
+        isPlaying = true;
+    }
+
+    function updateHUD() {
+        var hearts = "";
+        for (var i = 0; i < Math.max(0, lives); i++) hearts += "💖";
+        hudLivesText.innerText = "JONLAR: " + hearts;
+        hudCoinText.innerText = "🪙 " + coinsCollected + "/" + totalCoinsInLevel + " (Jami: " + totalGlobalCoins + ")";
+        hudBecoText.innerText = "📜 BECO: " + becoCollected + "/" + totalBecoInLevel;
+    }
+
+    function hideAllScreens() {
+        mainMenu.classList.add('hidden');
         seasonMenu.classList.add('hidden');
         levelMenu.classList.add('hidden');
         shopScreen.classList.add('hidden');
         achievementScreen.classList.add('hidden');
+        winScreen.classList.add('hidden');
+        gameoverScreen.classList.add('hidden');
+    }
+
+    function backToMainMenu() {
+        isPlaying = false;
+        hud.classList.add('hidden');
         bossHint.classList.add('hidden');
+        noticeBanner.classList.add('hidden');
+        abilityBar.classList.add('hidden');
+        controls.classList.add('hidden');
+        hideAllScreens();
+        renderMainHeroPicker();
         mainMenu.classList.remove('hidden');
     }
 
-    function initSeasonMenu() {
-        seasonGrid.innerHTML = '';
+    function openSeasonMenu() {
+        hideAllScreens();
+        seasonMenu.classList.remove('hidden');
+        seasonGrid.innerHTML = "";
         for (var s = 1; s <= 10; s++) {
-            var seasonInfo = seasonsMeta[s - 1];
-            var bInfo = seasonBossData[s - 1];
+            var meta = seasonsMeta[s - 1];
+            var locked = s > savedMaxSeason;
             var card = document.createElement('div');
-            card.className = 'season-card';
-            
-            var isSeasonUnlocked = (s <= savedMaxSeason);
-            if (!isSeasonUnlocked) {
-                card.classList.add('locked');
-                card.innerHTML = '<img src="' + seasonInfo.img + '" class="s-img" style="filter:grayscale(100%);"><div><div class="s-title" style="color:#64748b;">' + seasonInfo.name + ' 🔒</div><div class="s-desc">Qulflangan</div></div>';
-            } else {
-                card.innerHTML = '<img src="' + seasonInfo.img + '" class="s-img"><div><div class="s-title">' + seasonInfo.name + '</div><div class="s-desc">👹 Boss: <b>' + bInfo.name + '</b></div></div>';
-                
-                (function(seasonNum) {
-                    card.onclick = function() {
-                        openSeasonLevels(seasonNum);
-                    };
+            card.className = "season-card" + (locked ? " locked" : "");
+            card.innerHTML =
+                '<img src="' + meta.img + '" class="s-img" alt="' + meta.name + '">' +
+                '<div>' +
+                    '<div class="s-title">' + meta.name + (locked ? ' 🔒' : '') + '</div>' +
+                    '<div class="s-desc">' + seasonCounts[s - 1] + ' bosqich</div>' +
+                '</div>';
+            if (!locked) {
+                (function(sec){
+                    card.onclick = function(){ openLevelMenu(sec); };
                 })(s);
             }
-
             seasonGrid.appendChild(card);
         }
     }
 
-    function openSeasonLevels(seasonNum) {
-        currentSeason = seasonNum;
-        seasonMenu.classList.add('hidden');
+    function backToSeasons() {
+        isPlaying = false;
+        hud.classList.add('hidden');
+        bossHint.classList.add('hidden');
+        noticeBanner.classList.add('hidden');
+        abilityBar.classList.add('hidden');
+        controls.classList.add('hidden');
+        openSeasonMenu();
+    }
+
+    function openLevelMenu(sIndex) {
+        currentSeason = sIndex;
+        hideAllScreens();
         levelMenu.classList.remove('hidden');
+        levelMenuTitle.innerText = seasonsMeta[sIndex - 1].name + " — BOSQICHLAR";
+        levelGrid.innerHTML = "";
 
-        var totalLvl = seasonCounts[seasonNum - 1];
-        var seasonInfo = seasonsMeta[seasonNum - 1];
-        var bInfo = seasonBossData[seasonNum - 1];
-        levelMenuTitle.innerText = seasonInfo.name.toUpperCase();
-        levelMenuDesc.innerText = "Oxirgi Boss: " + bInfo.name;
-
-        levelGrid.innerHTML = '';
-        for (var l = 1; l <= totalLvl; l++) {
-            var gId = getGlobalId(seasonNum, l);
-            var isUnlocked = (gId <= savedMaxLevel);
-
+        var count = seasonCounts[sIndex - 1];
+        for (var l = 1; l <= count; l++) {
+            var gId = getGlobalId(sIndex, l);
+            var locked = gId > savedMaxLevel;
+            var isBoss = (l === count);
             var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'level-btn';
-            if (l === totalLvl) btn.classList.add('boss-lvl-btn');
-
-            if (!isUnlocked) {
-                btn.classList.add('locked');
-                btn.innerText = l + ' 🔒';
-            } else {
-                if (l === totalLvl) {
-                    btn.innerText = l + ' 👹';
-                } else {
-                    btn.innerText = l;
-                }
-
-                (function(lvlIdx) {
-                    btn.onclick = function() {
-                        lives = getMaxLives();
-                        startSeasonLevel(seasonNum, lvlIdx);
-                    };
-                })(l);
+            btn.type = "button";
+            btn.className = "level-btn" + (locked ? " locked" : "") + (isBoss && !locked ? " boss-lvl-btn" : "");
+            btn.innerText = isBoss ? (l + " 👑") : l;
+            if (!locked) {
+                (function(sec, lvl){
+                    btn.onclick = function(){ startGame(sec, lvl); };
+                })(sIndex, l);
             }
-
             levelGrid.appendChild(btn);
         }
     }
 
-    function backToSeasons() {
-        levelMenu.classList.add('hidden');
-        bossHint.classList.add('hidden');
-        seasonMenu.classList.remove('hidden');
-        initSeasonMenu();
-    }
-
     function backToLevelMenu() {
-        winScreen.classList.add('hidden');
-        gameoverScreen.classList.add('hidden');
+        isPlaying = false;
         hud.classList.add('hidden');
         bossHint.classList.add('hidden');
+        noticeBanner.classList.add('hidden');
         abilityBar.classList.add('hidden');
         controls.classList.add('hidden');
-        levelMenu.classList.remove('hidden');
-        isPlaying = false;
-        openSeasonLevels(currentSeason);
+        openLevelMenu(currentSeason);
     }
 
-    function switchShopTab(tabName) {
-        currentShopTab = tabName;
-        if (tabName === 'ninjas') {
+    function startGame(sIndex, lIndex) {
+        hideAllScreens();
+        hud.classList.remove('hidden');
+        abilityBar.classList.remove('hidden');
+        controls.classList.remove('hidden');
+        loadLevel(sIndex, lIndex);
+        isPlaying = true;
+    }
+
+    function nextLevel() {
+        winScreen.classList.add('hidden');
+        if (currentLevelIndex < seasonCounts[currentSeason - 1]) {
+            startGame(currentSeason, currentLevelIndex + 1);
+        } else if (currentSeason < 10) {
+            startGame(currentSeason + 1, 1);
+        } else {
+            backToMainMenu();
+        }
+    }
+
+    function openShop() {
+        hideAllScreens();
+        shopScreen.classList.remove('hidden');
+        renderShop();
+    }
+
+    function switchShopTab(tab) {
+        currentShopTab = tab;
+        if (tab === 'ninjas') {
             tabNinjaBtn.classList.add('active');
             tabUpgradeBtn.classList.remove('active');
         } else {
             tabUpgradeBtn.classList.add('active');
             tabNinjaBtn.classList.remove('active');
         }
-        renderShopItems();
+        renderShop();
     }
 
-    function openShop() {
-        mainMenu.classList.add('hidden');
-        shopScreen.classList.remove('hidden');
+    function renderShop() {
         shopCoinsText.innerText = "Umumiy Oltinlar: " + totalGlobalCoins + " 🪙";
-        switchShopTab('ninjas');
-    }
-
-    function renderShopItems() {
-        shopCoinsText.innerText = "Umumiy Oltinlar: " + totalGlobalCoins + " 🪙";
-        shopContainer.innerHTML = '';
+        shopContainer.innerHTML = "";
 
         if (currentShopTab === 'ninjas') {
-            for (var i = 0; i < ninjaCharacters.length; i++) {
-                var ninja = ninjaCharacters[i];
+            ninjaCharacters.forEach(function(n) {
                 var card = document.createElement('div');
-                card.className = 'shop-card' + (ninja.owned ? ' owned' : '');
-                
-                card.innerHTML = '<img src="' + ninja.img + '" class="shop-img">' +
-                                 '<div style="flex:1;">' +
-                                 '<b style="color:' + ninja.color + '; font-size:0.85rem;">' + ninja.name + '</b><br>' +
-                                 '<small style="color:#94a3b8; font-size:0.7rem;">Tezlik: +' + ninja.speedBonus + '</small><br>';
-
-                var actionBtn = document.createElement('button');
-                actionBtn.type = 'button';
-                actionBtn.className = 'btn';
-                actionBtn.style.padding = '3px 10px';
-                actionBtn.style.fontSize = '0.75rem';
-                actionBtn.style.marginTop = '4px';
-
-                if (ninja.owned) {
-                    if (equippedNinjaId === ninja.id) {
-                        actionBtn.innerText = "Kiyilgan 👑";
-                        actionBtn.disabled = true;
-                        actionBtn.style.background = "#1e293b";
-                    } else {
-                        actionBtn.innerText = "Kiyish";
-                        actionBtn.onclick = (function(nId) {
-                            return function() {
-                                equippedNinjaId = nId;
-                                localStorage.setItem('ninjaEquippedId', equippedNinjaId);
-                                renderShopItems();
-                            };
-                        })(ninja.id);
-                    }
-                } else {
-                    actionBtn.innerText = "Sotib olish (" + ninja.cost + " 🪙)";
-                    actionBtn.onclick = (function(n) {
-                        return function() {
-                            if (totalGlobalCoins >= n.cost) {
-                                totalGlobalCoins -= n.cost;
-                                n.owned = true;
-                                localStorage.setItem('ninjaTotalCoins', totalGlobalCoins);
-                                localStorage.setItem('ninja_' + n.id, 'true');
-                                equippedNinjaId = n.id;
-                                localStorage.setItem('ninjaEquippedId', equippedNinjaId);
-                                renderShopItems();
-                            } else {
-                                alert("Oltinlar yetarli emas!");
-                            }
-                        };
-                    })(ninja);
-                }
-                card.innerHTML += '</div>';
-                card.lastChild.appendChild(actionBtn);
+                card.className = "shop-card owned";
+                var statusBtn = equippedNinjaId === n.id
+                    ? '<span style="color:#4ade80;font-size:0.75rem;font-weight:bold;">TANLANGAN</span>'
+                    : '<button type="button" class="btn btn-secondary" style="padding:4px 10px;font-size:0.75rem;" onclick="equipNinja(\'' + n.id + '\')">TANLASH</button>';
+                card.innerHTML =
+                    '<img src="' + n.img + '" class="shop-img" alt="' + n.name + '">' +
+                    '<div style="flex:1;">' +
+                        '<div style="font-size:0.84rem;font-weight:bold;color:' + n.scarf + ';">' + n.name + '</div>' +
+                        '<div style="margin-top:4px;">' + statusBtn + '</div>' +
+                    '</div>';
                 shopContainer.appendChild(card);
-            }
+            });
         } else {
-            for (var u = 0; u < upgradeItems.length; u++) {
-                var up = upgradeItems[u];
-                var uCard = document.createElement('div');
-                uCard.className = 'shop-card' + (up.level >= up.maxLevel ? ' owned' : '');
-
-                var costNow = up.cost * (up.level + 1);
-                uCard.innerHTML = '<img src="' + up.img + '" class="shop-img">' +
-                                  '<div style="flex:1;">' +
-                                  '<b style="color:#38bdf8; font-size:0.85rem;">' + up.name + '</b><br>' +
-                                  '<small style="color:#94a3b8; font-size:0.7rem;">Daraja: ' + up.level + ' / ' + up.maxLevel + '</small><br>';
-
-                var upBtn = document.createElement('button');
-                upBtn.type = 'button';
-                upBtn.className = 'btn';
-                upBtn.style.padding = '3px 10px';
-                upBtn.style.fontSize = '0.75rem';
-                upBtn.style.marginTop = '4px';
-
-                if (up.level >= up.maxLevel) {
-                    upBtn.innerText = "Maksimal ⭐";
-                    upBtn.disabled = true;
-                    upBtn.style.background = "#1e293b";
+            upgradeItems.forEach(function(u) {
+                var card = document.createElement('div');
+                card.className = "shop-card" + (u.level >= u.maxLevel ? " owned" : "");
+                var btnHtml = "";
+                if (u.level >= u.maxLevel) {
+                    btnHtml = '<span style="color:#4ade80;font-size:0.75rem;font-weight:bold;">MAX DARAJA</span>';
                 } else {
-                    upBtn.innerText = "Yangilash (" + costNow + " 🪙)";
-                    upBtn.onclick = (function(item) {
-                        return function() {
-                            var cNow = item.cost * (item.level + 1);
-                            if (totalGlobalCoins >= cNow) {
-                                totalGlobalCoins -= cNow;
-                                item.level++;
-                                localStorage.setItem('ninjaTotalCoins', totalGlobalCoins);
-                                localStorage.setItem(item.id + '_lvl', item.level);
-                                renderShopItems();
-                            } else {
-                                alert("Oltinlar yetarli emas!");
-                            }
-                        };
-                    })(up);
+                    var price = u.cost * (u.level + 1);
+                    btnHtml = '<button type="button" class="btn" style="padding:4px 10px;font-size:0.75rem;" onclick="buyUpgrade(\'' + u.id + '\')">' + price + ' 🪙</button>';
                 }
-                uCard.innerHTML += '</div>';
-                uCard.lastChild.appendChild(upBtn);
-                shopContainer.appendChild(uCard);
-            }
+                card.innerHTML =
+                    '<img src="' + u.img + '" class="shop-img" alt="' + u.name + '">' +
+                    '<div style="flex:1;">' +
+                        '<div style="font-size:0.82rem;font-weight:bold;color:#38bdf8;">' + u.name + ' (' + u.level + '/' + u.maxLevel + ')</div>' +
+                        '<div style="font-size:0.7rem;color:#94a3b8;">' + u.desc + '</div>' +
+                        '<div style="margin-top:4px;">' + btnHtml + '</div>' +
+                    '</div>';
+                shopContainer.appendChild(card);
+            });
         }
+    }
+
+    function equipNinja(id) {
+        equippedNinjaId = id;
+        localStorage.setItem('ninjaEquippedId', id);
+        playSound('jump');
+        renderShop();
+    }
+
+    function buyUpgrade(id) {
+        var u = upgradeItems.find(function(item){ return item.id === id; });
+        if (!u || u.level >= u.maxLevel) return;
+        var price = u.cost * (u.level + 1);
+        if (totalGlobalCoins < price) return;
+        totalGlobalCoins -= price;
+        localStorage.setItem('ninjaTotalCoins', totalGlobalCoins);
+        u.level++;
+        localStorage.setItem(u.id + '_lvl', u.level);
+        playSound('coin');
+        renderShop();
     }
 
     function openAchievements() {
-        mainMenu.classList.add('hidden');
-        achievementScreen.classList.remove('hidden');
         checkAchievements();
-        achievementGrid.innerHTML = '';
-
-        for (var a = 0; a < achievements.length; a++) {
-            var ach = achievements[a];
-            var div = document.createElement('div');
-            div.className = 'ach-item';
-            div.innerHTML = '<div><b style="color:' + (ach.unlocked ? '#4ade80' : '#94a3b8') + '">' + (ach.unlocked ? '✅ ' : '🔒 ') + ach.name + '</b><br><small>' + ach.desc + '</small></div>';
-            achievementGrid.appendChild(div);
-        }
-    }
-
-    function startSeasonLevel(seasonNum, levelIndex) {
-        currentSeason = seasonNum;
-        currentLevelIndex = levelIndex;
-        globalLevelId = getGlobalId(seasonNum, levelIndex);
-
-        initParticles(seasonNum);
-
-        var data = getLevelData(seasonNum, levelIndex, globalLevelId);
-        platforms = data.platforms;
-        portal = data.portal;
-        worldWidth = data.worldWidth;
-        boss = data.boss;
-        checkpoints = data.checkpoints;
-        activeCheckpoint = { x: checkpoints[0].x, y: checkpoints[0].y };
-        cameraX = 0;
-
-        enemies = [];
-        if (data.enemies) {
-            for (var e = 0; e < data.enemies.length; e++) {
-                enemies.push({
-                    x: data.enemies[e].x,
-                    y: data.enemies[e].y,
-                    w: data.enemies[e].w,
-                    h: data.enemies[e].h,
-                    minX: data.enemies[e].minX,
-                    maxX: data.enemies[e].maxX,
-                    speed: data.enemies[e].speed,
-                    dir: data.enemies[e].dir,
-                    animFrame: data.enemies[e].animFrame,
-                    weapon: data.enemies[e].weapon,
-                    attackTimer: data.enemies[e].attackTimer,
-                    isAttacking: false,
-                    attackAnim: 0
-                });
-            }
-        }
-
-        coins = [];
-        for (var i = 0; i < data.coins.length; i++) {
-            coins.push({ x: data.coins[i].x, y: data.coins[i].y, taken: false });
-        }
-        totalCoinsInLevel = coins.length;
-
-        shurikens = [];
-        enemyProjectiles = [];
-        bossProjectiles = [];
-
-        seasonMenu.classList.add('hidden');
-        levelMenu.classList.add('hidden');
-        winScreen.classList.add('hidden');
-        gameoverScreen.classList.add('hidden');
-        hud.classList.remove('hidden');
-        abilityBar.classList.remove('hidden');
-        controls.classList.remove('hidden');
-
-        if (boss) {
-            bossHint.classList.remove('hidden');
-            bossHint.style.background = "rgba(153, 27, 27, 0.88)";
-            bossHint.style.borderColor = "#f87171";
-            bossHint.innerText = "👹 " + boss.name.toUpperCase() + ": " + boss.hint;
-        } else {
-            bossHint.classList.add('hidden');
-        }
-
-        player.x = activeCheckpoint.x;
-        player.y = activeCheckpoint.y - 50;
-        player.vx = 0;
-        player.vy = 0;
-        player.onGround = false;
-        player.jumpCount = 0;
-        player.isAttacking = false;
-        player.attackTimer = 0;
-        player.doubleJumpEffect = 0;
-
-        coinsCollected = 0;
-        updateHUD();
-
-        isPlaying = true;
-        requestAnimationFrame(loop);
-    }
-
-    function updateHUD() {
-        var sMeta = seasonsMeta[currentSeason - 1];
-        var lvlStr = sMeta.name + " | " + currentLevelIndex + "-BOSQICH";
-        if (boss && boss.hp > 0) lvlStr = sMeta.name + " | " + boss.name;
-        hudLevelText.innerText = lvlStr;
-
-        var hearts = "";
-        for (var h = 0; h < lives; h++) hearts += "💖";
-        hudLivesText.innerText = "JONLAR: " + hearts;
-        hudCoinText.innerText = "OLTINLAR: " + coinsCollected + " / " + totalCoinsInLevel;
-
-        abDash.innerText = abilityCooldowns.dash <= 0 ? "⚡ Tezlik (F): Tayyor" : "⚡ Tezlik: " + Math.ceil(abilityCooldowns.dash / 60) + "s";
-        abShield.innerText = abilityCooldowns.shield <= 0 ? "🛡️ Qalqon (R): Tayyor" : "🛡️ Qalqon: " + Math.ceil(abilityCooldowns.shield / 60) + "s";
-    }
-
-    function respawnAtCheckpoint() {
-        gameoverScreen.classList.add('hidden');
-        hud.classList.remove('hidden');
-        abilityBar.classList.remove('hidden');
-        controls.classList.remove('hidden');
-
-        player.x = activeCheckpoint.x;
-        player.y = activeCheckpoint.y - 50;
-        player.vx = 0;
-        player.vy = 0;
-        player.jumpCount = 0;
-        shurikens = [];
-        enemyProjectiles = [];
-        bossProjectiles = [];
-
-        var targetCamX = player.x - canvas.width * 0.35;
-        if (targetCamX < 0) targetCamX = 0;
-        if (targetCamX > worldWidth - canvas.width) targetCamX = worldWidth - canvas.width;
-        cameraX = targetCamX;
-
-        isPlaying = true;
-        requestAnimationFrame(loop);
-    }
-
-    function loseLifeOrDie() {
-        if (activeShieldTimer > 0) {
-            activeShieldTimer = 0;
-            playSound('hit');
-            return;
-        }
-        lives--;
-        playSound('hit');
-        updateHUD();
-        if (lives > 0) {
-            isPlaying = false;
-            setTimeout(function() {
-                respawnAtCheckpoint();
-            }, 500);
-        } else {
-            isPlaying = false;
-            hud.classList.add('hidden');
-            bossHint.classList.add('hidden');
-            abilityBar.classList.add('hidden');
-            controls.classList.add('hidden');
-            gameoverScreen.classList.remove('hidden');
-        }
-    }
-
-    function restartGame() {
-        lives = getMaxLives();
-        startSeasonLevel(currentSeason, currentLevelIndex);
-    }
-
-    function doJump() {
-        if (!isPlaying) return;
-        playSound('jump');
-        var jmpVal = getPlayerJump();
-        if (player.onGround) {
-            player.vy = jmpVal;
-            player.onGround = false;
-            player.jumpCount = 1;
-        } else if (player.jumpCount < player.maxJumps) {
-            player.vy = jmpVal * 1.25;
-            player.jumpCount = 2;
-            player.doubleJumpEffect = 14;
-        }
-    }
-
-    function damageBoss(attackSourceX, damageAmount) {
-        if (!boss || boss.hp <= 0) return;
-        boss.hp -= damageAmount;
-        boss.hurtTimer = 12;
-        playSound('sword');
-        if (boss.hp <= 0) {
-            boss.hp = 0;
-            bossHint.innerText = "✅ " + boss.name.toUpperCase() + " YENGILDI! Xitoycha darvozaga kiring!";
-            bossHint.style.background = "rgba(21, 128, 61, 0.9)";
-            bossHint.style.borderColor = "#4ade80";
-        }
-    }
-
-    function swordAttack() {
-        if (!isPlaying) return;
-        player.isAttacking = true;
-        player.attackTimer = 15;
-        playSound('sword');
-
-        var swordBox = {
-            x: player.dir === 1 ? player.x + player.w : player.x - 42,
-            y: player.y + 6,
-            w: 42,
-            h: 36
-        };
-
-        for (var i = enemies.length - 1; i >= 0; i--) {
-            var en = enemies[i];
-            if (swordBox.x < en.x + en.w && swordBox.x + swordBox.w > en.x &&
-                swordBox.y < en.y + en.h && swordBox.y + swordBox.h > en.y) {
-                enemies.splice(i, 1);
-            }
-        }
-
-        if (boss && boss.hp > 0) {
-            if (swordBox.x < boss.x + boss.w && swordBox.x + swordBox.w > boss.x &&
-                swordBox.y < boss.y + boss.h && swordBox.y + swordBox.h > boss.y) {
-                damageBoss(player.x + player.w / 2, 2);
-            }
-        }
-    }
-
-    function throwShuriken() {
-        if (!isPlaying) return;
-        playSound('shuriken');
-        shurikens.push({
-            x: player.dir === 1 ? player.x + player.w : player.x - 16,
-            y: player.y + 20,
-            vx: player.dir * 9.5,
-            w: 14,
-            h: 14,
-            rot: 0
+        hideAllScreens();
+        achievementScreen.classList.remove('hidden');
+        achievementGrid.innerHTML = "";
+        achievements.forEach(function(a) {
+            var item = document.createElement('div');
+            item.className = "ach-item";
+            item.innerHTML =
+                '<div>' +
+                    '<div style="font-weight:bold;font-size:0.88rem;color:' + (a.unlocked ? '#4ade80' : '#94a3b8') + ';">' + a.name + '</div>' +
+                    '<div style="font-size:0.74rem;color:#94a3b8;">' + a.desc + '</div>' +
+                '</div>' +
+                '<div style="font-size:1.1rem;">' + (a.unlocked ? '🏆' : '🔒') + '</div>';
+            achievementGrid.appendChild(item);
         });
     }
 
-    function nextLevel() {
-        var maxLvlInSeason = seasonCounts[currentSeason - 1];
-        if (currentLevelIndex < maxLvlInSeason) {
-            startSeasonLevel(currentSeason, currentLevelIndex + 1);
-        } else if (currentSeason < 10) {
-            startSeasonLevel(currentSeason + 1, 1);
-        } else {
-            backToSeasons();
-        }
-    }
-
+    var keys = {};
     window.addEventListener('keydown', function(e) {
-        if (e.code === 'Enter') {
-            if (!winScreen.classList.contains('hidden')) {
-                nextLevel();
-                return;
+        keys[e.code] = true;
+        if (!isPlaying) {
+            if (e.code === 'Enter') {
+                if (!winScreen.classList.contains('hidden')) nextLevel();
+                else if (!gameoverScreen.classList.contains('hidden')) respawnAtCheckpoint();
             }
-            if (!gameoverScreen.classList.contains('hidden')) {
-                restartGame();
-                return;
-            }
+            return;
         }
-
-        if (e.repeat) return;
-        if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
-        if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
-        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') doJump();
-        if (e.code === 'KeyQ') swordAttack();
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+            triggerJump();
+        }
+        if (e.code === 'KeyQ') triggerSwordAttack();
         if (e.code === 'KeyE') throwShuriken();
         if (e.code === 'KeyF') useDash();
         if (e.code === 'KeyR') useShield();
     });
 
     window.addEventListener('keyup', function(e) {
-        if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
-        if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+        keys[e.code] = false;
     });
 
-    var btnLeft = document.getElementById('btnLeft');
-    var btnRight = document.getElementById('btnRight');
-    var btnJump = document.getElementById('btnJump');
-    var btnSword = document.getElementById('btnSword');
-    var btnShuriken = document.getElementById('btnShuriken');
+    function bindHold(btnId, keyCode) {
+        var el = document.getElementById(btnId);
+        if (!el) return;
+        el.addEventListener('touchstart', function(e){ e.preventDefault(); keys[keyCode] = true; }, { passive: false });
+        el.addEventListener('touchend', function(e){ e.preventDefault(); keys[keyCode] = false; }, { passive: false });
+        el.addEventListener('mousedown', function(){ keys[keyCode] = true; });
+        el.addEventListener('mouseup', function(){ keys[keyCode] = false; });
+        el.addEventListener('mouseleave', function(){ keys[keyCode] = false; });
+    }
+    bindHold('btnLeft', 'ArrowLeft');
+    bindHold('btnRight', 'ArrowRight');
 
-    btnLeft.onmousedown = btnLeft.ontouchstart = function(e) { e.preventDefault(); input.left = true; };
-    btnLeft.onmouseup = btnLeft.ontouchend = function(e) { e.preventDefault(); input.left = false; };
+    var lastJumpTapTime = 0;
+    var btnJumpEl = document.getElementById('btnJump');
+    btnJumpEl.addEventListener('touchstart', function(e) {
+        e.preventDefault();
+        if (!isPlaying) return;
+        var now = Date.now();
+        if (now - lastJumpTapTime < 340 && player.onGround) {
+            triggerJump();
+            setTimeout(function(){ if (isPlaying) triggerJump(); }, 55);
+        } else {
+            triggerJump();
+        }
+        lastJumpTapTime = now;
+    }, { passive: false });
+    btnJumpEl.onclick = function() {
+        if (!isPlaying) return;
+        var now = Date.now();
+        if (now - lastJumpTapTime < 340 && player.onGround) {
+            triggerJump();
+            setTimeout(function(){ if (isPlaying) triggerJump(); }, 55);
+        } else {
+            triggerJump();
+        }
+        lastJumpTapTime = now;
+    };
 
-    btnRight.onmousedown = btnRight.ontouchstart = function(e) { e.preventDefault(); input.right = true; };
-    btnRight.onmouseup = btnRight.ontouchend = function(e) { e.preventDefault(); input.right = false; };
+    var btnDashEl = document.getElementById('btnDash');
+    btnDashEl.addEventListener('touchstart', function(e) {
+        e.preventDefault();
+        if (isPlaying) useDash();
+    }, { passive: false });
+    btnDashEl.onclick = function() { if (isPlaying) useDash(); };
 
-    btnJump.onmousedown = btnJump.ontouchstart = function(e) { e.preventDefault(); doJump(); };
-    btnSword.onclick = btnSword.ontouchstart = function(e) { e.preventDefault(); swordAttack(); };
-    btnShuriken.onclick = btnShuriken.ontouchstart = function(e) { e.preventDefault(); throwShuriken(); };
+    var btnShurikenEl = document.getElementById('btnShuriken');
+    btnShurikenEl.addEventListener('touchstart', function(e) {
+        e.preventDefault();
+        if (isPlaying) throwShuriken();
+    }, { passive: false });
+    btnShurikenEl.onclick = function() { if (isPlaying) throwShuriken(); };
+
+    function triggerJump() {
+        if (player.jumpCount < player.maxJumps) {
+            player.vy = getPlayerJump();
+            player.onGround = false;
+            player.jumpCount++;
+            if (player.jumpCount === 2) player.doubleJumpEffect = 14;
+            playSound('jump');
+        }
+    }
+
+    function triggerSwordAttack() {
+        if (!player.isAttacking) {
+            player.isAttacking = true;
+            player.attackTimer = 14;
+            playSound('sword');
+        }
+    }
+
+    function throwShuriken() {
+        shurikens.push({
+            x: player.x + (player.dir === 1 ? player.w : -12),
+            y: player.y + 20,
+            vx: player.dir * 9.5,
+            r: 7,
+            rot: 0,
+            life: 90
+        });
+        playSound('shuriken');
+    }
+
+    function loseLife() {
+        if (activeShieldTimer > 0) return;
+        playSound('hit');
+        lives--;
+        updateHUD();
+        if (lives <= 0) {
+            isPlaying = false;
+            gameoverScreen.classList.remove('hidden');
+        } else {
+            bossProjectiles = [];
+            resetPlayerToCheckpoint();
+        }
+    }
+
+    function rectsOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function damageBoss(amount) {
+        if (!boss || boss.hp <= 0 || boss.hitFlash > 0) return;
+        boss.hp -= amount;
+        boss.hitFlash = 10;
+        playSound('sword');
+    }
 
     function update() {
-        if (abilityCooldowns.dash > 0) abilityCooldowns.dash--;
-        if (abilityCooldowns.shield > 0) abilityCooldowns.shield--;
-        if (activeShieldTimer > 0) activeShieldTimer--;
+        if (!isPlaying) return;
 
-        var currentSpd = getPlayerSpeed();
-        if (input.left) {
-            player.vx = -currentSpd;
+        if (noticeTimer > 0) {
+            noticeTimer--;
+            if (noticeTimer <= 0) noticeBanner.classList.add('hidden');
+        }
+
+        var spd = getPlayerSpeed();
+        if (dashBoostTimer > 0) {
+            dashBoostTimer--;
+            player.vx = player.dir * (spd * 2.25);
+        } else if (keys['ArrowLeft'] || keys['KeyA']) {
+            player.vx = -spd;
             player.dir = -1;
-            player.animFrame += 0.25;
-        } else if (input.right) {
-            player.vx = currentSpd;
+        } else if (keys['ArrowRight'] || keys['KeyD']) {
+            player.vx = spd;
             player.dir = 1;
-            player.animFrame += 0.25;
         } else {
-            player.vx = 0;
-            player.animFrame += 0.05;
+            player.vx *= 0.75;
+            if (Math.abs(player.vx) < 0.1) player.vx = 0;
         }
-
-        if (player.isAttacking) {
-            player.attackTimer--;
-            if (player.attackTimer <= 0) player.isAttacking = false;
-        }
-
-        if (player.doubleJumpEffect > 0) player.doubleJumpEffect--;
 
         player.vy += 0.55;
+        var prevY = player.y;
         player.x += player.vx;
         player.y += player.vy;
 
-        if (player.x < 0) player.x = 0;
-        if (player.x + player.w > worldWidth) player.x = worldWidth - player.w;
-
-        var targetCamX = player.x - canvas.width * 0.35;
-        if (targetCamX < 0) targetCamX = 0;
-        if (targetCamX > worldWidth - canvas.width) targetCamX = worldWidth - canvas.width;
-        cameraX += (targetCamX - cameraX) * 0.12;
-
-        if (player.y > canvas.height) {
-            loseLifeOrDie();
-            return;
-        }
-
-        for (var p = 0; p < particles.length; p++) {
-            var pt = particles[p];
-            pt.x += pt.vx;
-            pt.y += pt.vy;
-            if (pt.y > canvas.height) {
-                pt.y = -10;
-                pt.x = cameraX + Math.random() * canvas.width;
-            }
-            if (pt.x > cameraX + canvas.width + 50) pt.x = cameraX - 50;
-            if (pt.x < cameraX - 50) pt.x = cameraX + canvas.width + 50;
-        }
+        if (player.x < 10) player.x = 10;
+        if (player.x + player.w > worldWidth - 10) player.x = worldWidth - 10 - player.w;
 
         player.onGround = false;
         for (var i = 0; i < platforms.length; i++) {
             var p = platforms[i];
-            if (player.x + player.w > p.x && player.x < p.x + p.w &&
-                player.y + player.h >= p.y && player.y + player.h <= p.y + p.h && player.vy >= 0) {
-                player.y = p.y - player.h;
-                player.vy = 0;
-                player.onGround = true;
-                player.jumpCount = 0;
+            if (player.vy >= 0 && player.x + player.w > p.x + 4 && player.x < p.x + p.w - 4) {
+                if (prevY + player.h <= p.y + 10 && player.y + player.h >= p.y) {
+                    player.y = p.y - player.h;
+                    player.vy = 0;
+                    player.onGround = true;
+                    player.jumpCount = 0;
+                }
+            }
+        }
+
+        if (player.y > 470) {
+            loseLife();
+            return;
+        }
+
+        if (Math.abs(player.vx) > 0.5 && player.onGround) player.animFrame += 0.28;
+        else player.animFrame = 0;
+
+        if (player.doubleJumpEffect > 0) player.doubleJumpEffect--;
+
+        if (abilityCooldowns.dash > 0) abilityCooldowns.dash--;
+        if (abilityCooldowns.shield > 0) abilityCooldowns.shield--;
+        if (activeShieldTimer > 0) activeShieldTimer--;
+
+        abDash.innerText = abilityCooldowns.dash > 0 ? ("⚡ Tezlik (F): " + Math.ceil(abilityCooldowns.dash / 60) + "s") : "⚡ Tezlik (F): Tayyor";
+        abShield.innerText = abilityCooldowns.shield > 0 ? ("🛡️ Qalqon (R): " + Math.ceil(abilityCooldowns.shield / 60) + "s") : "🛡️ Qalqon (R): Tayyor";
+
+        var swordBox = null;
+        if (player.isAttacking) {
+            player.attackTimer--;
+            swordBox = {
+                x: player.dir === 1 ? player.x + player.w - 4 : player.x - 36,
+                y: player.y + 4,
+                w: 40,
+                h: 38
+            };
+            if (player.attackTimer <= 0) player.isAttacking = false;
+        }
+
+        for (var c = 0; c < coins.length; c++) {
+            var cn = coins[c];
+            if (!cn.collected) {
+                var dx = (player.x + player.w / 2) - cn.x;
+                var dy = (player.y + player.h / 2) - cn.y;
+                if (Math.hypot(dx, dy) < cn.r + 22) {
+                    cn.collected = true;
+                    coinsCollected++;
+                    totalGlobalCoins++;
+                    localStorage.setItem('ninjaTotalCoins', totalGlobalCoins);
+                    checkAchievements();
+                    playSound('coin');
+                    updateHUD();
+                }
+            }
+        }
+
+        for (var b = 0; b < becos.length; b++) {
+            var bc = becos[b];
+            if (!bc.collected) {
+                var bdx = (player.x + player.w / 2) - bc.x;
+                var bdy = (player.y + player.h / 2) - bc.y;
+                if (Math.hypot(bdx, bdy) < 26) {
+                    bc.collected = true;
+                    becoCollected++;
+                    playSound('coin');
+                    updateHUD();
+                    showNotice("📜 Beco olindi: " + becoCollected + " / " + totalBecoInLevel);
+                }
             }
         }
 
         for (var cp = 0; cp < checkpoints.length; cp++) {
-            var check = checkpoints[cp];
-            if (!check.active) {
-                var cdx = (player.x + player.w / 2) - check.x;
-                if (Math.abs(cdx) < 35 && Math.abs((player.y + player.h) - check.y) < 25) {
-                    check.active = true;
-                    activeCheckpoint = { x: check.x, y: check.y };
+            var flag = checkpoints[cp];
+            if (!flag.activated && Math.abs(player.x - flag.x) < 35 && Math.abs(player.y - flag.y) < 45) {
+                flag.activated = true;
+                activeCheckpoint = { x: flag.x, y: flag.y - 10 };
+                playSound('coin');
+            }
+        }
+
+        for (var e = 0; e < enemies.length; e++) {
+            var en = enemies[e];
+            if (!en.alive) continue;
+            en.x += en.vx;
+            if (en.x <= en.minX || en.x >= en.maxX) {
+                en.vx *= -1;
+                en.dir = en.vx >= 0 ? 1 : -1;
+            }
+
+            if (dashBoostTimer > 0 && rectsOverlap(player, en)) {
+                en.alive = false;
+                playSound('sword');
+                continue;
+            }
+
+            if (swordBox && rectsOverlap(swordBox, en)) {
+                en.alive = false;
+                playSound('sword');
+                continue;
+            }
+
+            if (rectsOverlap(player, en)) {
+                if (player.vy > 0 && prevY + player.h <= en.y + 14) {
+                    en.alive = false;
+                    player.vy = -8.5;
+                    playSound('sword');
+                } else {
+                    loseLife();
+                    return;
                 }
             }
         }
@@ -1484,619 +1553,480 @@ HTML
         for (var s = shurikens.length - 1; s >= 0; s--) {
             var sh = shurikens[s];
             sh.x += sh.vx;
-            sh.rot += 0.4;
+            sh.rot += 0.45;
+            sh.life--;
+            var removeSh = sh.life <= 0;
 
-            if (sh.x < cameraX - 50 || sh.x > cameraX + canvas.width + 50) {
-                shurikens.splice(s, 1);
-                continue;
-            }
-
-            var hitTarget = false;
-            for (var e = enemies.length - 1; e >= 0; e--) {
-                var en = enemies[e];
-                if (sh.x < en.x + en.w && sh.x + sh.w > en.x &&
-                    sh.y < en.y + en.h && sh.y + sh.h > en.y) {
-                    enemies.splice(e, 1);
-                    hitTarget = true;
+            for (var e2 = 0; e2 < enemies.length; e2++) {
+                var en2 = enemies[e2];
+                if (en2.alive && Math.abs(sh.x - (en2.x + en2.w / 2)) < 22 && Math.abs(sh.y - (en2.y + en2.h / 2)) < 26) {
+                    en2.alive = false;
+                    removeSh = true;
                     playSound('sword');
                     break;
                 }
             }
 
-            if (!hitTarget && boss && boss.hp > 0) {
-                if (sh.x < boss.x + boss.w && sh.x + sh.w > boss.x &&
-                    sh.y < boss.y + boss.h && sh.y + sh.h > boss.y) {
-                    var originX = sh.vx > 0 ? sh.x - 20 : sh.x + 20;
-                    damageBoss(originX, 1);
-                    hitTarget = true;
-                }
-            }
-
-            if (hitTarget) {
-                shurikens.splice(s, 1);
-            }
-        }
-
-        for (var en = 0; en < enemies.length; en++) {
-            var enemy = enemies[en];
-            enemy.x += enemy.speed * enemy.dir;
-            enemy.animFrame += 0.22;
-
-            if (enemy.x >= enemy.maxX) {
-                enemy.x = enemy.maxX;
-                enemy.dir = -1;
-            }
-            if (enemy.x <= enemy.minX) {
-                enemy.x = enemy.minX;
-                enemy.dir = 1;
-            }
-
-            var distToPlayer = Math.abs((enemy.x + enemy.w / 2) - (player.x + player.w / 2));
-
-            if (enemy.weapon === 'spear') {
-                if (distToPlayer < 90) {
-                    enemy.attackTimer--;
-                    if (enemy.attackTimer <= 0) {
-                        enemy.isAttacking = true;
-                        enemy.attackAnim = 16;
-                        enemy.attackTimer = 60 + Math.random() * 30;
+            if (!removeSh && boss && boss.hp > 0) {
+                if (Math.abs(sh.x - (boss.x + boss.w / 2)) < boss.w / 2 + 6 && Math.abs(sh.y - (boss.y + boss.h / 2)) < boss.h / 2 + 6) {
+                    if (boss.kind === 'shogun') {
+                        var hitFromFront = (sh.vx > 0 && boss.dir === -1) || (sh.vx < 0 && boss.dir === 1);
+                        if (!hitFromFront) damageBoss(1);
+                        else playSound('hit');
+                    } else {
+                        damageBoss(1);
                     }
-                }
-                if (enemy.isAttacking) {
-                    enemy.attackAnim--;
-                    if (enemy.attackAnim <= 0) enemy.isAttacking = false;
-
-                    var spearBox = {
-                        x: enemy.dir === 1 ? enemy.x + enemy.w : enemy.x - 38,
-                        y: enemy.y + 12,
-                        w: 38,
-                        h: 20
-                    };
-                    if (player.x < spearBox.x + spearBox.w && player.x + player.w > spearBox.x &&
-                        player.y < spearBox.y + spearBox.h && player.y + player.h > spearBox.y) {
-                        loseLifeOrDie();
-                        return;
-                    }
-                }
-            } else if (enemy.weapon === 'sword') {
-                if (distToPlayer < 120) {
-                    enemy.attackTimer--;
-                    if (enemy.attackTimer <= 0) {
-                        enemy.isAttacking = true;
-                        enemy.attackAnim = 14;
-                        enemy.attackTimer = 70 + Math.random() * 30;
-                    }
-                }
-                if (enemy.isAttacking) {
-                    enemy.attackAnim--;
-                    if (enemy.attackAnim <= 0) enemy.isAttacking = false;
-
-                    var swordBox = {
-                        x: enemy.dir === 1 ? enemy.x + enemy.w : enemy.x - 35,
-                        y: enemy.y + 6,
-                        w: 35,
-                        h: 36
-                    };
-                    if (player.x < swordBox.x + swordBox.w && player.x + player.w > swordBox.x &&
-                        player.y < swordBox.y + swordBox.h && player.y + player.h > swordBox.y) {
-                        loseLifeOrDie();
-                        return;
-                    }
-                }
-            } else if (enemy.weapon === 'shuriken') {
-                if (distToPlayer < 450) {
-                    enemy.dir = (player.x > enemy.x) ? 1 : -1;
-                    enemy.attackTimer--;
-                    if (enemy.attackTimer <= 0) {
-                        enemy.attackTimer = Math.max(50, 100 - (currentSeason * 4));
-                        enemyProjectiles.push({
-                            x: enemy.dir === 1 ? enemy.x + enemy.w : enemy.x - 14,
-                            y: enemy.y + 20,
-                            vx: enemy.dir * (5.0 + currentSeason * 0.2),
-                            w: 14,
-                            h: 14,
-                            rot: 0
-                        });
-                    }
+                    removeSh = true;
                 }
             }
-        }
 
-        for (var ep = enemyProjectiles.length - 1; ep >= 0; ep--) {
-            var proj = enemyProjectiles[ep];
-            proj.x += proj.vx;
-            proj.rot += 0.4;
-
-            if (proj.x < cameraX - 50 || proj.x > cameraX + canvas.width + 50) {
-                enemyProjectiles.splice(ep, 1);
-                continue;
-            }
-
-            if (player.x < proj.x + proj.w && player.x + player.w > proj.x &&
-                player.y < proj.y + proj.h && player.y + player.h > proj.y) {
-                enemyProjectiles.splice(ep, 1);
-                loseLifeOrDie();
-                return;
-            }
+            if (removeSh) shurikens.splice(s, 1);
         }
 
         if (boss && boss.hp > 0) {
-            boss.x += boss.speed * boss.dir;
-            boss.animFrame += 0.18;
-            if (boss.hurtTimer > 0) boss.hurtTimer--;
-
-            if (boss.x >= boss.maxX) {
-                boss.x = boss.maxX;
-                boss.dir = -1;
+            var bSpeedMult = (boss.kind === 'ronin') ? 1.45 : (boss.kind === 'titan' ? 0.72 : 1.0);
+            boss.x += boss.vx * bSpeedMult;
+            if (boss.x <= boss.minX || boss.x >= boss.maxX) {
+                boss.vx *= -1;
+                boss.dir = boss.vx >= 0 ? 1 : -1;
             }
-            if (boss.x <= boss.minX) {
-                boss.x = boss.minX;
-                boss.dir = 1;
+            if (boss.hitFlash > 0) boss.hitFlash--;
+
+            if (boss.kind === 'mist') {
+                boss.stealthTimer = (boss.stealthTimer + 1) % 240;
             }
 
-            if (Math.abs(player.x - boss.x) < 550) {
-                boss.shootTimer--;
-                if (boss.shootTimer <= 0) {
-                    boss.shootTimer = Math.max(40, 95 - boss.season * 4);
-                    
-                    var pCount = (boss.season >= 5) ? 2 : 1;
-                    for (var pc = 0; pc < pCount; pc++) {
+            boss.shootTimer--;
+            if (boss.shootTimer <= 0) {
+                var interval = Math.max(42, 92 - currentSeason * 4);
+                if (boss.kind === 'storm') interval = Math.max(34, interval - 16);
+                boss.shootTimer = interval;
+
+                var dirToPlayer = (player.x < boss.x) ? -1 : 1;
+                var projSpeed = (boss.kind === 'storm') ? 7.2 : (4.5 + currentSeason * 0.25);
+
+                if (boss.kind === 'axsura') {
+                    [-2.8, -1.2, 0.4].forEach(function(vyVal) {
                         bossProjectiles.push({
-                            x: boss.dir === 1 ? boss.x + boss.w : boss.x - 14,
-                            y: boss.y + 24 + (pc * 16),
-                            vx: boss.dir * (4.5 + boss.season * 0.3),
-                            r: 8 + (boss.season % 3),
-                            season: boss.season
+                            x: boss.x + boss.w / 2,
+                            y: boss.y + boss.h / 2,
+                            vx: dirToPlayer * projSpeed,
+                            vy: vyVal,
+                            r: 7,
+                            color: boss.color
                         });
-                    }
+                    });
+                } else if (boss.kind === 'dragon') {
+                    [-2.2, 0].forEach(function(vyVal) {
+                        bossProjectiles.push({
+                            x: boss.x + boss.w / 2,
+                            y: boss.y + boss.h / 2,
+                            vx: dirToPlayer * (projSpeed + 0.8),
+                            vy: vyVal,
+                            r: 10,
+                            color: '#fb7185'
+                        });
+                    });
+                } else {
+                    bossProjectiles.push({
+                        x: boss.x + boss.w / 2,
+                        y: boss.y + boss.h / 2,
+                        vx: dirToPlayer * projSpeed,
+                        vy: (boss.kind === 'snake') ? -0.4 : -1.5,
+                        r: (boss.kind === 'demon') ? 10 : 8,
+                        color: boss.color
+                    });
                 }
             }
 
-            if (player.x + player.w - 6 > boss.x && player.x + 6 < boss.x + boss.w &&
-                player.y + player.h - 4 > boss.y && player.y + 6 < boss.y + boss.h) {
-                loseLifeOrDie();
-                return;
+            if (swordBox && rectsOverlap(swordBox, boss) && boss.hitFlash === 0) {
+                if (boss.kind === 'shogun') {
+                    var playerInFront = (player.x < boss.x && boss.dir === -1) || (player.x > boss.x && boss.dir === 1);
+                    if (playerInFront && prevY + player.h > boss.y + 12) {
+                        player.vx = -player.dir * 6;
+                        playSound('hit');
+                    } else {
+                        damageBoss(1);
+                        player.vx = -player.dir * 5;
+                    }
+                } else {
+                    damageBoss(1);
+                    player.vx = -player.dir * 5;
+                }
+            }
+
+            if (rectsOverlap(player, boss)) {
+                if (player.vy > 0 && prevY + player.h <= boss.y + 18) {
+                    damageBoss(1);
+                    player.vy = -10;
+                } else {
+                    loseLife();
+                    return;
+                }
             }
         }
 
         for (var bp = bossProjectiles.length - 1; bp >= 0; bp--) {
-            var bproj = bossProjectiles[bp];
-            bproj.x += bproj.vx;
-
-            if (bproj.x < cameraX - 100 || bproj.x > cameraX + canvas.width + 100) {
-                bossProjectiles.splice(bp, 1);
-                continue;
+            var bProj = bossProjectiles[bp];
+            bProj.x += bProj.vx;
+            bProj.y += bProj.vy;
+            if (boss && boss.kind === 'snake') {
+                bProj.y += Math.sin(Date.now() * 0.015 + bp) * 1.4;
+            } else {
+                bProj.vy += 0.05;
             }
-
-            var pdx = (player.x + player.w / 2) - bproj.x;
-            var pdy = (player.y + player.h / 2) - bproj.y;
-            if (Math.hypot(pdx, pdy) < bproj.r + 14) {
+            if (Math.hypot((player.x + player.w / 2) - bProj.x, (player.y + player.h / 2) - bProj.y) < bProj.r + 14) {
                 bossProjectiles.splice(bp, 1);
-                loseLifeOrDie();
+                loseLife();
+                return;
+            }
+            if (bProj.x < 0 || bProj.x > worldWidth || bProj.y > 460) {
+                bossProjectiles.splice(bp, 1);
+            }
+        }
+
+        var bossDefeated = (!boss || boss.hp <= 0);
+        if (rectsOverlap(player, goal)) {
+            if (!bossDefeated) {
+                showNotice("⚔️ Avval Bossni mag'lub eting!");
+            } else if (becoCollected < totalBecoInLevel) {
+                showNotice("📜 Beco " + becoCollected + "/" + totalBecoInLevel + " — barcha 3 ta nomani oling!");
+            } else {
+                isPlaying = false;
+                saveProgress(currentSeason, currentLevelIndex);
+                playSound('coin');
+                winTitle.innerText = currentSeason + "-MAVSUM | " + currentLevelIndex + "-BOSQICH YAKUNLANDI!";
+                winDesc.innerText = "Beco: " + becoCollected + "/" + totalBecoInLevel + " | Oltinlar: " + coinsCollected + "/" + totalCoinsInLevel + " (Jami: " + totalGlobalCoins + ")";
+                if (currentSeason >= 10 && currentLevelIndex >= seasonCounts[9]) {
+                    nextLevelBtn.innerText = "BARCHA BOSQICHLAR TUGADI 🏆";
+                } else {
+                    nextLevelBtn.innerText = "KEYINGI BOSQICH (ENTER)";
+                }
+                winScreen.classList.remove('hidden');
                 return;
             }
         }
 
-        for (var j = 0; j < coins.length; j++) {
-            var c = coins[j];
-            if (!c.taken) {
-                var dx = (player.x + player.w / 2) - c.x;
-                var dy = (player.y + player.h / 2) - c.y;
-                if (Math.hypot(dx, dy) < 28) {
-                    c.taken = true;
-                    coinsCollected++;
-                    totalGlobalCoins++;
-                    localStorage.setItem('ninjaTotalCoins', totalGlobalCoins);
-                    playSound('coin');
-                    checkAchievements();
-                    updateHUD();
-                }
-            }
+        for (var pt = 0; pt < particles.length; pt++) {
+            var ptl = particles[pt];
+            ptl.x += ptl.vx;
+            ptl.y += ptl.vy;
+            if (ptl.x < 0) ptl.x = worldWidth;
+            if (ptl.x > worldWidth) ptl.x = 0;
+            if (ptl.y > 450) ptl.y = 0;
+            if (ptl.y < 0) ptl.y = 450;
         }
 
-        var portalReady = (coinsCollected === totalCoinsInLevel && (!boss || boss.hp <= 0));
-        if (portalReady) {
-            if (player.x < portal.x + portal.w && player.x + player.w > portal.x &&
-                player.y < portal.y + portal.h && player.y + player.h > portal.y) {
-                isPlaying = false;
-                
-                saveProgress(currentSeason, currentLevelIndex);
-
-                hud.classList.add('hidden');
-                bossHint.classList.add('hidden');
-                abilityBar.classList.add('hidden');
-                controls.classList.add('hidden');
-                winScreen.classList.remove('hidden');
-
-                var maxLvl = seasonCounts[currentSeason - 1];
-                if (currentLevelIndex < maxLvl) {
-                    winTitle.innerText = currentLevelIndex + "-BOSQICH YAKUNLANDI!";
-                    winDesc.innerText = "Ajoyib! Keyingi bosqich ochildi.";
-                    nextLevelBtn.innerText = "KEYINGI BOSQICH (ENTER)";
-                } else if (currentSeason < 10) {
-                    winTitle.innerText = currentSeason + "-MAVSUM BOSSINI YENGDINGIZ! 🏆";
-                    winDesc.innerText = "Tabriklayman! " + (currentSeason + 1) + "-mavsum ochildi!";
-                    nextLevelBtn.innerText = (currentSeason + 1) + "-MAVSUMGA O'TISH (ENTER)";
-                } else {
-                    winTitle.innerText = "MUTLAQ G'ALABA: O'YIN TUGADI! 👑";
-                    winDesc.innerText = "Siz barcha 10 ta mavsum va Ajdaho Qirolni mag'lub etdingiz!";
-                    nextLevelBtn.innerText = "MAVSUMLARGA QAYTISH (ENTER)";
-                }
-            }
-        }
+        var targetCamX = player.x - canvas.width * 0.35;
+        cameraX = Math.max(0, Math.min(worldWidth - canvas.width, targetCamX));
     }
 
-    function drawNinjaWithEquippedSkin(x, y, w, h, dir, animFrame, onGround, isEnemy, isMoving, isAttacking, weaponType) {
+    function drawBecoScroll(bc) {
+        if (bc.collected) return;
         ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-        ctx.shadowBlur = 8;
-        ctx.shadowOffsetX = isEnemy ? 3 : -3;
-        ctx.shadowOffsetY = 6;
+        var bob = Math.sin(Date.now() * 0.008 + bc.x) * 3;
+        ctx.translate(bc.x, bc.y + bob);
 
-        var cx = x + w / 2;
-        var headRadius = 9.5;
-        var headY = y + headRadius + 1;
-
-        var nObj = ninjaCharacters.find(function(n){ return n.id === equippedNinjaId; });
-        var skinColor = nObj ? nObj.color : '#38bdf8';
-
-        var bandColor = isEnemy ? '#ef4444' : skinColor;
-        var suitColor = isEnemy ? '#2b0909' : '#111827';
-        var outlineColor = isEnemy ? '#f87171' : '#7dd3fc';
-        var eyeColor = isEnemy ? '#fef08a' : '#facc15';
-
-        var walkCycle = isMoving ? Math.sin(animFrame) : 0;
-        var idleBreath = Math.sin(animFrame * 0.8) * 1;
-
-        ctx.strokeStyle = bandColor;
-        ctx.lineWidth = 3.2;
-        ctx.lineCap = 'round';
-        var tailDir = -dir;
-        var wave1 = Math.sin(animFrame * 1.4) * 4;
-
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(cx + tailDir * 6, headY - 2);
-        ctx.quadraticCurveTo(cx + tailDir * 14, headY - 4 + wave1, cx + tailDir * 22, headY + 2);
-        ctx.stroke();
-
-        var shoulderY = headY + headRadius + 3 + idleBreath;
-        var hipY = shoulderY + 14;
-
-        ctx.fillStyle = suitColor;
-        ctx.strokeStyle = outlineColor;
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(cx - 8, shoulderY - 1);
-        ctx.lineTo(cx + 8, shoulderY - 1);
-        ctx.lineTo(cx + 5.5, hipY + 1);
-        ctx.lineTo(cx - 5.5, hipY + 1);
-        ctx.closePath();
+        ctx.roundRect(-10, -6, 20, 12, 3);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = bandColor;
-        ctx.fillRect(cx - 6, hipY - 3, 12, 3.5);
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(-12, -8, 4, 16);
+        ctx.fillRect(8, -8, 4, 16);
 
-        ctx.fillStyle = suitColor;
-        ctx.strokeStyle = outlineColor;
-        ctx.lineWidth = 1.4;
+        ctx.fillStyle = '#dc2626';
         ctx.beginPath();
-        ctx.arc(cx, headY + idleBreath * 0.5, headRadius, 0, Math.PI * 2);
+        ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
 
-        ctx.fillStyle = bandColor;
-        ctx.fillRect(cx - headRadius + 0.5, headY - 4.5, headRadius * 2 - 1, 4);
+        ctx.restore();
+    }
 
-        if (!isEnemy && activeShieldTimer > 0) {
-            ctx.strokeStyle = '#38bdf8';
+    function drawWarriorNinja(x, y, w, h, dir, suitColor, scarfColor, eyeColor, slashColor, animPhase, isAttacking, shieldActive, djEffect, isEnemy) {
+        ctx.save();
+        ctx.translate(x + w / 2, y + h / 2);
+        ctx.scale(dir, 1);
+
+        if (shieldActive) {
+            ctx.strokeStyle = scarfColor;
+            ctx.fillStyle = scarfColor;
+            ctx.globalAlpha = 0.22;
+            ctx.beginPath();
+            ctx.arc(0, 0, 32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, 32, -1.2, 1.2);
+            ctx.stroke();
+        }
+
+        if (djEffect > 0) {
+            ctx.strokeStyle = scarfColor;
             ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.arc(cx, y + h / 2, w * 0.9, 0, Math.PI * 2);
+            ctx.ellipse(0, h / 2, 24, 6, 0, 0, Math.PI * 2);
             ctx.stroke();
         }
+
+        var wave = Math.sin(Date.now() * 0.015) * 4;
+        ctx.strokeStyle = scarfColor;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-4, -8);
+        ctx.quadraticCurveTo(-18, -10 + wave, -28, -4 - wave);
+        ctx.stroke();
+
+        var legSwing = Math.sin(animPhase) * 8;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-4, 8);
+        ctx.lineTo(-6 - legSwing * 0.6, h / 2 - 2);
+        ctx.moveTo(4, 8);
+        ctx.lineTo(6 + legSwing * 0.6, h / 2 - 2);
+        ctx.stroke();
+
+        ctx.fillStyle = suitColor;
+        ctx.beginPath();
+        ctx.roundRect(-10, -8, 20, 18, 5);
+        ctx.fill();
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-10, 4, 20, 4);
+
+        ctx.fillStyle = suitColor;
+        ctx.beginPath();
+        ctx.arc(0, -16, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = scarfColor;
+        ctx.fillRect(-11, -21, 22, 4);
+
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(-8, -17, 16, 6);
 
         ctx.fillStyle = eyeColor;
-        if (dir === 1) {
-            ctx.beginPath();
-            ctx.moveTo(cx + 1, headY - 0.5);
-            ctx.lineTo(cx + 7.5, headY - 2);
-            ctx.lineTo(cx + 7, headY + 1.5);
-            ctx.closePath();
-            ctx.fill();
-        } else {
-            ctx.beginPath();
-            ctx.moveTo(cx - 1, headY - 0.5);
-            ctx.lineTo(cx - 7.5, headY - 2);
-            ctx.lineTo(cx - 7, headY + 1.5);
-            ctx.closePath();
-            ctx.fill();
-        }
-
-        ctx.restore();
-    }
-
-    function drawBoss(b) {
-        if (!b || b.hp <= 0) return;
-        ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetX = 4;
-        ctx.shadowOffsetY = 6;
-
-        var cx = b.x + b.w / 2;
-        var y = b.y;
-        var isHurt = b.hurtTimer > 0;
-
-        var hpRatio = b.hp / b.maxHp;
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(b.x - 15, y - 28, b.w + 30, 9);
-        ctx.fillStyle = b.color;
-        ctx.fillRect(b.x - 15, y - 28, (b.w + 30) * hpRatio, 9);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(b.x - 15, y - 28, b.w + 30, 9);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(b.name, cx, y - 33);
-
-        var headR = 14;
-        var headY = y + headR + 2;
-        var shoulderY = headY + headR + 3;
-        var hipY = shoulderY + 24;
-
-        ctx.fillStyle = isHurt ? '#ffffff' : '#1e1b4b';
-        ctx.strokeStyle = b.color;
-        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(cx - 16, shoulderY);
-        ctx.lineTo(cx + 16, shoulderY);
-        ctx.lineTo(cx + 12, hipY);
-        ctx.lineTo(cx - 12, hipY);
+        ctx.moveTo(-5, -15);
+        ctx.lineTo(0, -14);
+        ctx.lineTo(-4, -12);
         ctx.closePath();
         ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = isHurt ? '#ffffff' : '#1e1b4b';
-        ctx.strokeStyle = b.color;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, headY, headR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#fef08a';
-        if (b.dir === 1) {
-            ctx.fillRect(cx + 2, headY - 1, 9, 4);
-        } else {
-            ctx.fillRect(cx - 11, headY - 1, 9, 4);
-        }
-
-        ctx.restore();
-    }
-
-    function drawBackground() {
-        var sMeta = seasonsMeta[currentSeason - 1];
-        var bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        bgGrad.addColorStop(0, sMeta.bg1);
-        bgGrad.addColorStop(1, sMeta.bg2);
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(cameraX, 0, canvas.width, canvas.height);
-
-        ctx.save();
-        for (var tx = -100; tx < worldWidth + 200; tx += 280) {
-            var trunkW = 18;
-            var trunkH = 140;
-            var groundY = 390;
-
-            ctx.fillStyle = sMeta.trunkColor;
-            ctx.fillRect(tx - trunkW / 2, groundY - trunkH, trunkW, trunkH);
-
-            ctx.fillStyle = sMeta.treeColor;
-            ctx.beginPath();
-            ctx.arc(tx, groundY - trunkH - 20, 55, 0, Math.PI * 2);
-            ctx.arc(tx - 25, groundY - trunkH - 5, 40, 0, Math.PI * 2);
-            ctx.arc(tx + 25, groundY - trunkH - 5, 40, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        ctx.restore();
-
-        for (var p = 0; p < particles.length; p++) {
-            var pt = particles[p];
-            ctx.save();
-            ctx.globalAlpha = pt.alpha;
-            ctx.fillStyle = pt.color;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        }
-    }
-
-    function drawStyledPlatform(p, sMeta) {
-        ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
-        ctx.shadowBlur = 5;
-        ctx.shadowOffsetY = 4;
-
-        ctx.fillStyle = sMeta.platBody;
-        ctx.fillRect(p.x, p.y + 6, p.w, p.h - 6);
-
-        ctx.fillStyle = sMeta.platTop;
-        ctx.fillRect(p.x, p.y, p.w, 7);
-
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(p.x, p.y, p.w, p.h);
-        ctx.restore();
-    }
-
-    function drawChineseGate(p, isOpen) {
-        ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
-        ctx.shadowBlur = 8;
-        ctx.shadowOffsetY = 6;
-
-        var gx = p.x;
-        var gy = p.y;
-        var gw = p.w;
-        var gh = p.h;
-
-        ctx.fillStyle = '#991b1b';
-        ctx.fillRect(gx + 6, gy + 22, 10, gh - 22);
-        ctx.fillRect(gx + gw - 16, gy + 22, 10, gh - 22);
-
-        ctx.fillStyle = '#475569';
-        ctx.fillRect(gx + 2, gy + gh - 8, 18, 8);
-        ctx.fillRect(gx + gw - 20, gy + gh - 8, 18, 8);
-
-        ctx.fillStyle = isOpen ? 'rgba(56, 189, 248, 0.35)' : 'rgba(15, 23, 42, 0.85)';
-        ctx.fillRect(gx + 16, gy + 26, gw - 32, gh - 34);
-
-        if (isOpen) {
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(gx + 16, gy + 26, gw - 32, gh - 34);
-        }
-
-        ctx.fillStyle = '#b91c1c';
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 2;
 
         ctx.beginPath();
-        ctx.moveTo(gx - 6, gy + 24);
-        ctx.quadraticCurveTo(gx + gw / 2, gy - 2, gx + gw + 6, gy + 24);
-        ctx.lineTo(gx + gw + 12, gy + 32);
-        ctx.quadraticCurveTo(gx + gw / 2, gy + 10, gx - 12, gy + 32);
+        ctx.moveTo(6, -15);
+        ctx.lineTo(1, -14);
+        ctx.lineTo(5, -12);
         ctx.closePath();
         ctx.fill();
-        ctx.stroke();
 
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.arc(gx + gw / 2, gy + 36, 6, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-    }
-
-    function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        ctx.save();
-        ctx.translate(-cameraX, 0);
-
-        drawBackground();
-
-        var sMeta = seasonsMeta[currentSeason - 1];
-        for (var i = 0; i < platforms.length; i++) {
-            drawStyledPlatform(platforms[i], sMeta);
-        }
-
-        for (var cp = 0; cp < checkpoints.length; cp++) {
-            var check = checkpoints[cp];
-            ctx.fillStyle = check.active ? '#4ade80' : '#64748b';
-            ctx.fillRect(check.x - 3, check.y - 38, 6, 38);
-            ctx.fillStyle = check.active ? '#22c55e' : '#94a3b8';
-            ctx.beginPath();
-            ctx.moveTo(check.x + 3, check.y - 38);
-            ctx.lineTo(check.x + 22, check.y - 30);
-            ctx.lineTo(check.x + 3, check.y - 22);
-            ctx.fill();
-        }
-
-        for (var en = 0; en < enemies.length; en++) {
-            var enemy = enemies[en];
-            drawNinjaWithEquippedSkin(enemy.x, enemy.y, enemy.w, enemy.h, enemy.dir, enemy.animFrame, true, true, true, enemy.isAttacking, enemy.weapon);
-        }
-
-        drawBoss(boss);
-
-        for (var bp = 0; bp < bossProjectiles.length; bp++) {
-            var proj = bossProjectiles[bp];
-            ctx.fillStyle = '#ef4444';
-            ctx.beginPath();
-            ctx.arc(proj.x, proj.y, proj.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#facc15';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-        }
-
-        for (var s = 0; s < shurikens.length; s++) {
-            var sh = shurikens[s];
-            ctx.save();
-            ctx.translate(sh.x + 7, sh.y + 7);
-            ctx.rotate(sh.rot || 0);
-            ctx.fillStyle = '#e2e8f0';
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            for (var k = 0; k < 4; k++) {
-                ctx.rotate(Math.PI / 2);
-                ctx.moveTo(0, -8);
-                ctx.lineTo(2.5, -2.5);
-                ctx.lineTo(8, 0);
-                ctx.lineTo(2.5, 2.5);
-            }
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        for (var ep = 0; ep < enemyProjectiles.length; ep++) {
-            var esh = enemyProjectiles[ep];
-            ctx.save();
-            ctx.translate(esh.x + 7, esh.y + 7);
-            ctx.rotate(esh.rot || 0);
-            ctx.fillStyle = '#f87171';
-            ctx.strokeStyle = '#fef08a';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            for (var ek = 0; ek < 4; ek++) {
-                ctx.rotate(Math.PI / 2);
-                ctx.moveTo(0, -7);
-                ctx.lineTo(2, -2);
-                ctx.lineTo(7, 0);
-                ctx.lineTo(2, 2);
-            }
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        for (var j = 0; j < coins.length; j++) {
-            var c = coins[j];
-            if (!c.taken) {
-                ctx.fillStyle = '#facc15';
+        if (!isEnemy) {
+            if (isAttacking) {
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 3;
                 ctx.beginPath();
-                ctx.arc(c.x, c.y, 10, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.strokeStyle = '#ca8a04';
-                ctx.lineWidth = 2;
+                ctx.moveTo(6, -2);
+                ctx.lineTo(32, -14);
+                ctx.stroke();
+
+                ctx.strokeStyle = slashColor;
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(14, -4, 24, -1.1, 0.7);
+                ctx.stroke();
+            } else {
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(4, 2);
+                ctx.lineTo(22, -16);
                 ctx.stroke();
             }
         }
 
-        var portalReady = (coinsCollected === totalCoinsInLevel && (!boss || boss.hp <= 0));
-        drawChineseGate(portal, portalReady);
+        ctx.restore();
+    }
 
-        var isMoving = (input.left || input.right);
-        drawNinjaWithEquippedSkin(player.x, player.y, player.w, player.h, player.dir, player.animFrame, player.onGround, false, isMoving, player.isAttacking, 'player');
+    function drawBossCharacter(b) {
+        ctx.save();
+        var isStealthed = (b.kind === 'mist' && b.stealthTimer > 150 && b.stealthTimer < 215);
+        if (isStealthed) ctx.globalAlpha = 0.28;
+
+        ctx.translate(b.x + b.w / 2, b.y + b.h / 2);
+        ctx.scale(b.dir || 1, 1);
+
+        ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : b.color;
+        ctx.beginPath();
+        ctx.roundRect(-24, -22, 48, 56, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        if (b.kind === 'dragon') {
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath();
+            ctx.moveTo(-12, -16);
+            ctx.lineTo(-34, -36);
+            ctx.lineTo(-4, -24);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        if (b.kind === 'titan') {
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(-26, -24, 52, 60);
+        }
+
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(6, -12, 10, 6);
+
+        if (b.kind === 'shogun') {
+            ctx.beginPath();
+            ctx.arc(24, 2, 18, -1.1, 1.1);
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = '#b91c1c';
+            ctx.stroke();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#facc15';
+            ctx.stroke();
+        }
+
+        ctx.restore();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(b.x, b.y - 14, b.w, 8);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(b.x, b.y - 14, b.w * Math.max(0, b.hp / b.maxHp), 8);
+    }
+
+    function draw() {
+        var sMeta = seasonsMeta[currentSeason - 1] || seasonsMeta[0];
+        var bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        bgGrad.addColorStop(0, sMeta.bg1);
+        bgGrad.addColorStop(1, sMeta.bg2);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.save();
+        ctx.translate(-cameraX, 0);
+
+        for (var pt = 0; pt < particles.length; pt++) {
+            var ptl = particles[pt];
+            ctx.globalAlpha = ptl.alpha;
+            ctx.fillStyle = ptl.color;
+            ctx.beginPath();
+            ctx.arc(ptl.x, ptl.y, ptl.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (var i = 0; i < platforms.length; i++) {
+            var p = platforms[i];
+            ctx.fillStyle = sMeta.platBody;
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.fillStyle = sMeta.platTop;
+            ctx.fillRect(p.x, p.y, p.w, 5);
+        }
+
+        for (var cp = 0; cp < checkpoints.length; cp++) {
+            var flag = checkpoints[cp];
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(flag.x, flag.y, 4, 36);
+            ctx.fillStyle = flag.activated ? '#4ade80' : '#facc15';
+            ctx.beginPath();
+            ctx.moveTo(flag.x + 4, flag.y);
+            ctx.lineTo(flag.x + 24, flag.y + 8);
+            ctx.lineTo(flag.x + 4, flag.y + 16);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        for (var c = 0; c < coins.length; c++) {
+            var cn = coins[c];
+            if (cn.collected) continue;
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.arc(cn.x, cn.y, cn.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        for (var b = 0; b < becos.length; b++) {
+            drawBecoScroll(becos[b]);
+        }
+
+        for (var e = 0; e < enemies.length; e++) {
+            var en = enemies[e];
+            if (!en.alive) continue;
+            drawWarriorNinja(en.x, en.y, en.w, en.h, en.dir, '#991b1b', '#f87171', '#fef08a', '#ef4444', Date.now() * 0.012, false, false, 0, true);
+        }
+
+        if (boss && boss.hp > 0) {
+            drawBossCharacter(boss);
+        }
+
+        for (var bp = 0; bp < bossProjectiles.length; bp++) {
+            var bProj = bossProjectiles[bp];
+            ctx.fillStyle = bProj.color;
+            ctx.beginPath();
+            ctx.arc(bProj.x, bProj.y, bProj.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        var ninja = getCurrentNinja();
+        for (var s = 0; s < shurikens.length; s++) {
+            var sh = shurikens[s];
+            ctx.save();
+            ctx.translate(sh.x, sh.y);
+            ctx.rotate(sh.rot);
+            ctx.strokeStyle = ninja.slash;
+            ctx.lineWidth = 2;
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(-sh.r, -2, sh.r * 2, 4);
+            ctx.fillRect(-2, -sh.r, 4, sh.r * 2);
+            ctx.strokeRect(-sh.r, -2, sh.r * 2, 4);
+            ctx.restore();
+        }
+
+        var canFinish = (!boss || boss.hp <= 0) && (becoCollected >= totalBecoInLevel);
+        ctx.fillStyle = canFinish ? '#22c55e' : '#64748b';
+        ctx.fillRect(goal.x, goal.y, goal.w, goal.h);
+        ctx.fillStyle = canFinish ? '#facc15' : '#94a3b8';
+        ctx.fillRect(goal.x + goal.w / 2 - 3, goal.y - 12, 6, 12);
+
+        drawWarriorNinja(
+            player.x, player.y, player.w, player.h, player.dir,
+            ninja.color, ninja.scarf, ninja.eye, ninja.slash,
+            player.animFrame, player.isAttacking || dashBoostTimer > 0,
+            activeShieldTimer > 0, player.doubleJumpEffect, false
+        );
 
         ctx.restore();
     }
 
-    function loop() {
-        if (!isPlaying) return;
+    function gameLoop() {
         update();
         draw();
-        requestAnimationFrame(loop);
+        requestAnimationFrame(gameLoop);
     }
+
+    renderMainHeroPicker();
+    gameLoop();
 </script>
 </body>
 </html>
