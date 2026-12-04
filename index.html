@@ -6,7 +6,7 @@ HTML
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Ninja Warrior - Tog', Sirli Beco & Qurolli Dushmanlar</title>
+    <title>Ninja Warrior - 7 Kunlik Sikl & Sirli Beco</title>
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -68,8 +68,18 @@ HTML
         }
         p {
             color: #94a3b8;
-            margin-bottom: 10px;
-            font-size: 0.85rem;
+            margin-bottom: 8px;
+            font-size: 0.84rem;
+        }
+        .cycle-badge {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #38bdf8;
+            color: #7dd3fc;
+            padding: 3px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 8px;
         }
         .wallet-bar {
             display: flex;
@@ -87,7 +97,7 @@ HTML
         }
         .hero-picker {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             justify-content: center;
             flex-wrap: wrap;
             margin-bottom: 10px;
@@ -96,9 +106,9 @@ HTML
             background: #1e293b;
             border: 2px solid #334155;
             border-radius: 10px;
-            padding: 7px 14px;
+            padding: 6px 12px;
             cursor: pointer;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             font-weight: 800;
             transition: 0.15s;
         }
@@ -129,13 +139,6 @@ HTML
             box-shadow: none;
             padding: 6px 16px;
             font-size: 0.85rem;
-        }
-        .btn-danger {
-            background: linear-gradient(135deg, #b91c1c, #7f1d1d);
-            border-color: #ef4444;
-            box-shadow: none;
-            padding: 6px 16px;
-            font-size: 0.82rem;
         }
         .top-back-btn {
             position: absolute;
@@ -438,7 +441,8 @@ HTML
 <div id="gameBox">
     <div id="mainMenu" class="screen">
         <h1>NINJA WARRIOR</h1>
-        <p>Tog' yo'llari • Teshik & tuzoqlar • Qilich/Syuriken/Nayza zarbasi</p>
+        <div class="cycle-badge" id="cycleStatusText">⏳ 7 kunlik sikl: 7.0 kun qoldi</div>
+        <p>7 kunda bir yangilanish sikli • Sirli Beco orqali Shinobi sotib olish • Haqiqiy jangchilar</p>
         <div class="wallet-bar">
             <span class="wallet-chip" id="menuCoins" style="color:#facc15;">🪙 Oltin: 0</span>
             <span class="wallet-chip" id="menuBeco" style="color:#38bdf8;">📜 Beco: 0</span>
@@ -448,14 +452,13 @@ HTML
             <button type="button" class="btn" onclick="openSeasonMenu()">O'YINNI BOSHLASH</button>
             <button type="button" class="btn btn-secondary" onclick="openShop()">🛒 NINJA DO'KONI</button>
             <button type="button" class="btn btn-secondary" onclick="openAchievements()">🏆 YUTUQLAR</button>
-            <button type="button" class="btn btn-danger" onclick="resetAllProgress()">🔄 YANGIDAN BOSHLASH</button>
         </div>
     </div>
 
     <div id="seasonMenu" class="screen hidden">
         <button type="button" class="top-back-btn" onclick="backToMainMenu()">◀ MENYU</button>
         <h1 style="font-size: 1.5rem; margin-top: 25px; margin-bottom: 4px;">MAVSUMLAR</h1>
-        <p>10 ta tog'li sarguzasht mavsumi • Kirish va bosqich kartalari</p>
+        <p>10 ta tog'li sarguzasht mavsumi • 7 kunlik siklda yangilanadi</p>
         <div class="season-grid" id="seasonGrid"></div>
     </div>
 
@@ -472,7 +475,7 @@ HTML
         <p id="shopCoinsText" style="color: #facc15; font-weight: bold; margin-bottom: 6px;">🪙 0 | 📜 0</p>
 
         <div class="shop-tabs">
-            <button type="button" id="tabNinjaBtn" class="tab-btn active" onclick="switchShopTab('ninjas')">🥷 3 TA SHINOBI</button>
+            <button type="button" id="tabNinjaBtn" class="tab-btn active" onclick="switchShopTab('ninjas')">🥷 SHINOBILAR (BECO)</button>
             <button type="button" id="tabUpgradeBtn" class="tab-btn" onclick="switchShopTab('upgrades')">⚡ KUCHAYTIRISH</button>
         </div>
 
@@ -482,9 +485,8 @@ HTML
     <div id="achievementScreen" class="screen hidden">
         <button type="button" class="top-back-btn" onclick="backToMainMenu()">◀ MENYU</button>
         <h1 style="font-size: 1.5rem; margin-top: 25px; margin-bottom: 4px;">YUTUQLAR 🏆</h1>
-        <p>O'yindagi yutuqlaringiz va mukofotlar</p>
+        <p>7 kunlik sikldagi yutuqlaringiz va mukofotlar</p>
         <div class="achievement-grid" id="achievementGrid"></div>
-        <button type="button" class="btn btn-danger" onclick="resetAllProgress()">🔄 YUTUQ VA BOSQICHLARNI NOLGA TUSHIRISH</button>
     </div>
 
     <div id="winScreen" class="screen hidden">
@@ -534,6 +536,59 @@ HTML
 </div>
 
 <script>
+    var SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    var STORAGE_KEYS = [
+        'ninjaMaxUnlockedLevel',
+        'ninjaMaxUnlockedSeason',
+        'ninjaTotalCoins',
+        'ninjaTotalBeco',
+        'ninjaEquippedId',
+        'ninja_blue_unlocked',
+        'ninja_red_unlocked',
+        'ninja_yellow_unlocked',
+        'up_speed_lvl',
+        'up_speed_coin',
+        'up_speed_beco',
+        'up_shuriken_lvl',
+        'up_shuriken_coin',
+        'up_shuriken_beco',
+        'up_jump_lvl',
+        'up_jump_coin',
+        'up_jump_beco',
+        'ach_first_lvl',
+        'ach_first_boss',
+        'ach_rich',
+        'ach_master'
+    ];
+
+    function clearCycleStorage(nowMs) {
+        STORAGE_KEYS.forEach(function(k) {
+            localStorage.removeItem(k);
+        });
+        localStorage.setItem('ninjaCycleStartTime', String(nowMs));
+    }
+
+    var nowInit = Date.now();
+    var cycleStart = parseInt(localStorage.getItem('ninjaCycleStartTime'), 10);
+    var cycleJustReset = false;
+
+    if (!cycleStart || isNaN(cycleStart)) {
+        cycleStart = nowInit;
+        localStorage.setItem('ninjaCycleStartTime', String(cycleStart));
+    } else if (nowInit - cycleStart >= SEVEN_DAYS_MS) {
+        // 7 kunlik muddat tugadi — yutgan yoki oxirgi bosqichga kelganidan qat'i nazar sikl yangilanadi
+        clearCycleStorage(nowInit);
+        cycleStart = nowInit;
+        cycleJustReset = true;
+    }
+
+    function getRemainingDaysText() {
+        var elapsed = Date.now() - cycleStart;
+        var remMs = Math.max(0, SEVEN_DAYS_MS - elapsed);
+        var remDays = (remMs / (24 * 60 * 60 * 1000)).toFixed(1);
+        return "⏳ 7 kunlik sikl: " + remDays + " kun qoldi";
+    }
+
     var audioCtx = null;
     function initAudio() {
         if (!audioCtx) {
@@ -610,6 +665,7 @@ HTML
     var noticeBanner = document.getElementById('noticeBanner');
     var abilityBar = document.getElementById('abilityBar');
     var controls = document.getElementById('controls');
+    var cycleStatusText = document.getElementById('cycleStatusText');
     var mainHeroPicker = document.getElementById('mainHeroPicker');
     var seasonGrid = document.getElementById('seasonGrid');
     var levelGrid = document.getElementById('levelGrid');
@@ -644,15 +700,15 @@ HTML
     var noticeTimer = 0;
     var lives = 3;
 
-    var totalGlobalCoins = parseInt(localStorage.getItem('ninjaTotalCoins')) || 0;
-    var totalGlobalBeco = parseInt(localStorage.getItem('ninjaTotalBeco')) || 0;
+    var totalGlobalCoins = parseInt(localStorage.getItem('ninjaTotalCoins'), 10) || 0;
+    var totalGlobalBeco = parseInt(localStorage.getItem('ninjaTotalBeco'), 10) || 0;
 
     var worldWidth = 2600;
     var cameraX = 0;
     var animClock = 0;
 
-    var savedMaxLevel = parseInt(localStorage.getItem('ninjaMaxUnlockedLevel')) || 1;
-    var savedMaxSeason = parseInt(localStorage.getItem('ninjaMaxUnlockedSeason')) || 1;
+    var savedMaxLevel = parseInt(localStorage.getItem('ninjaMaxUnlockedLevel'), 10) || 1;
+    var savedMaxSeason = parseInt(localStorage.getItem('ninjaMaxUnlockedSeason'), 10) || 1;
 
     function createArtDataUrl(kind, colorA, colorB) {
         var c = document.createElement('canvas');
@@ -663,25 +719,44 @@ HTML
         g.fillRect(0, 0, 64, 64);
 
         if (kind === 'ninja') {
+            g.strokeStyle = colorA;
+            g.lineCap = "round";
+            g.lineWidth = 6;
+            g.beginPath();
+            g.moveTo(22, 36);
+            g.lineTo(13, 47);
+            g.lineTo(17, 56);
+            g.moveTo(42, 36);
+            g.lineTo(51, 47);
+            g.lineTo(47, 56);
+            g.stroke();
+
             g.fillStyle = colorA;
             g.beginPath();
-            g.roundRect(14, 34, 36, 24, 8);
+            g.moveTo(21, 33);
+            g.quadraticCurveTo(32, 31, 43, 33);
+            g.lineTo(39, 56);
+            g.lineTo(25, 56);
+            g.closePath();
             g.fill();
 
+            g.fillStyle = "#e2b49a";
+            g.fillRect(29, 28, 6, 6);
+
+            g.fillStyle = colorA;
             g.beginPath();
-            g.arc(32, 24, 14, 0, Math.PI * 2);
+            g.arc(32, 20, 11, 0, Math.PI * 2);
             g.fill();
 
             g.fillStyle = colorB;
-            g.fillRect(17, 17, 30, 5);
-            g.fillRect(44, 18, 12, 4);
+            g.fillRect(20, 14, 24, 4);
+            g.fillRect(42, 15, 11, 3);
 
+            g.fillStyle = "#f1c2a5";
+            g.fillRect(23, 19, 18, 5);
             g.fillStyle = "#020617";
-            g.fillRect(21, 23, 22, 7);
-
-            g.fillStyle = "#ffffff";
-            g.fillRect(24, 25, 5, 3);
-            g.fillRect(35, 25, 5, 3);
+            g.fillRect(25, 20, 4, 2.5);
+            g.fillRect(35, 20, 4, 2.5);
         } else if (kind === 'spring_tree') {
             g.fillStyle = "#78350f";
             g.fillRect(28, 34, 8, 22);
@@ -740,29 +815,42 @@ HTML
 
     var ninjaCharacters = [
         {
-            id: 'ninja_blue',
-            name: "Ko'k Shinobi",
+            id: 'ninja_shadow',
+            name: "Qora Shinobi",
             becoCost: 0,
             unlocked: true,
+            color: '#1e293b',
+            scarf: '#94a3b8',
+            eye: '#e2e8f0',
+            slash: '#cbd5e1',
+            speedBonus: 0,
+            jumpBonus: 0,
+            img: createArtDataUrl('ninja', '#1e293b', '#94a3b8')
+        },
+        {
+            id: 'ninja_blue',
+            name: "Ko'k Shinobi",
+            becoCost: 2,
+            unlocked: localStorage.getItem('ninja_blue_unlocked') === 'true',
             color: '#1d4ed8',
             scarf: '#38bdf8',
             eye: '#7dd3fc',
             slash: '#38bdf8',
-            speedBonus: 0.4,
-            jumpBonus: 0,
+            speedBonus: 0.45,
+            jumpBonus: -0.2,
             img: createArtDataUrl('ninja', '#1d4ed8', '#38bdf8')
         },
         {
             id: 'ninja_red',
             name: "Qizil Shinobi",
-            becoCost: 3,
+            becoCost: 4,
             unlocked: localStorage.getItem('ninja_red_unlocked') === 'true',
             color: '#b91c1c',
             scarf: '#fb7185',
             eye: '#fecdd3',
             slash: '#f43f5e',
             speedBonus: 0.9,
-            jumpBonus: -0.3,
+            jumpBonus: -0.4,
             img: createArtDataUrl('ninja', '#b91c1c', '#fb7185')
         },
         {
@@ -774,22 +862,23 @@ HTML
             scarf: '#fef08a',
             eye: '#ffffff',
             slash: '#facc15',
-            speedBonus: 0.6,
+            speedBonus: 0.65,
             jumpBonus: -0.8,
             img: createArtDataUrl('ninja', '#ca8a04', '#fef08a')
         }
     ];
 
-    var equippedNinjaId = localStorage.getItem('ninjaEquippedId') || 'ninja_blue';
+    var equippedNinjaId = localStorage.getItem('ninjaEquippedId') || 'ninja_shadow';
     function isNinjaUnlocked(n) {
         return n.unlocked || n.becoCost === 0;
     }
 
     if (!ninjaCharacters.some(function(n){ return n.id === equippedNinjaId && isNinjaUnlocked(n); })) {
-        equippedNinjaId = 'ninja_blue';
+        equippedNinjaId = 'ninja_shadow';
     }
 
     function updateWalletUI() {
+        cycleStatusText.innerText = getRemainingDaysText();
         menuCoins.innerText = "🪙 Oltin: " + totalGlobalCoins;
         menuBeco.innerText = "📜 Beco: " + totalGlobalBeco;
         shopCoinsText.innerText = "🪙 Oltin: " + totalGlobalCoins + "  |  📜 Beco: " + totalGlobalBeco;
@@ -827,9 +916,9 @@ HTML
             name: "Tezlik & Vaqt",
             baseCoin: 12,
             baseBeco: 1,
-            coinCost: parseInt(localStorage.getItem('up_speed_coin')) || 12,
-            becoCost: parseInt(localStorage.getItem('up_speed_beco')) || 1,
-            level: parseInt(localStorage.getItem('up_speed_lvl')) || 0,
+            coinCost: parseInt(localStorage.getItem('up_speed_coin'), 10) || 12,
+            becoCost: parseInt(localStorage.getItem('up_speed_beco'), 10) || 1,
+            level: parseInt(localStorage.getItem('up_speed_lvl'), 10) || 0,
             maxLevel: 4,
             desc: "Yurish, dash va sekund tiklanishini tezlashtiradi",
             img: createArtDataUrl('ninja', '#0284c7', '#7dd3fc')
@@ -839,9 +928,9 @@ HTML
             name: "Syuriken Tezligi",
             baseCoin: 15,
             baseBeco: 1,
-            coinCost: parseInt(localStorage.getItem('up_shuriken_coin')) || 15,
-            becoCost: parseInt(localStorage.getItem('up_shuriken_beco')) || 1,
-            level: parseInt(localStorage.getItem('up_shuriken_lvl')) || 0,
+            coinCost: parseInt(localStorage.getItem('up_shuriken_coin'), 10) || 15,
+            becoCost: parseInt(localStorage.getItem('up_shuriken_beco'), 10) || 1,
+            level: parseInt(localStorage.getItem('up_shuriken_lvl'), 10) || 0,
             maxLevel: 4,
             desc: "Syuriken otish tezligi, parvozi va kuchini oshiradi",
             img: createArtDataUrl('ninja', '#e11d48', '#fda4af')
@@ -851,9 +940,9 @@ HTML
             name: "Sakrash Kuchi",
             baseCoin: 12,
             baseBeco: 1,
-            coinCost: parseInt(localStorage.getItem('up_jump_coin')) || 12,
-            becoCost: parseInt(localStorage.getItem('up_jump_beco')) || 1,
-            level: parseInt(localStorage.getItem('up_jump_lvl')) || 0,
+            coinCost: parseInt(localStorage.getItem('up_jump_coin'), 10) || 12,
+            becoCost: parseInt(localStorage.getItem('up_jump_beco'), 10) || 1,
+            level: parseInt(localStorage.getItem('up_jump_lvl'), 10) || 0,
             maxLevel: 4,
             desc: "Sakrash balandligi va qo'sh sakrash kuchini oshiradi",
             img: createArtDataUrl('ninja', '#eab308', '#fef08a')
@@ -899,63 +988,6 @@ HTML
         { id: 'ach_rich', name: "Boy Ninja", desc: "Jami 30 ta oltin yig'ing", unlocked: localStorage.getItem('ach_rich') === 'true' },
         { id: 'ach_master', name: "Master Ninja", desc: "Barcha 10 ta mavsumni yakunlang", unlocked: localStorage.getItem('ach_master') === 'true' }
     ];
-
-    function resetAllProgress() {
-        if (!confirm("Barcha yutuqlar, ochilgan bosqichlar, oltinlar, Beco va kuchaytirishlar nolga tushsinmi? Hammasini boshidan boshlaysiz!")) {
-            return;
-        }
-
-        [
-            'ninjaMaxUnlockedLevel',
-            'ninjaMaxUnlockedSeason',
-            'ninjaTotalCoins',
-            'ninjaTotalBeco',
-            'ninjaEquippedId',
-            'ninja_red_unlocked',
-            'ninja_yellow_unlocked',
-            'up_speed_lvl',
-            'up_speed_coin',
-            'up_speed_beco',
-            'up_shuriken_lvl',
-            'up_shuriken_coin',
-            'up_shuriken_beco',
-            'up_jump_lvl',
-            'up_jump_coin',
-            'up_jump_beco',
-            'ach_first_lvl',
-            'ach_first_boss',
-            'ach_rich',
-            'ach_master'
-        ].forEach(function(k) {
-            localStorage.removeItem(k);
-        });
-
-        savedMaxLevel = 1;
-        savedMaxSeason = 1;
-        totalGlobalCoins = 0;
-        totalGlobalBeco = 0;
-        equippedNinjaId = 'ninja_blue';
-        currentSeason = 1;
-        currentLevelIndex = 1;
-
-        ninjaCharacters.forEach(function(n) {
-            n.unlocked = (n.becoCost === 0);
-        });
-
-        upgradeItems.forEach(function(u) {
-            u.level = 0;
-            u.coinCost = u.baseCoin;
-            u.becoCost = u.baseBeco;
-        });
-
-        achievements.forEach(function(a) {
-            a.unlocked = false;
-        });
-
-        playSound('coin');
-        backToMainMenu();
-        showNotice("🔄 Hamma yutuq va bosqichlar nolga tushdi! Yangidan boshlandi.");
-    }
 
     var seasonCounts = [5, 10, 10, 15, 15, 20, 20, 25, 25, 30];
 
@@ -1075,16 +1107,6 @@ HTML
         }
     }
 
-    function getGroundYAt(x) {
-        for (var i = 0; i < platforms.length; i++) {
-            var pl = platforms[i];
-            if (pl.isGround && x >= pl.x && x <= pl.x + pl.w) {
-                return pl.y;
-            }
-        }
-        return 385;
-    }
-
     function isOverPit(xCenter) {
         for (var i = 0; i < pits.length; i++) {
             var p = pits[i];
@@ -1126,7 +1148,6 @@ HTML
         enemies = [];
         boss = null;
 
-        // Uzluksiz tog' yer yo'li — oddiy yerdan tushib ketilmaydi, faqat teshik/tuzoqlar bor
         platforms.push({
             x: 0,
             y: baseGroundY,
@@ -1136,7 +1157,6 @@ HTML
             isBridge: false
         });
 
-        // Maxsus teshiklar (chuqurliklar) — faqat shularga tushsa pastga tushib ketadi
         if (!isBossLevel) {
             var pitCount = Math.min(5, 2 + Math.floor(lvlIdx / 3));
             for (var h = 0; h < pitCount; h++) {
@@ -1150,7 +1170,6 @@ HTML
             }
         }
 
-        // Yuqori tog' qoyalari va ko'priklar
         var platCount = isBossLevel ? 4 : 8;
         for (var p = 0; p < platCount; p++) {
             var px = isBossLevel ? (240 + p * 310) : (260 + p * 250);
@@ -1205,7 +1224,6 @@ HTML
             coins.push({ x: coinX, y: coinY, r: 10, collected: false });
         }
 
-        // Yer ustidagi tuzoqlar (tikanli tuzoqlar)
         var spikeCount = isBossLevel ? 2 : Math.min(6, 2 + Math.floor(lvlIdx / 3));
         for (var s = 0; s < spikeCount; s++) {
             var spX = 340 + s * ((worldWidth - 720) / spikeCount);
@@ -1217,13 +1235,13 @@ HTML
         var roles = ['spearman', 'swordsman', 'shooter'];
         for (var e = 0; e < enemyCount; e++) {
             var ex = 500 + e * ((worldWidth - 780) / enemyCount);
-            var ey = baseGroundY - 44;
+            var ey = baseGroundY - 46;
             var eRole = roles[(e + lvlIdx) % roles.length];
             enemies.push({
                 x: ex,
                 y: ey,
                 w: 32,
-                h: 44,
+                h: 46,
                 role: eRole,
                 vx: (e % 2 === 0 ? 1.6 : -1.9) * (1 + weaponPower * 0.05),
                 minX: ex - 85,
@@ -1464,11 +1482,11 @@ HTML
                 var isEquipped = equippedNinjaId === n.id;
                 var card = document.createElement('div');
                 card.className = "shop-card" + (unl ? " owned" : "");
-                var btnLabel = !unl ? ("📜 " + n.becoCost + " OCHISH") : (isEquipped ? "TANLANGAN" : "TANLASH");
+                var btnLabel = !unl ? ("📜 " + n.becoCost + " SOTIB OLISH") : (isEquipped ? "TANLANGAN" : "TANLASH");
                 card.innerHTML = '<img class="shop-img" src="' + n.img + '" alt="">' +
                     '<div style="flex:1;"><div style="font-weight:bold;color:' + n.scarf + ';font-size:0.86rem;">' + n.name + '</div>' +
-                    '<div style="font-size:0.68rem;color:#94a3b8;">Tezlik +' + n.speedBonus + (unl ? '' : ' • Beco bilan ochiladi') + '</div></div>' +
-                    '<button type="button" class="btn" style="padding:5px 9px;font-size:0.72rem;margin:0;">' + btnLabel + '</button>';
+                    '<div style="font-size:0.68rem;color:#94a3b8;">Tezlik +' + n.speedBonus + (unl ? '' : ' • Beco bilan sotib olinadi') + '</div></div>' +
+                    '<button type="button" class="btn" style="padding:5px 9px;font-size:0.7rem;margin:0;">' + btnLabel + '</button>';
 
                 card.querySelector('button').onclick = function() {
                     if (!unl) {
@@ -1628,7 +1646,6 @@ HTML
     document.getElementById('btnShuriken').addEventListener('pointerdown', function(ev) { ev.preventDefault(); triggerShuriken(); });
     document.getElementById('btnDash').addEventListener('pointerdown', function(ev) { ev.preventDefault(); useDash(); });
 
-    // Qurol (qilich, syuriken, nayza) yoki tuzoq/teshik tegsa darhol o'lish
     function killPlayer(reason, bypassShield) {
         if (!bypassShield && (activeShieldTimer > 0 || dashBoostTimer > 0)) return;
         lives = 0;
@@ -1643,6 +1660,26 @@ HTML
 
     function update() {
         animClock += 0.08;
+
+        // 7 kunlik muddat o'tganda o'yin davomida ham siklni avtomatik yangilash
+        var nowTick = Date.now();
+        if (nowTick - cycleStart >= SEVEN_DAYS_MS) {
+            clearCycleStorage(nowTick);
+            cycleStart = nowTick;
+            savedMaxLevel = 1;
+            savedMaxSeason = 1;
+            totalGlobalCoins = 0;
+            totalGlobalBeco = 0;
+            equippedNinjaId = 'ninja_shadow';
+            ninjaCharacters.forEach(function(n) { n.unlocked = (n.becoCost === 0); });
+            upgradeItems.forEach(function(u) { u.level = 0; u.coinCost = u.baseCoin; u.becoCost = u.baseBeco; });
+            achievements.forEach(function(a) { a.unlocked = false; });
+            updateWalletUI();
+            if (isPlaying) {
+                startLevel(1, 1);
+                showNotice("🔄 7 kunlik sikl tugadi! O'yin va bosqichlar yangidan boshlandi.");
+            }
+        }
 
         if (noticeTimer > 0) {
             noticeTimer--;
@@ -1717,7 +1754,6 @@ HTML
             }
         }
 
-        // Oddiy yerda tushib ketmaydi; faqat teshikka tushsa pastga tushib o'ladi
         if (overPit && player.y + player.h > 385 && player.y > canvas.height + 15) {
             killPlayer("Teshikka tushib ketdingiz! 🕳️", true);
             return;
@@ -1791,7 +1827,6 @@ HTML
             }
         });
 
-        // Tuzoq tegsa darhol o'lish
         for (var spIdx = 0; spIdx < spikes.length; spIdx++) {
             var sp = spikes[spIdx];
             if (rectsOverlap(player, { x: sp.x + 4, y: sp.y + 4, w: sp.w - 8, h: sp.h - 4 })) {
@@ -1800,7 +1835,6 @@ HTML
             }
         }
 
-        // Qurolli dushmanlar: nayza, qilich yoki syuriken tegsa darhol o'lish
         for (var e = 0; e < enemies.length; e++) {
             var en = enemies[e];
             if (!en.alive) continue;
@@ -1863,7 +1897,6 @@ HTML
             }
         }
 
-        // Dushman syurikeni tegsa darhol o'lish
         for (var epIdx = enemyProjectiles.length - 1; epIdx >= 0; epIdx--) {
             var ep = enemyProjectiles[epIdx];
             ep.x += ep.vx;
@@ -1878,7 +1911,6 @@ HTML
             }
         }
 
-        // O'yinchi syurikenlari
         var shurikenDmg = 1 + Math.floor(getUpgradeLevel('up_shuriken') / 2);
         for (var k = shurikens.length - 1; k >= 0; k--) {
             var sh = shurikens[k];
@@ -1995,75 +2027,183 @@ HTML
         }
     }
 
+    function drawHumanFigure(opts) {
+        var cx = opts.cx;
+        var topY = opts.topY;
+        var dir = opts.dir;
+        var legSwing = opts.legSwing;
+        var armSwing = opts.armSwing;
+        var suitColor = opts.suitColor;
+        var accentColor = opts.accentColor;
+        var skinColor = "#e2b49a";
+
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        var shoulderY = topY + 18;
+        var hipY = topY + 32;
+        var backElbowX = cx - dir * 5 - armSwing * 0.6;
+        var backElbowY = shoulderY + 6;
+        var backHandX = cx - dir * 2 - armSwing;
+        var backHandY = shoulderY + 12;
+
+        ctx.strokeStyle = suitColor;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx, shoulderY);
+        ctx.lineTo(backElbowX, backElbowY);
+        ctx.lineTo(backHandX, backHandY);
+        ctx.stroke();
+
+        ctx.fillStyle = skinColor;
+        ctx.beginPath();
+        ctx.arc(backHandX, backHandY, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        var backKneeX = cx - legSwing * 0.6;
+        var backKneeY = hipY + 8;
+        var backFootX = cx - legSwing;
+        var backFootY = topY + 47;
+
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 2, hipY);
+        ctx.lineTo(backKneeX, backKneeY);
+        ctx.lineTo(backFootX, backFootY);
+        ctx.stroke();
+
+        ctx.fillStyle = suitColor;
+        ctx.beginPath();
+        ctx.moveTo(cx - 8, shoulderY - 2);
+        ctx.quadraticCurveTo(cx, shoulderY - 4, cx + 8, shoulderY - 2);
+        ctx.lineTo(cx + 5.5, hipY);
+        ctx.lineTo(cx - 5.5, hipY);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 5.5, hipY - 1);
+        ctx.lineTo(cx + 5.5, hipY - 1);
+        ctx.stroke();
+
+        var frontKneeX = cx + legSwing * 0.7;
+        var frontKneeY = hipY + 8;
+        var frontFootX = cx + legSwing;
+        var frontFootY = topY + 47;
+
+        ctx.strokeStyle = suitColor;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(cx + 2, hipY);
+        ctx.lineTo(frontKneeX, frontKneeY);
+        ctx.lineTo(frontFootX, frontFootY);
+        ctx.stroke();
+
+        ctx.fillStyle = skinColor;
+        ctx.fillRect(cx - 2.2, topY + 12, 4.4, 5);
+
+        ctx.fillStyle = suitColor;
+        ctx.beginPath();
+        ctx.arc(cx, topY + 7, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = skinColor;
+        ctx.beginPath();
+        ctx.ellipse(cx + dir * 2.5, topY + 7, 4.5, 2.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#020617";
+        ctx.beginPath();
+        ctx.arc(cx + dir * 3.8, topY + 6.8, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(cx - 7.5, topY + 3.5);
+        ctx.lineTo(cx + 7.5, topY + 3.5);
+        ctx.stroke();
+
+        var frontElbowX = opts.frontElbowX !== undefined ? opts.frontElbowX : (cx + dir * 4 + armSwing * 0.5);
+        var frontElbowY = opts.frontElbowY !== undefined ? opts.frontElbowY : (shoulderY + 6);
+        var frontHandX = opts.frontHandX !== undefined ? opts.frontHandX : (cx + dir * 8 + armSwing);
+        var frontHandY = opts.frontHandY !== undefined ? opts.frontHandY : (shoulderY + 10);
+
+        ctx.strokeStyle = suitColor;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx, shoulderY);
+        ctx.lineTo(frontElbowX, frontElbowY);
+        ctx.lineTo(frontHandX, frontHandY);
+        ctx.stroke();
+
+        ctx.fillStyle = skinColor;
+        ctx.beginPath();
+        ctx.arc(frontHandX, frontHandY, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        return { handX: frontHandX, handY: frontHandY };
+    }
+
     function drawShinobiHero(hero) {
         var cx = player.x + player.w / 2;
         var legSwing = Math.sin(player.animFrame) * 7;
+        var armSwing = Math.cos(player.animFrame) * 6;
         var scarfWave = Math.sin(animClock * 2.2) * 5;
 
         ctx.strokeStyle = "#cbd5e1";
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(cx - player.dir * 6, player.y + 34);
-        ctx.lineTo(cx - player.dir * 18, player.y + 10);
+        ctx.moveTo(cx - player.dir * 5, player.y + 32);
+        ctx.lineTo(cx - player.dir * 16, player.y + 10);
         ctx.stroke();
 
         ctx.strokeStyle = hero.scarf;
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
-        ctx.moveTo(cx - player.dir * 6, player.y + 11);
-        ctx.quadraticCurveTo(cx - player.dir * 20, player.y + 8 + scarfWave, cx - player.dir * 30, player.y + 15 - scarfWave);
+        ctx.moveTo(cx - player.dir * 5, player.y + 11);
+        ctx.quadraticCurveTo(cx - player.dir * 18, player.y + 8 + scarfWave, cx - player.dir * 28, player.y + 14 - scarfWave);
         ctx.stroke();
 
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(cx - 5, player.y + 31);
-        ctx.lineTo(cx - 5 + legSwing, player.y + 47);
-        ctx.moveTo(cx + 5, player.y + 31);
-        ctx.lineTo(cx + 5 - legSwing, player.y + 47);
-        ctx.stroke();
-
-        ctx.fillStyle = hero.color;
-        ctx.beginPath();
-        ctx.roundRect(player.x + 5, player.y + 15, player.w - 10, 18, 5);
-        ctx.fill();
-
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(player.x + 5, player.y + 27, player.w - 10, 4);
-
-        ctx.fillStyle = hero.color;
-        ctx.beginPath();
-        ctx.arc(cx, player.y + 9, 10, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = hero.scarf;
-        ctx.fillRect(cx - 10, player.y + 4, 20, 4);
-
-        ctx.fillStyle = hero.eye;
-        var eyeShift = player.dir > 0 ? 3 : -5;
-        ctx.fillRect(cx + eyeShift, player.y + 8, 3, 2.5);
-        ctx.fillRect(cx + eyeShift + 5, player.y + 8, 3, 2.5);
+        var pose = {
+            cx: cx,
+            topY: player.y,
+            dir: player.dir,
+            legSwing: legSwing,
+            armSwing: armSwing,
+            suitColor: hero.color,
+            accentColor: hero.scarf
+        };
 
         if (player.isAttacking) {
-            ctx.strokeStyle = "#e2e8f0";
+            pose.frontElbowX = cx + player.dir * 10;
+            pose.frontElbowY = player.y + 19;
+            pose.frontHandX = cx + player.dir * 18;
+            pose.frontHandY = player.y + 17;
+        }
+
+        var hand = drawHumanFigure(pose);
+
+        if (player.isAttacking) {
+            ctx.strokeStyle = "#f8fafc";
             ctx.lineWidth = 3;
             ctx.beginPath();
-            if (player.dir > 0) {
-                ctx.moveTo(player.x + player.w - 2, player.y + 24);
-                ctx.lineTo(player.x + player.w + 28, player.y + 12);
-            } else {
-                ctx.moveTo(player.x + 2, player.y + 24);
-                ctx.lineTo(player.x - 28, player.y + 12);
-            }
+            ctx.moveTo(hand.handX, hand.handY);
+            ctx.lineTo(hand.handX + player.dir * 26, hand.handY - 10);
             ctx.stroke();
 
             ctx.strokeStyle = hero.slash;
             ctx.lineWidth = 4;
             ctx.beginPath();
             if (player.dir > 0) {
-                ctx.arc(player.x + player.w + 6, player.y + 22, 24, -0.9, 0.85);
+                ctx.arc(hand.handX + 2, hand.handY, 22, -0.95, 0.85);
             } else {
-                ctx.arc(player.x - 6, player.y + 22, 24, Math.PI - 0.85, Math.PI + 0.9);
+                ctx.arc(hand.handX - 2, hand.handY, 22, Math.PI - 0.85, Math.PI + 0.95);
             }
             ctx.stroke();
         }
@@ -2071,78 +2211,55 @@ HTML
 
     function drawEnemyByRole(en) {
         var cx = en.x + en.w / 2;
-        var stride = Math.sin(en.anim) * 5;
+        var stride = Math.sin(en.anim) * 6;
+        var armSwing = Math.cos(en.anim) * 5;
         var dirW = en.vx >= 0 ? 1 : -1;
 
-        ctx.strokeStyle = "#1e293b";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(cx - 5, en.y + 30);
-        ctx.lineTo(cx - 5 + stride, en.y + 43);
-        ctx.moveTo(cx + 5, en.y + 30);
-        ctx.lineTo(cx + 5 - stride, en.y + 43);
-        ctx.stroke();
+        var suit = en.role === 'spearman' ? "#991b1b" : (en.role === 'swordsman' ? "#9a3412" : "#312e81");
+        var accent = en.role === 'spearman' ? "#f59e0b" : (en.role === 'swordsman' ? "#fde047" : "#38bdf8");
+
+        var hand = drawHumanFigure({
+            cx: cx,
+            topY: en.y - 2,
+            dir: dirW,
+            legSwing: stride,
+            armSwing: armSwing,
+            suitColor: suit,
+            accentColor: accent,
+            frontElbowX: cx + dirW * 8,
+            frontElbowY: en.y + 19,
+            frontHandX: cx + dirW * 14,
+            frontHandY: en.y + 20
+        });
 
         if (en.role === 'spearman') {
-            ctx.fillStyle = "#991b1b";
-            ctx.beginPath();
-            ctx.roundRect(en.x + 4, en.y + 14, en.w - 8, 18, 4);
-            ctx.fill();
-
-            ctx.fillStyle = "#dc2626";
-            ctx.beginPath();
-            ctx.arc(cx, en.y + 9, 9, 0, Math.PI * 2);
-            ctx.fill();
-
             ctx.fillStyle = "#f59e0b";
             ctx.beginPath();
-            ctx.moveTo(cx - 12, en.y + 6);
-            ctx.lineTo(cx, en.y - 3);
-            ctx.lineTo(cx + 12, en.y + 6);
+            ctx.moveTo(cx - 12, en.y + 3);
+            ctx.lineTo(cx, en.y - 5);
+            ctx.lineTo(cx + 12, en.y + 3);
             ctx.closePath();
             ctx.fill();
 
             ctx.strokeStyle = "#e2e8f0";
             ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.moveTo(cx - dirW * 10, en.y + 25);
-            ctx.lineTo(cx + dirW * (12 + en.spearLen * 0.65), en.y + 22);
+            ctx.moveTo(hand.handX - dirW * 16, hand.handY + 3);
+            ctx.lineTo(hand.handX + dirW * (12 + en.spearLen * 0.65), hand.handY - 2);
             ctx.stroke();
         } else if (en.role === 'swordsman') {
-            ctx.fillStyle = "#7c2d12";
-            ctx.beginPath();
-            ctx.roundRect(en.x + 4, en.y + 14, en.w - 8, 18, 4);
-            ctx.fill();
-
-            ctx.fillStyle = "#ea580c";
-            ctx.beginPath();
-            ctx.arc(cx, en.y + 9, 9, 0, Math.PI * 2);
-            ctx.fill();
-
             ctx.strokeStyle = "#fde047";
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 2.8;
             ctx.beginPath();
-            ctx.moveTo(cx, en.y + 22);
-            ctx.lineTo(cx + dirW * (10 + en.slashReach * 0.55), en.y + 12);
+            ctx.moveTo(hand.handX, hand.handY);
+            ctx.lineTo(hand.handX + dirW * (12 + en.slashReach * 0.55), hand.handY - 12);
             ctx.stroke();
         } else {
-            ctx.fillStyle = "#312e81";
-            ctx.beginPath();
-            ctx.roundRect(en.x + 5, en.y + 15, en.w - 10, 17, 4);
-            ctx.fill();
-
-            ctx.fillStyle = "#1e1b4b";
-            ctx.beginPath();
-            ctx.arc(cx, en.y + 9, 9, 0, Math.PI * 2);
-            ctx.fill();
-
             ctx.fillStyle = "#38bdf8";
-            ctx.fillRect(cx - 5, en.y + 7, 10, 3);
+            ctx.beginPath();
+            ctx.arc(hand.handX + dirW * 3, hand.handY, 4, 0, Math.PI * 2);
+            ctx.fill();
         }
-
-        ctx.fillStyle = "#fef08a";
-        ctx.fillRect(cx - 4, en.y + 8, 3, 2.5);
-        ctx.fillRect(cx + 2, en.y + 8, 3, 2.5);
     }
 
     function drawSnakeBoss(b) {
@@ -2210,7 +2327,7 @@ HTML
 
             ctx.fillStyle = hitFlash ? "#ffffff" : "#dc2626";
             ctx.beginPath();
-            ctx.roundRect(b.x + 10, b.y + 22 + bob, b.w - 20, 44, 12);
+            ctx.ellipse(cx, b.y + 42 + bob, 22, 24, 0, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.fillStyle = hitFlash ? "#ffffff" : "#ef4444";
@@ -2227,26 +2344,16 @@ HTML
             ctx.lineTo(cx + 16, b.y - 8 + bob);
             ctx.stroke();
         } else {
-            ctx.fillStyle = hitFlash ? "#ffffff" : "#7f1d1d";
-            ctx.beginPath();
-            ctx.roundRect(b.x + 12, b.y + 24 + bob, b.w - 24, 46, 6);
-            ctx.fill();
-
-            ctx.fillStyle = hitFlash ? "#ffffff" : "#b91c1c";
-            ctx.beginPath();
-            ctx.arc(cx, b.y + 16 + bob, 15, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = "#facc15";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.arc(cx, b.y + 4 + bob, 16, 0.2, Math.PI - 0.2);
-            ctx.stroke();
+            drawHumanFigure({
+                cx: cx,
+                topY: b.y + 16 + bob,
+                dir: b.vx >= 0 ? 1 : -1,
+                legSwing: Math.sin(b.wavePhase) * 6,
+                armSwing: Math.cos(b.wavePhase) * 6,
+                suitColor: hitFlash ? "#ffffff" : "#7f1d1d",
+                accentColor: "#facc15"
+            });
         }
-
-        ctx.fillStyle = "#fef08a";
-        ctx.fillRect(cx - 8, b.y + 13 + bob, 5, 4);
-        ctx.fillRect(cx + 3, b.y + 13 + bob, 5, 4);
     }
 
     function draw() {
@@ -2305,7 +2412,6 @@ HTML
             }
         });
 
-        // Teshiklar (chuqurliklar)
         pits.forEach(function(p) {
             ctx.fillStyle = "#020617";
             ctx.fillRect(p.x, p.y, p.w, p.h);
@@ -2450,6 +2556,9 @@ HTML
     }
 
     renderMainHeroPicker();
+    if (cycleJustReset) {
+        showNotice("🔄 7 kunlik sikl yangilandi! Barcha yutuq va bosqichlar boshidan boshlandi.");
+    }
     loop();
 </script>
 </body>
