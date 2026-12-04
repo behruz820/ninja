@@ -1,6 +1,3 @@
-HTML
-
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -61,7 +58,7 @@ HTML
             display: none !important;
         }
 
-        /* 2 soniyalik kirish ekrani */
+        /* 2 soniyalik kirish ekrani (qo'lyozma uslubida, qizil rang) */
         #splashScreen {
             background: radial-gradient(circle at center, #172554 0%, #020617 100%);
             z-index: 25;
@@ -72,7 +69,7 @@ HTML
             letter-spacing: 6px;
             line-height: 0.95;
             color: #ef4444;
-            text-shadow: 0 10px 30px rgba(239, 68, 68, 0.35);
+            text-shadow: 0 10px 30px rgba(239, 68, 68, 0.45);
         }
         .splash-ninja {
             margin-top: 6px;
@@ -80,7 +77,7 @@ HTML
             font-weight: 800;
             letter-spacing: 8px;
             color: #ef4444;
-            text-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+            text-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
         }
 
         /* Asosiy menyu */
@@ -501,6 +498,7 @@ HTML
         .dash-btn { border-color: #38bdf8; color: #7dd3fc; }
         .shuriken-btn { border-color: #f43f5e; color: #fda4af; }
         .jump-btn { border-color: #facc15; color: #fef08a; }
+        .stealth-btn { border-color: #a855f7; color: #e9d5ff; }
     </style>
 </head>
 <body>
@@ -557,11 +555,11 @@ HTML
     <div id="levelMenu" class="screen hidden">
         <button type="button" class="top-back-btn" onclick="backToSeasons()">◀ MAVSUMLAR</button>
         <h1 id="levelMenuTitle" style="font-size: 1.4rem; margin-top: 24px; margin-bottom: 3px;">BOSQICH</h1>
-        <p id="levelMenuDesc">O'tilgan bosqichlar ochiq • G'orlardan Beco yig'ing</p>
+        <p id="levelMenuDesc">O'tilgan bosqichlar ochiq • Yo'ldan Beco nomalarini yig'ing</p>
         <div class="level-grid" id="levelGrid"></div>
     </div>
 
-    <!-- Sotib olish menyusi (faqat ninjalar, har biri 200 ta Beco) -->
+    <!-- Sotib olish menyusi (ninjalar, har biri 200 ta Beco) -->
     <div id="shopScreen" class="screen hidden">
         <button type="button" class="top-back-btn" onclick="backToMainMenu()">◀ MENYU</button>
         <h1 style="font-size: 1.45rem; margin-top: 24px; margin-bottom: 3px;">SOTIB OLISH MENYUSI</h1>
@@ -569,7 +567,7 @@ HTML
         <div class="shop-container" id="shopContainer"></div>
     </div>
 
-    <!-- Kuchaytirish menyusi (syuriken tugmasi orqali) -->
+    <!-- Kuchaytirish menyusi -->
     <div id="upgradeScreen" class="screen hidden">
         <button type="button" class="top-back-btn" onclick="backToMainMenu()">◀ MENYU</button>
         <h1 style="font-size: 1.45rem; margin-top: 24px; margin-bottom: 3px;">KUCHAYTIRISH MENYUSI</h1>
@@ -588,8 +586,8 @@ HTML
     <!-- Mag'lubiyat ekrani -->
     <div id="gameoverScreen" class="screen hidden">
         <h1 style="color: #ef4444;">QAHRAMON O'LDI! 💀</h1>
-        <p id="deathReasonText">Qurol yoki tuzoqqa uchradingiz!</p>
-        <button type="button" class="btn" id="restartBtn" onclick="respawnAtCheckpoint()">QAYTA BOSHLASH (ENTER)</button>
+        <p id="deathReasonText">3 ta jon tugadi! Bosqich boshidan boshlanadi.</p>
+        <button type="button" class="btn" id="restartBtn" onclick="restartLevelFromStart()">BOSQICHNI BOSHLASH (ENTER)</button>
         <button type="button" class="btn btn-secondary" onclick="backToLevelMenu()">BOSQICHLARGA QAYTISH</button>
     </div>
 
@@ -608,7 +606,7 @@ HTML
     <div id="abilityBar" class="hidden">
         <span class="ab-badge" id="abDash">⚡ Tezlik (F): Tayyor</span>
         <span class="ab-badge" id="abShurikenCd">🎯 Syuriken (E): Tayyor</span>
-        <span class="ab-badge" id="abShield">🛡️ Qalqon (R): Tayyor</span>
+        <span class="ab-badge" id="abStealth">👻 Yashirinish (R): Tayyor</span>
     </div>
 
     <div id="controls" class="hidden">
@@ -620,6 +618,7 @@ HTML
             <button type="button" class="c-btn dash-btn" id="btnDash" title="Tezlik (F)">⚡<span>TEZLIK</span></button>
             <button type="button" class="c-btn shuriken-btn" id="btnShuriken" title="Syuriken (E)">🎯<span>SYURIKEN</span></button>
             <button type="button" class="c-btn jump-btn" id="btnJump" title="2x Sakrash">▲<span>2X SAKRA</span></button>
+            <button type="button" class="c-btn stealth-btn" id="btnStealth" title="Yashirinish (R)">👻<span>YASHIR</span></button>
         </div>
     </div>
 
@@ -648,14 +647,19 @@ HTML
         'up_shuriken_beco',
         'up_jump_lvl',
         'up_jump_coin',
-        'up_jump_beco'
+        'up_jump_beco',
+        'up_stealth_lvl',
+        'up_stealth_coin',
+        'up_stealth_beco'
     ];
 
     function clearCycleStorage(nowMs) {
-        STORAGE_KEYS.forEach(function(k) {
-            localStorage.removeItem(k);
-        });
-        localStorage.setItem('ninjaCycleStartTime', String(nowMs));
+        try {
+            STORAGE_KEYS.forEach(function(k) {
+                localStorage.removeItem(k);
+            });
+            localStorage.setItem('ninjaCycleStartTime', String(nowMs));
+        } catch (e) {}
     }
 
     var nowInit = Date.now();
@@ -664,7 +668,7 @@ HTML
 
     if (!cycleStart || isNaN(cycleStart)) {
         cycleStart = nowInit;
-        localStorage.setItem('ninjaCycleStartTime', String(cycleStart));
+        try { localStorage.setItem('ninjaCycleStartTime', String(cycleStart)); } catch (e) {}
     } else if (nowInit - cycleStart >= SEVEN_DAYS_MS) {
         clearCycleStorage(nowInit);
         cycleStart = nowInit;
@@ -677,10 +681,14 @@ HTML
         return "⏳ 7 kunlik sikl: " + remDays + " kun";
     }
 
+    // Web Audio ovoz tizimi
     var audioCtx = null;
     function initAudio() {
         if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+                audioCtx = new AudioContextClass();
+            }
         }
     }
 
@@ -738,6 +746,7 @@ HTML
         } catch (e) {}
     }
 
+    // DOM elementlar
     var canvas = document.getElementById('canvas');
     var ctx = canvas.getContext('2d');
 
@@ -782,7 +791,7 @@ HTML
     var nextLevelBtn = document.getElementById('nextLevelBtn');
     var abDash = document.getElementById('abDash');
     var abShurikenCd = document.getElementById('abShurikenCd');
-    var abShield = document.getElementById('abShield');
+    var abStealth = document.getElementById('abStealth');
 
     var isPlaying = false;
     var currentSeason = 1;
@@ -804,6 +813,7 @@ HTML
     var cameraX = 0;
     var animClock = 0;
 
+    // Kuchaytirish kartalari, menyu ikonlari, mavsumlar va ninjalar uchun canvas rasm generatori
     function createArtDataUrl(kind, colorA, colorB) {
         var c = document.createElement('canvas');
         c.width = kind === 'season' ? 160 : 64;
@@ -855,26 +865,118 @@ HTML
             g.fillStyle = '#0f172a';
             g.fillRect(26, 35, 12, 17);
         } else if (kind === 'shuriken') {
+            // Syuriken yulduzi rasmi
             g.fillStyle = '#0f172a';
             g.fillRect(0, 0, 64, 64);
             g.save();
             g.translate(32, 32);
-            g.rotate(0.35);
+            g.rotate(0.32);
             g.fillStyle = '#e2e8f0';
             for (var i = 0; i < 4; i++) {
                 g.rotate(Math.PI / 2);
                 g.beginPath();
                 g.moveTo(0, -5);
-                g.lineTo(22, 0);
+                g.lineTo(23, 0);
                 g.lineTo(0, 5);
                 g.closePath();
                 g.fill();
             }
-            g.fillStyle = '#facc15';
+            g.fillStyle = '#f43f5e';
             g.beginPath();
-            g.arc(0, 0, 5, 0, Math.PI * 2);
+            g.arc(0, 0, 5.5, 0, Math.PI * 2);
             g.fill();
             g.restore();
+        } else if (kind === 'jump_art') {
+            // Sakrayotgan odam / shinobi silueti
+            g.fillStyle = '#090d16';
+            g.fillRect(0, 0, 64, 64);
+            g.strokeStyle = '#facc15';
+            g.lineWidth = 2;
+            g.beginPath();
+            g.arc(32, 52, 14, Math.PI * 1.15, Math.PI * 1.85);
+            g.stroke();
+
+            g.strokeStyle = '#f8fafc';
+            g.lineCap = 'round';
+            g.lineWidth = 4.5;
+            g.beginPath();
+            g.arc(32, 16, 6.5, 0, Math.PI * 2);
+            g.moveTo(32, 22);
+            g.lineTo(32, 37);
+            g.moveTo(32, 26);
+            g.lineTo(20, 17);
+            g.moveTo(32, 26);
+            g.lineTo(45, 18);
+            g.moveTo(32, 37);
+            g.lineTo(21, 46);
+            g.lineTo(25, 54);
+            g.moveTo(32, 37);
+            g.lineTo(43, 45);
+            g.lineTo(40, 53);
+            g.stroke();
+        } else if (kind === 'speed_art') {
+            // Tez yugurayotgan odam / shinobi silueti va tezlik chiziqlari
+            g.fillStyle = '#090d16';
+            g.fillRect(0, 0, 64, 64);
+            g.strokeStyle = '#38bdf8';
+            g.lineWidth = 2.5;
+            g.lineCap = 'round';
+            for (var l = 0; l < 4; l++) {
+                var ly = 18 + l * 9;
+                g.beginPath();
+                g.moveTo(6, ly);
+                g.lineTo(21 - (l % 2) * 4, ly);
+                g.stroke();
+            }
+
+            g.strokeStyle = '#e0f2fe';
+            g.lineWidth = 4.5;
+            g.beginPath();
+            g.arc(38, 17, 6.5, 0, Math.PI * 2);
+            g.moveTo(37, 23);
+            g.lineTo(32, 38);
+            g.moveTo(35, 27);
+            g.lineTo(48, 32);
+            g.moveTo(35, 27);
+            g.lineTo(23, 24);
+            g.moveTo(32, 38);
+            g.lineTo(45, 48);
+            g.lineTo(49, 55);
+            g.moveTo(32, 38);
+            g.lineTo(20, 49);
+            g.lineTo(15, 55);
+            g.stroke();
+        } else if (kind === 'stealth_art') {
+            // Yashirinish / ko'rinmas shinobi tasviri (qalqon aylanasiz)
+            g.fillStyle = '#090d16';
+            g.fillRect(0, 0, 64, 64);
+            g.save();
+            g.globalAlpha = 0.45;
+            g.strokeStyle = '#c084fc';
+            g.fillStyle = '#a855f7';
+            g.lineCap = 'round';
+            g.lineWidth = 4;
+            g.beginPath();
+            g.arc(32, 18, 7, 0, Math.PI * 2);
+            g.fill();
+            g.moveTo(32, 25);
+            g.lineTo(32, 40);
+            g.moveTo(32, 29);
+            g.lineTo(21, 35);
+            g.moveTo(32, 29);
+            g.lineTo(43, 35);
+            g.moveTo(32, 40);
+            g.lineTo(23, 53);
+            g.moveTo(32, 40);
+            g.lineTo(41, 53);
+            g.stroke();
+            g.restore();
+
+            g.setLineDash([4, 4]);
+            g.strokeStyle = '#d8b4fe';
+            g.lineWidth = 1.8;
+            g.strokeRect(14, 9, 36, 48);
+            g.setLineDash([]);
         } else {
             g.fillStyle = '#090d16';
             g.fillRect(0, 0, 64, 64);
@@ -968,11 +1070,17 @@ HTML
         return localStorage.getItem(id + '_unlocked') === '1';
     }
 
+    // Barcha ninjalar uchun umumiy 5 darajali (1/5 - 5/5) kuchaytirishlar
     var UPGRADES = [
-        { key: 'speed', name: "Yugurish Tezligi", icon: "⚡", maxLvl: 5, baseCoin: 10, baseBeco: 2, desc: "Harakat tezligini oshiradi" },
-        { key: 'shuriken', name: "Syuriken Kuchi", icon: "🎯", maxLvl: 5, baseCoin: 12, baseBeco: 2, desc: "Syuriken tezligi va masofasini oshiradi" },
-        { key: 'jump', name: "Sakrash Kuchi", icon: "🦘", maxLvl: 5, baseCoin: 10, baseBeco: 2, desc: "Sakrash balandligini oshiradi" }
+        { key: 'shuriken', name: "Syuriken Kuchi", artKind: 'shuriken', maxLvl: 5, baseCoin: 10, baseBeco: 2, desc: "Syuriken kuchi, tezligi va masofasi (1-5 daraja)" },
+        { key: 'jump', name: "Sakrash Kuchi", artKind: 'jump_art', maxLvl: 5, baseCoin: 10, baseBeco: 2, desc: "Sakrash balandligi va kuchi (1-5 daraja)" },
+        { key: 'speed', name: "Yugurish Tezligi", artKind: 'speed_art', maxLvl: 5, baseCoin: 10, baseBeco: 2, desc: "Harakat tezligi barcha ninjalar uchun (1-5 daraja)" },
+        { key: 'stealth', name: "Yashirinish Kuchi", artKind: 'stealth_art', maxLvl: 5, baseCoin: 12, baseBeco: 2, desc: "Yashirinish davomiyligi va tez tiklanishi (1-5 daraja)" }
     ];
+
+    UPGRADES.forEach(function(up) {
+        up.thumbUrl = createArtDataUrl(up.artKind, '#e2e8f0', '#facc15');
+    });
 
     function getUpgradeLevel(key) {
         return parseInt(localStorage.getItem('up_' + key + '_lvl'), 10) || 1;
@@ -1183,9 +1291,11 @@ HTML
                 actBtn.onclick = function() {
                     if (totalGlobalBeco >= NINJA_COST_BECO) {
                         totalGlobalBeco -= NINJA_COST_BECO;
-                        localStorage.setItem('ninjaTotalBeco', String(totalGlobalBeco));
-                        localStorage.setItem(n.id + '_unlocked', '1');
-                        localStorage.setItem('ninjaEquippedId', n.id);
+                        try {
+                            localStorage.setItem('ninjaTotalBeco', String(totalGlobalBeco));
+                            localStorage.setItem(n.id + '_unlocked', '1');
+                            localStorage.setItem('ninjaEquippedId', n.id);
+                        } catch (e) {}
                         playSound('coin');
                         openShop();
                     }
@@ -1217,13 +1327,10 @@ HTML
             var card = document.createElement('div');
             card.className = 'shop-card' + (isMax ? ' owned' : '');
 
-            var iconBox = document.createElement('div');
-            iconBox.className = 'shop-img';
-            iconBox.style.display = 'flex';
-            iconBox.style.alignItems = 'center';
-            iconBox.style.justifyContent = 'center';
-            iconBox.style.fontSize = '1.35rem';
-            iconBox.textContent = up.icon;
+            var artImg = document.createElement('img');
+            artImg.src = up.thumbUrl;
+            artImg.alt = up.name;
+            artImg.className = 'shop-img';
 
             var body = document.createElement('div');
             body.style.flex = '1';
@@ -1257,11 +1364,13 @@ HTML
                     if (totalGlobalCoins >= coinCost && totalGlobalBeco >= becoCost) {
                         totalGlobalCoins -= coinCost;
                         totalGlobalBeco -= becoCost;
-                        localStorage.setItem('ninjaTotalCoins', String(totalGlobalCoins));
-                        localStorage.setItem('ninjaTotalBeco', String(totalGlobalBeco));
-                        localStorage.setItem('up_' + up.key + '_lvl', String(lvl + 1));
-                        localStorage.setItem('up_' + up.key + '_coin', String(coinCost + 5));
-                        localStorage.setItem('up_' + up.key + '_beco', String(becoCost + 1));
+                        try {
+                            localStorage.setItem('ninjaTotalCoins', String(totalGlobalCoins));
+                            localStorage.setItem('ninjaTotalBeco', String(totalGlobalBeco));
+                            localStorage.setItem('up_' + up.key + '_lvl', String(lvl + 1));
+                            localStorage.setItem('up_' + up.key + '_coin', String(coinCost + 5));
+                            localStorage.setItem('up_' + up.key + '_beco', String(becoCost + 1));
+                        } catch (e) {}
                         playSound('coin');
                         openUpgrades();
                     }
@@ -1271,7 +1380,7 @@ HTML
             body.appendChild(title);
             body.appendChild(desc);
             body.appendChild(btn);
-            card.appendChild(iconBox);
+            card.appendChild(artImg);
             card.appendChild(body);
             upgradeContainer.appendChild(card);
         });
@@ -1285,8 +1394,8 @@ HTML
         grounded: false, jumpsLeft: 2, facing: 1,
         checkpointX: 70, checkpointY: 280,
         dashTimer: 0, dashCooldown: 0,
-        shurikenCooldown: 0, shieldTimer: 0, shieldCooldown: 0,
-        invulnTimer: 0
+        shurikenCooldown: 0, stealthTimer: 0, stealthCooldown: 0,
+        invulnTimer: 0, shurikenPower: 1
     };
 
     var platforms = [];
@@ -1296,7 +1405,7 @@ HTML
     var enemies = [];
     var shurikens = [];
     var particles = [];
-    var goal = { x: 2450, y: 270, w: 48, h: 65 };
+    var goal = { x: 2450, y: 280, w: 68, h: 80 };
     var boss = null;
     var bossProjectiles = [];
     var keys = {};
@@ -1308,9 +1417,9 @@ HTML
         abShurikenCd.textContent = player.shurikenCooldown > 0
             ? "🎯 Syuriken (E): " + (player.shurikenCooldown / 60).toFixed(1) + "s"
             : "🎯 Syuriken (E): Tayyor";
-        abShield.textContent = player.shieldTimer > 0
-            ? "🛡️ Qalqon: " + (player.shieldTimer / 60).toFixed(1) + "s"
-            : (player.shieldCooldown > 0 ? "🛡️ Qalqon (R): " + (player.shieldCooldown / 60).toFixed(1) + "s" : "🛡️ Qalqon (R): Tayyor");
+        abStealth.textContent = player.stealthTimer > 0
+            ? "👻 Yashirinish: " + (player.stealthTimer / 60).toFixed(1) + "s"
+            : (player.stealthCooldown > 0 ? "👻 Yashirinish (R): " + (player.stealthCooldown / 60).toFixed(1) + "s" : "👻 Yashirinish (R): Tayyor");
     }
 
     function updateHUD() {
@@ -1335,13 +1444,13 @@ HTML
         var jumpLvl = getUpgradeLevel('jump');
 
         player.speed = (4.3 + (speedLvl - 1) * 0.35) * getNinjaSpeedMult();
-        player.jumpForce = (-11.6 - (jumpLvl - 1) * 0.45) * getNinjaJumpMult();
-        player.shurikenPower = 1 + (shurikenLvl - 1) * 0.25;
+        player.jumpForce = (-11.6 - (jumpLvl - 1) * 0.5) * getNinjaJumpMult();
+        player.shurikenPower = (1 + (shurikenLvl - 1) * 0.3) * getNinjaPowerMult();
         player.dashTimer = 0;
         player.dashCooldown = 0;
         player.shurikenCooldown = 0;
-        player.shieldTimer = 0;
-        player.shieldCooldown = 0;
+        player.stealthTimer = 0;
+        player.stealthCooldown = 0;
         player.invulnTimer = 0;
 
         platforms = [];
@@ -1388,7 +1497,8 @@ HTML
             becoItems.push({
                 x: 520 + b * 540,
                 y: 215,
-                r: 12,
+                w: 22,
+                h: 28,
                 collected: false
             });
         }
@@ -1418,7 +1528,7 @@ HTML
                     alive: true
                 });
             }
-            goal = { x: worldWidth - 110, y: 295, w: 46, h: 65 };
+            goal = { x: worldWidth - 125, y: 280, w: 68, h: 80 };
             bossHint.classList.add('hidden');
         } else {
             boss = {
@@ -1432,7 +1542,7 @@ HTML
                 attackTimer: 90,
                 hitFlash: 0
             };
-            goal = { x: worldWidth - 95, y: 295, w: 46, h: 65 };
+            goal = { x: worldWidth - 115, y: 280, w: 68, h: 80 };
             bossHint.textContent = "⚔️ BOSS JANGI: Syuriken (E) bilan zarba bering va hujumlardan qoching!";
             bossHint.classList.remove('hidden');
         }
@@ -1449,25 +1559,14 @@ HTML
         requestAnimationFrame(gameLoop);
     }
 
-    function respawnAtCheckpoint() {
-        lives = 3;
-        player.x = player.checkpointX;
-        player.y = player.checkpointY;
-        player.vx = 0;
-        player.vy = 0;
-        player.invulnTimer = 60;
-        updateHUD();
-        gameoverScreen.classList.add('hidden');
-        hud.classList.remove('hidden');
-        abilityBar.classList.remove('hidden');
-        controls.classList.remove('hidden');
-        isPlaying = true;
-        requestAnimationFrame(gameLoop);
+    // 3 ta jon tugaganda bosqichni eng boshidan qayta boshlash
+    function restartLevelFromStart() {
+        startLevel(currentSeason, currentLevelIndex);
     }
 
     function triggerGameOver(reason) {
         isPlaying = false;
-        deathReasonText.textContent = reason || "Tuzoq yoki dushmanga uchradingiz!";
+        deathReasonText.textContent = reason || "3 ta jon tugadi! Bosqich boshidan boshlanadi.";
         hud.classList.add('hidden');
         bossHint.classList.add('hidden');
         abilityBar.classList.add('hidden');
@@ -1481,16 +1580,18 @@ HTML
 
         totalGlobalCoins += coinsCollected;
         totalGlobalBeco += becoCollected;
-        localStorage.setItem('ninjaTotalCoins', String(totalGlobalCoins));
-        localStorage.setItem('ninjaTotalBeco', String(totalGlobalBeco));
+        try {
+            localStorage.setItem('ninjaTotalCoins', String(totalGlobalCoins));
+            localStorage.setItem('ninjaTotalBeco', String(totalGlobalBeco));
+        } catch (e) {}
 
         if (globalLevelId >= savedMaxLevel && globalLevelId < 100) {
             savedMaxLevel = globalLevelId + 1;
-            localStorage.setItem('ninjaMaxUnlockedLevel', String(savedMaxLevel));
+            try { localStorage.setItem('ninjaMaxUnlockedLevel', String(savedMaxLevel)); } catch (e) {}
             var nextSeasonNeeded = Math.ceil(savedMaxLevel / 10);
             if (nextSeasonNeeded > savedMaxSeason && nextSeasonNeeded <= 10) {
                 savedMaxSeason = nextSeasonNeeded;
-                localStorage.setItem('ninjaMaxUnlockedSeason', String(savedMaxSeason));
+                try { localStorage.setItem('ninjaMaxUnlockedSeason', String(savedMaxSeason)); } catch (e) {}
             }
         }
 
@@ -1500,7 +1601,7 @@ HTML
         controls.classList.add('hidden');
 
         winTitle.textContent = currentSeason + "-MAVSUM | " + currentLevelIndex + "-BOSQICH YAKUNLANDI!";
-        winDesc.textContent = "Yig'ildi: +" + coinsCollected + " oltin va +" + becoCollected + " Beco.";
+        winDesc.textContent = "Yig'ildi: +" + coinsCollected + " oltin va +" + becoCollected + " Beco nomasi.";
         nextLevelBtn.style.display = globalLevelId < 100 ? 'inline-block' : 'none';
         winScreen.classList.remove('hidden');
     }
@@ -1540,37 +1641,33 @@ HTML
         shurikens.push({
             x: player.x + (player.facing === 1 ? player.w : -10),
             y: player.y + 16,
-            vx: player.facing * (9.5 + (shurikenLvl - 1) * 1.1),
+            vx: player.facing * (9.5 + (shurikenLvl - 1) * 1.15),
             r: 8,
             rot: 0,
-            life: 65 + (shurikenLvl - 1) * 10,
-            power: getNinjaPowerMult()
+            life: 65 + (shurikenLvl - 1) * 12,
+            power: player.shurikenPower
         });
-        player.shurikenCooldown = 28;
+        player.shurikenCooldown = Math.max(14, 28 - (shurikenLvl - 1) * 2);
         playSound('shuriken');
     }
 
-    function doShield() {
-        if (!isPlaying || player.shieldCooldown > 0 || player.shieldTimer > 0) return;
-        player.shieldTimer = 180;
-        player.shieldCooldown = 420;
+    // Yashirinish mexanikasi (qalqon aylanasi yo'q, ko'rinmas/yashirin holat)
+    function doStealth() {
+        if (!isPlaying || player.stealthCooldown > 0 || player.stealthTimer > 0) return;
+        var stealthLvl = getUpgradeLevel('stealth');
+        player.stealthTimer = 150 + (stealthLvl - 1) * 35;
+        player.stealthCooldown = Math.max(220, 420 - (stealthLvl - 1) * 35);
         playSound('jump');
+        showNotice("👻 Yashirinish faol (Daraja " + stealthLvl + "/5)");
     }
 
     function hurtPlayer(reason) {
-        if (player.invulnTimer > 0) return;
-        if (player.shieldTimer > 0) {
-            player.shieldTimer = 0;
-            player.invulnTimer = 45;
-            playSound('sword');
-            showNotice("🛡️ Qalqon zarbani qaytardi!");
-            return;
-        }
+        if (player.invulnTimer > 0 || player.stealthTimer > 0) return;
         lives--;
         playSound('hit');
         updateHUD();
         if (lives <= 0) {
-            triggerGameOver(reason);
+            triggerGameOver(reason || "3 ta jon tugadi! Bosqich boshidan boshlanadi.");
         } else {
             player.x = player.checkpointX;
             player.y = player.checkpointY;
@@ -1587,7 +1684,7 @@ HTML
                 if (!winScreen.classList.contains('hidden') && globalLevelId < 100) {
                     nextLevel();
                 } else if (!gameoverScreen.classList.contains('hidden')) {
-                    respawnAtCheckpoint();
+                    restartLevelFromStart();
                 }
             }
             return;
@@ -1600,7 +1697,7 @@ HTML
         } else if (e.code === 'KeyE' || e.code === 'KeyX') {
             doThrowShuriken();
         } else if (e.code === 'KeyR') {
-            doShield();
+            doStealth();
         }
     });
 
@@ -1642,6 +1739,10 @@ HTML
         e.preventDefault();
         doThrowShuriken();
     });
+    document.getElementById('btnStealth').addEventListener('pointerdown', function(e) {
+        e.preventDefault();
+        doStealth();
+    });
 
     function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
         return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
@@ -1674,8 +1775,8 @@ HTML
 
         if (player.dashCooldown > 0) player.dashCooldown--;
         if (player.shurikenCooldown > 0) player.shurikenCooldown--;
-        if (player.shieldTimer > 0) player.shieldTimer--;
-        if (player.shieldCooldown > 0) player.shieldCooldown--;
+        if (player.stealthTimer > 0) player.stealthTimer--;
+        if (player.stealthCooldown > 0) player.stealthCooldown--;
         if (player.invulnTimer > 0) player.invulnTimer--;
         updateAbilityHUD();
 
@@ -1732,6 +1833,7 @@ HTML
             return;
         }
 
+        // Oltin tangalar
         for (var c = 0; c < coins.length; c++) {
             var cn = coins[c];
             if (!cn.collected && rectsOverlap(player.x, player.y, player.w, player.h, cn.x - cn.r, cn.y - cn.r, cn.r * 2, cn.r * 2)) {
@@ -1743,9 +1845,10 @@ HTML
             }
         }
 
+        // Beco nomalari (scroll)
         for (var b = 0; b < becoItems.length; b++) {
             var bc = becoItems[b];
-            if (!bc.collected && rectsOverlap(player.x, player.y, player.w, player.h, bc.x - bc.r, bc.y - bc.r, bc.r * 2, bc.r * 2)) {
+            if (!bc.collected && rectsOverlap(player.x, player.y, player.w, player.h, bc.x - bc.w / 2, bc.y - bc.h / 2, bc.w, bc.h)) {
                 bc.collected = true;
                 becoCollected++;
                 playSound('coin');
@@ -1754,6 +1857,7 @@ HTML
             }
         }
 
+        // Tuzoqlar
         for (var s = 0; s < spikes.length; s++) {
             var sp = spikes[s];
             if (rectsOverlap(player.x + 4, player.y + 4, player.w - 8, player.h - 6, sp.x + 3, sp.y + 4, sp.w - 6, sp.h - 4)) {
@@ -1762,6 +1866,7 @@ HTML
             }
         }
 
+        // Dushmanlar
         for (var e = 0; e < enemies.length; e++) {
             var en = enemies[e];
             if (!en.alive) continue;
@@ -1780,13 +1885,14 @@ HTML
                     player.vy = -8.5;
                     playSound('sword');
                     spawnBurst(en.x + en.w / 2, en.y + en.h / 2, '#ef4444', 12);
-                } else {
+                } else if (player.stealthTimer <= 0) {
                     hurtPlayer("Dushman hujumiga uchradingiz!");
                     return;
                 }
             }
         }
 
+        // Syurikenlar
         for (var sh = shurikens.length - 1; sh >= 0; sh--) {
             var sk = shurikens[sh];
             sk.x += sk.vx;
@@ -1813,7 +1919,7 @@ HTML
                     playSound('sword');
                     spawnBurst(sk.x, sk.y, '#f43f5e', 14);
                     if (boss.hp <= 0) {
-                        bossHint.textContent = "🏆 BOSS YENGILDI! Finish bayrog'iga boring!";
+                        bossHint.textContent = "🏆 BOSS YENGILDI! Xitoycha darvozaga kiring!";
                     }
                 }
             }
@@ -1823,6 +1929,7 @@ HTML
             }
         }
 
+        // Boss va snaryadlar
         if (boss && boss.hp > 0) {
             if (boss.hitFlash > 0) boss.hitFlash--;
             boss.x += boss.vx;
@@ -1842,7 +1949,7 @@ HTML
                 });
             }
 
-            if (rectsOverlap(player.x, player.y, player.w, player.h, boss.x, boss.y, boss.w, boss.h)) {
+            if (player.stealthTimer <= 0 && rectsOverlap(player.x, player.y, player.w, player.h, boss.x, boss.y, boss.w, boss.h)) {
                 hurtPlayer("Boss bilan to'qnashdingiz!");
                 return;
             }
@@ -1852,7 +1959,7 @@ HTML
             var proj = bossProjectiles[bp];
             proj.x += proj.vx;
             proj.life--;
-            if (rectsOverlap(player.x + 3, player.y + 3, player.w - 6, player.h - 6, proj.x - proj.r, proj.y - proj.r, proj.r * 2, proj.r * 2)) {
+            if (player.stealthTimer <= 0 && rectsOverlap(player.x + 3, player.y + 3, player.w - 6, player.h - 6, proj.x - proj.r, proj.y - proj.r, proj.r * 2, proj.r * 2)) {
                 bossProjectiles.splice(bp, 1);
                 hurtPlayer("Boss hujumiga uchradingiz!");
                 return;
@@ -1862,6 +1969,7 @@ HTML
             }
         }
 
+        // Zarralar
         for (var pt = particles.length - 1; pt >= 0; pt--) {
             var pObj = particles[pt];
             pObj.x += pObj.vx;
@@ -1871,13 +1979,197 @@ HTML
             if (pObj.life <= 0) particles.splice(pt, 1);
         }
 
+        // Xitoycha darvoza orqali keyingi bosqichga o'tish
         var bossCleared = !boss || boss.hp <= 0;
-        if (bossCleared && rectsOverlap(player.x, player.y, player.w, player.h, goal.x, goal.y, goal.w, goal.h)) {
+        if (bossCleared && rectsOverlap(player.x, player.y, player.w, player.h, goal.x + 12, goal.y + 18, goal.w - 24, goal.h - 18)) {
             completeLevel();
             return;
         }
 
         cameraX = Math.max(0, Math.min(worldWidth - canvas.width, player.x - canvas.width * 0.35));
+    }
+
+    // Qahramon (Beco Ninja) chizmasi
+    function drawBecoNinja(p, charObj) {
+        var cx = p.x + p.w / 2;
+        var legSwing = Math.abs(p.vx) > 0.2 ? Math.sin(animClock * 0.35) * 6 : 0;
+
+        ctx.save();
+        if (p.stealthTimer > 0) {
+            ctx.globalAlpha = 0.25 + Math.sin(animClock * 0.25) * 0.08;
+        }
+
+        // Qo'l va oyoq chiziqlari
+        ctx.strokeStyle = charObj.color;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 4, p.y + 26);
+        ctx.lineTo(cx - 7 - legSwing, p.y + p.h - 2);
+        ctx.moveTo(cx + 4, p.y + 26);
+        ctx.lineTo(cx + 7 + legSwing, p.y + p.h - 2);
+        ctx.moveTo(cx, p.y + 18);
+        ctx.lineTo(cx + p.facing * 12, p.y + 24 - legSwing * 0.4);
+        ctx.stroke();
+
+        // Shinobi tanasi
+        ctx.fillStyle = charObj.color;
+        ctx.beginPath();
+        ctx.moveTo(cx - 8, p.y + 15);
+        ctx.quadraticCurveTo(cx, p.y + 13, cx + 8, p.y + 15);
+        ctx.lineTo(cx + 6, p.y + 28);
+        ctx.lineTo(cx - 6, p.y + 28);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bosh
+        ctx.fillStyle = charObj.color;
+        ctx.beginPath();
+        ctx.arc(cx, p.y + 10, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Yuz ochiq qismi
+        ctx.fillStyle = '#f1c2a5';
+        var faceX = p.facing === 1 ? cx - 2 : cx - 9;
+        ctx.fillRect(faceX, p.y + 8.5, 11, 4.5);
+
+        // Bog'ich va hilpiragan lenta
+        ctx.fillStyle = charObj.headband;
+        ctx.fillRect(cx - 9.5, p.y + 5.5, 19, 3.5);
+        var tailWave = Math.sin(animClock * 0.25) * 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - p.facing * 9, p.y + 6);
+        ctx.lineTo(cx - p.facing * 18, p.y + 8 + tailWave);
+        ctx.lineTo(cx - p.facing * 17, p.y + 11 + tailWave);
+        ctx.lineTo(cx - p.facing * 9, p.y + 9);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ko'z
+        ctx.fillStyle = '#020617';
+        var eyeX = p.facing === 1 ? cx + 3 : cx - 6;
+        ctx.fillRect(eyeX, p.y + 9.5, 3, 2.5);
+
+        ctx.restore();
+    }
+
+    // Dushman shinobi/jangchi gavdasi
+    function drawWarriorEnemy(en, idx) {
+        var cx = en.x + en.w / 2;
+        var dir = en.vx >= 0 ? 1 : -1;
+        var stride = Math.sin(animClock * 0.24 + idx) * 5;
+
+        ctx.save();
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx - 5, en.y + 24);
+        ctx.lineTo(cx - 7 - stride, en.y + en.h - 1);
+        ctx.moveTo(cx + 5, en.y + 24);
+        ctx.lineTo(cx + 7 + stride, en.y + en.h - 1);
+        ctx.moveTo(cx, en.y + 16);
+        ctx.lineTo(cx + dir * 11, en.y + 21 - stride * 0.35);
+        ctx.stroke();
+
+        ctx.fillStyle = '#b91c1c';
+        ctx.beginPath();
+        ctx.moveTo(cx - 9, en.y + 13);
+        ctx.lineTo(cx + 9, en.y + 13);
+        ctx.lineTo(cx + 7, en.y + 25);
+        ctx.lineTo(cx - 7, en.y + 25);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(cx - 7, en.y + 21, 14, 3);
+
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(cx, en.y + 8.5, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(cx - 6, en.y + 7, 12, 3.5);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(dir === 1 ? cx + 1 : cx - 5, en.y + 7.5, 4, 2);
+        ctx.restore();
+    }
+
+    // Beco buyumi: o'ralgan qadimiy noma (scroll)
+    function drawBecoScroll(bc, idx) {
+        var bob = Math.cos(animClock * 0.07 + idx) * 3.5;
+        var y = bc.y + bob;
+        ctx.save();
+        ctx.translate(bc.x, y);
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+            ctx.roundRect(-12, -7, 24, 14, 3);
+        } else {
+            ctx.rect(-12, -7, 24, 14);
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+            ctx.roundRect(-14, -9, 5, 18, 2.5);
+            ctx.roundRect(9, -9, 5, 18, 2.5);
+        } else {
+            ctx.rect(-14, -9, 5, 18);
+            ctx.rect(9, -9, 5, 18);
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(-3, -7, 6, 14);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('B', 0, 3);
+        ctx.restore();
+    }
+
+    // Keyingi bosqichga o'tish joyi: sharqona / xitoycha an'anaviy darvoza
+    function drawChineseGate(gx, gy, gw, gh, ready) {
+        ctx.save();
+        ctx.globalAlpha = ready ? 1 : 0.48;
+
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(gx + 2, gy + gh - 6, 12, 6);
+        ctx.fillRect(gx + gw - 14, gy + gh - 6, 12, 6);
+
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(gx + 5, gy + 12, 6, gh - 18);
+        ctx.fillRect(gx + gw - 11, gy + 12, 6, gh - 18);
+
+        ctx.fillStyle = '#991b1b';
+        ctx.fillRect(gx + 2, gy + 10, gw - 4, 8);
+        ctx.fillStyle = ready ? '#facc15' : '#94a3b8';
+        ctx.fillRect(gx + 13, gy + 18, gw - 26, 9);
+
+        ctx.fillStyle = '#b91c1c';
+        ctx.beginPath();
+        ctx.moveTo(gx - 6, gy + 11);
+        ctx.quadraticCurveTo(gx + gw / 2, gy + 2, gx + gw + 6, gy + 11);
+        ctx.lineTo(gx + gw, gy + 4);
+        ctx.quadraticCurveTo(gx + gw / 2, gy - 4, gx, gy + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = ready ? '#fbbf24' : '#64748b';
+        ctx.beginPath();
+        ctx.arc(gx + 8, gy + 24, 3.5, 0, Math.PI * 2);
+        ctx.arc(gx + gw - 8, gy + 24, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
     }
 
     function draw() {
@@ -1948,46 +2240,41 @@ HTML
         for (var b = 0; b < becoItems.length; b++) {
             var bc = becoItems[b];
             if (bc.collected) continue;
-            var bBob = Math.cos(animClock * 0.07 + b) * 3;
-            ctx.fillStyle = '#0284c7';
-            ctx.beginPath();
-            ctx.arc(bc.x, bc.y + bBob, bc.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#7dd3fc';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 10px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('B', bc.x, bc.y + bBob + 4);
+            drawBecoScroll(bc, b);
         }
 
         for (var e = 0; e < enemies.length; e++) {
             var en = enemies[e];
             if (!en.alive) continue;
-            ctx.fillStyle = '#b91c1c';
-            ctx.fillRect(en.x, en.y + 8, en.w, en.h - 8);
-            ctx.fillStyle = '#f87171';
-            ctx.beginPath();
-            ctx.arc(en.x + en.w / 2, en.y + 9, 10, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(en.x + 8, en.y + 7, 4, 3);
-            ctx.fillRect(en.x + 20, en.y + 7, 4, 3);
+            drawWarriorEnemy(en, e);
         }
 
         if (boss && boss.hp > 0) {
+            var bx = boss.x + boss.w / 2;
+            var bStride = Math.sin(animClock * 0.18) * 8;
+            ctx.save();
+            ctx.strokeStyle = boss.hitFlash > 0 ? '#ffffff' : '#991b1b';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(bx - 12, boss.y + 62);
+            ctx.lineTo(bx - 16 - bStride, boss.y + boss.h);
+            ctx.moveTo(bx + 12, boss.y + 62);
+            ctx.lineTo(bx + 16 + bStride, boss.y + boss.h);
+            ctx.stroke();
+
             ctx.fillStyle = boss.hitFlash > 0 ? '#ffffff' : '#7f1d1d';
-            ctx.fillRect(boss.x, boss.y + 18, boss.w, boss.h - 18);
+            ctx.fillRect(boss.x + 12, boss.y + 24, boss.w - 24, boss.h - 36);
             ctx.fillStyle = boss.hitFlash > 0 ? '#fde047' : '#dc2626';
             ctx.beginPath();
-            ctx.arc(boss.x + boss.w / 2, boss.y + 20, 22, 0, Math.PI * 2);
+            ctx.arc(bx, boss.y + 20, 22, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(boss.x, boss.y - 14, boss.w, 7);
             ctx.fillStyle = '#ef4444';
             ctx.fillRect(boss.x, boss.y - 14, boss.w * Math.max(0, boss.hp / boss.maxHp), 7);
+            ctx.restore();
         }
 
         for (var bp = 0; bp < bossProjectiles.length; bp++) {
@@ -2007,50 +2294,27 @@ HTML
             for (var rIdx = 0; rIdx < 4; rIdx++) {
                 ctx.rotate(Math.PI / 2);
                 ctx.beginPath();
-                ctx.moveTo(0, -3);
-                ctx.lineTo(12, 0);
-                ctx.lineTo(0, 3);
+                ctx.moveTo(0, -3.5);
+                ctx.lineTo(13, 0);
+                ctx.lineTo(0, 3.5);
                 ctx.closePath();
                 ctx.fill();
             }
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.arc(0, 0, 3, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
         }
 
         var bossReady = !boss || boss.hp <= 0;
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(goal.x + 8, goal.y, 5, goal.h);
-        ctx.fillStyle = bossReady ? '#22c55e' : '#64748b';
-        ctx.beginPath();
-        ctx.moveTo(goal.x + 13, goal.y + 4);
-        ctx.lineTo(goal.x + 42, goal.y + 15);
-        ctx.lineTo(goal.x + 13, goal.y + 26);
-        ctx.closePath();
-        ctx.fill();
+        drawChineseGate(goal.x, goal.y, goal.w, goal.h, bossReady);
 
         var eqId = localStorage.getItem('ninjaEquippedId') || 'ninja_black';
         var eqNinja = NINJAS.find(function(n) { return n.id === eqId; }) || NINJAS[0];
 
         if (!(player.invulnTimer > 0 && Math.floor(player.invulnTimer / 4) % 2 === 1)) {
-            ctx.fillStyle = eqNinja.color;
-            ctx.fillRect(player.x + 5, player.y + 14, player.w - 10, player.h - 14);
-            ctx.beginPath();
-            ctx.arc(player.x + player.w / 2, player.y + 10, 10, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = eqNinja.headband;
-            ctx.fillRect(player.x + 4, player.y + 6, player.w - 8, 4);
-
-            ctx.fillStyle = '#f8fafc';
-            var eyeOffsetX = player.facing === 1 ? player.x + 16 : player.x + 8;
-            ctx.fillRect(eyeOffsetX, player.y + 9, 4, 3);
-
-            if (player.shieldTimer > 0) {
-                ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.arc(player.x + player.w / 2, player.y + player.h / 2, 26, 0, Math.PI * 2);
-                ctx.stroke();
-            }
+            drawBecoNinja(player, eqNinja);
         }
 
         for (var pt = 0; pt < particles.length; pt++) {
