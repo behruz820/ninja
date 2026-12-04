@@ -1,4 +1,6 @@
 HTML
+
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -436,7 +438,7 @@ HTML
 <div id="gameBox">
     <div id="mainMenu" class="screen">
         <h1>NINJA WARRIOR</h1>
-        <p>Tog' yo'llari • Sirli Beco yashirish joylari • Qurolli dushmanlar & Ilon Bosslar</p>
+        <p>Tog' yo'llari • Teshik & tuzoqlar • Qilich/Syuriken/Nayza zarbasi</p>
         <div class="wallet-bar">
             <span class="wallet-chip" id="menuCoins" style="color:#facc15;">🪙 Oltin: 0</span>
             <span class="wallet-chip" id="menuBeco" style="color:#38bdf8;">📜 Beco: 0</span>
@@ -493,9 +495,9 @@ HTML
     </div>
 
     <div id="gameoverScreen" class="screen hidden">
-        <h1 style="color: #ef4444;">YUTQAZDINGIZ! 💀</h1>
-        <p>So'nggi Checkpoint bayrog'idan qayta tug'ildingiz!</p>
-        <button type="button" class="btn" id="restartBtn" onclick="respawnAtCheckpoint()">DAVOM ETISH (ENTER)</button>
+        <h1 style="color: #ef4444;">QAHRAMON O'LDI! 💀</h1>
+        <p id="deathReasonText">Qurol yoki tuzoqqa uchradingiz!</p>
+        <button type="button" class="btn" id="restartBtn" onclick="respawnAtCheckpoint()">QAYTA BOSHLASH (ENTER)</button>
         <button type="button" class="btn btn-secondary" onclick="backToLevelMenu()">BOSQICHLARGA QAYTISH</button>
     </div>
 
@@ -623,6 +625,7 @@ HTML
     var menuBeco = document.getElementById('menuBeco');
     var winTitle = document.getElementById('winTitle');
     var winDesc = document.getElementById('winDesc');
+    var deathReasonText = document.getElementById('deathReasonText');
     var nextLevelBtn = document.getElementById('nextLevelBtn');
     var abDash = document.getElementById('abDash');
     var abShurikenCd = document.getElementById('abShurikenCd');
@@ -1047,6 +1050,7 @@ HTML
     var checkpoints = [];
     var activeCheckpoint = { x: 60, y: 300 };
     var platforms = [];
+    var pits = [];
     var coins = [];
     var becoScrolls = [];
     var secretSpots = [];
@@ -1078,7 +1082,17 @@ HTML
                 return pl.y;
             }
         }
-        return 390;
+        return 385;
+    }
+
+    function isOverPit(xCenter) {
+        for (var i = 0; i < pits.length; i++) {
+            var p = pits[i];
+            if (xCenter > p.x + 6 && xCenter < p.x + p.w - 6) {
+                return true;
+            }
+        }
+        return false;
     }
 
     function buildLevel(seasonIdx, lvlIdx) {
@@ -1087,9 +1101,10 @@ HTML
         worldWidth = isBossLevel ? 1550 : 2500 + lvlIdx * 80;
         cameraX = 0;
 
-        activeCheckpoint = { x: 60, y: 320 };
+        var baseGroundY = 385;
+        activeCheckpoint = { x: 60, y: baseGroundY - 48 };
         player.x = 60;
-        player.y = 320;
+        player.y = baseGroundY - 48;
         player.vx = 0;
         player.vy = 0;
         player.onGround = false;
@@ -1103,6 +1118,7 @@ HTML
         bossProjectiles = [];
         checkpoints = [];
         platforms = [];
+        pits = [];
         coins = [];
         becoScrolls = [];
         secretSpots = [];
@@ -1110,36 +1126,35 @@ HTML
         enemies = [];
         boss = null;
 
-        var cursorX = 0;
-        var stepIdx = 0;
-        while (cursorX < worldWidth) {
-            var segW = isBossLevel ? worldWidth : (300 + ((stepIdx * 73 + lvlIdx * 29) % 150));
-            if (cursorX + segW > worldWidth) segW = worldWidth - cursorX;
+        // Uzluksiz tog' yer yo'li — oddiy yerdan tushib ketilmaydi, faqat teshik/tuzoqlar bor
+        platforms.push({
+            x: 0,
+            y: baseGroundY,
+            w: worldWidth,
+            h: canvas.height - baseGroundY + 40,
+            isGround: true,
+            isBridge: false
+        });
 
-            var elevPattern = [390, 368, 352, 378, 360];
-            var groundY = isBossLevel ? 385 : elevPattern[(stepIdx + lvlIdx) % elevPattern.length];
-            var isBridge = (!isBossLevel && stepIdx > 0 && stepIdx % 4 === 0);
-
-            platforms.push({
-                x: cursorX,
-                y: groundY,
-                w: segW,
-                h: isBridge ? 14 : (canvas.height - groundY + 40),
-                isGround: true,
-                isBridge: isBridge
-            });
-
-            cursorX += segW;
-            if (!isBossLevel && cursorX < worldWidth - 260) {
-                cursorX += 58;
+        // Maxsus teshiklar (chuqurliklar) — faqat shularga tushsa pastga tushib ketadi
+        if (!isBossLevel) {
+            var pitCount = Math.min(5, 2 + Math.floor(lvlIdx / 3));
+            for (var h = 0; h < pitCount; h++) {
+                var hx = 420 + h * ((worldWidth - 760) / pitCount);
+                pits.push({
+                    x: hx,
+                    y: baseGroundY,
+                    w: 64,
+                    h: canvas.height - baseGroundY + 40
+                });
             }
-            stepIdx++;
         }
 
-        var platCount = isBossLevel ? 4 : 9;
+        // Yuqori tog' qoyalari va ko'priklar
+        var platCount = isBossLevel ? 4 : 8;
         for (var p = 0; p < platCount; p++) {
-            var px = isBossLevel ? (240 + p * 310) : (250 + p * 235);
-            var py = 295 - ((p + lvlIdx) % 3) * 48;
+            var px = isBossLevel ? (240 + p * 310) : (260 + p * 250);
+            var py = 300 - ((p + lvlIdx) % 3) * 45;
             platforms.push({
                 x: px,
                 y: py,
@@ -1155,7 +1170,7 @@ HTML
         var spotOffsets = [0.22, 0.52, 0.80];
         for (var b = 0; b < totalBecoInLevel; b++) {
             var sx = Math.floor(worldWidth * spotOffsets[b]);
-            var sy = (b === 1) ? 205 : (getGroundYAt(sx) - 62);
+            var sy = (b === 1) ? 210 : (baseGroundY - 62);
             var spot = {
                 id: b + 1,
                 x: sx,
@@ -1177,25 +1192,24 @@ HTML
         }
 
         if (!isBossLevel) {
-            [850, 1720].forEach(function(cx) {
-                var gy = getGroundYAt(cx);
-                checkpoints.push({ x: cx, y: gy - 50, w: 28, h: 50, reached: false });
+            [860, 1730].forEach(function(cx) {
+                checkpoints.push({ x: cx, y: baseGroundY - 50, w: 28, h: 50, reached: false });
             });
         }
 
         totalCoinsInLevel = 5;
         coinsCollected = 0;
         for (var c = 0; c < totalCoinsInLevel; c++) {
-            var coinX = 200 + c * ((worldWidth - 460) / totalCoinsInLevel);
-            var coinY = getGroundYAt(coinX) - 42 - (c % 2) * 60;
+            var coinX = 210 + c * ((worldWidth - 460) / totalCoinsInLevel);
+            var coinY = baseGroundY - 42 - (c % 2) * 58;
             coins.push({ x: coinX, y: coinY, r: 10, collected: false });
         }
 
-        var spikeCount = isBossLevel ? 2 : Math.min(6, 2 + Math.floor(lvlIdx / 4));
+        // Yer ustidagi tuzoqlar (tikanli tuzoqlar)
+        var spikeCount = isBossLevel ? 2 : Math.min(6, 2 + Math.floor(lvlIdx / 3));
         for (var s = 0; s < spikeCount; s++) {
-            var spX = 440 + s * ((worldWidth - 780) / spikeCount);
-            var spGroundY = getGroundYAt(spX);
-            spikes.push({ x: spX, y: spGroundY - 14, w: 28, h: 14 });
+            var spX = 340 + s * ((worldWidth - 720) / spikeCount);
+            spikes.push({ x: spX, y: baseGroundY - 14, w: 28, h: 14 });
         }
 
         var weaponPower = seasonIdx + lvlIdx * 0.35;
@@ -1203,7 +1217,7 @@ HTML
         var roles = ['spearman', 'swordsman', 'shooter'];
         for (var e = 0; e < enemyCount; e++) {
             var ex = 500 + e * ((worldWidth - 780) / enemyCount);
-            var ey = getGroundYAt(ex) - 44;
+            var ey = baseGroundY - 44;
             var eRole = roles[(e + lvlIdx) % roles.length];
             enemies.push({
                 x: ex,
@@ -1224,8 +1238,7 @@ HTML
             });
         }
 
-        var goalGroundY = getGroundYAt(worldWidth - 80);
-        goal = { x: worldWidth - 95, y: goalGroundY - 60, w: 45, h: 60 };
+        goal = { x: worldWidth - 95, y: baseGroundY - 60, w: 45, h: 60 };
 
         if (isBossLevel) {
             var sMeta = seasonsMeta[seasonIdx - 1];
@@ -1234,7 +1247,7 @@ HTML
                 name: sMeta.bossName,
                 type: sMeta.bossType,
                 x: worldWidth - 220,
-                y: goalGroundY - 76,
+                y: baseGroundY - 76,
                 w: 76,
                 h: 76,
                 vx: -2.4,
@@ -1417,8 +1430,9 @@ HTML
         }
     }
 
-    function triggerGameOver() {
+    function triggerGameOver(reason) {
         isPlaying = false;
+        deathReasonText.innerText = reason || "Qurol yoki tuzoqqa uchradingiz!";
         hud.classList.add('hidden');
         bossHint.classList.add('hidden');
         noticeBanner.classList.add('hidden');
@@ -1614,20 +1628,13 @@ HTML
     document.getElementById('btnShuriken').addEventListener('pointerdown', function(ev) { ev.preventDefault(); triggerShuriken(); });
     document.getElementById('btnDash').addEventListener('pointerdown', function(ev) { ev.preventDefault(); useDash(); });
 
-    function damagePlayer() {
-        if (activeShieldTimer > 0 || dashBoostTimer > 0) return;
-        lives--;
+    // Qurol (qilich, syuriken, nayza) yoki tuzoq/teshik tegsa darhol o'lish
+    function killPlayer(reason, bypassShield) {
+        if (!bypassShield && (activeShieldTimer > 0 || dashBoostTimer > 0)) return;
+        lives = 0;
         playSound('hit');
         updateHud();
-        if (lives <= 0) {
-            triggerGameOver();
-        } else {
-            player.x = activeCheckpoint.x;
-            player.y = activeCheckpoint.y;
-            player.vx = 0;
-            player.vy = 0;
-            activeShieldTimer = 60;
-        }
+        triggerGameOver(reason);
     }
 
     function rectsOverlap(a, b) {
@@ -1693,9 +1700,13 @@ HTML
         if (player.x < 0) player.x = 0;
         if (player.x + player.w > worldWidth) player.x = worldWidth - player.w;
 
+        var centerX = player.x + player.w / 2;
+        var overPit = isOverPit(centerX);
+
         player.onGround = false;
         for (var i = 0; i < platforms.length; i++) {
             var pl = platforms[i];
+            if (pl.isGround && overPit) continue;
             if (player.x + player.w > pl.x + 4 && player.x < pl.x + pl.w - 4) {
                 if (player.vy >= 0 && prevY + player.h <= pl.y + 12 && player.y + player.h >= pl.y) {
                     player.y = pl.y - player.h;
@@ -1706,8 +1717,10 @@ HTML
             }
         }
 
-        if (player.y > canvas.height + 40) {
-            damagePlayer();
+        // Oddiy yerda tushib ketmaydi; faqat teshikka tushsa pastga tushib o'ladi
+        if (overPit && player.y + player.h > 385 && player.y > canvas.height + 15) {
+            killPlayer("Teshikka tushib ketdingiz! 🕳️", true);
+            return;
         }
 
         if (Math.abs(player.vx) > 0.5 && player.onGround) {
@@ -1778,14 +1791,19 @@ HTML
             }
         });
 
-        spikes.forEach(function(sp) {
+        // Tuzoq tegsa darhol o'lish
+        for (var spIdx = 0; spIdx < spikes.length; spIdx++) {
+            var sp = spikes[spIdx];
             if (rectsOverlap(player, { x: sp.x + 4, y: sp.y + 4, w: sp.w - 8, h: sp.h - 4 })) {
-                damagePlayer();
+                killPlayer("Tuzoqqa tushib o'ldingiz! ⚠️");
+                return;
             }
-        });
+        }
 
-        enemies.forEach(function(en) {
-            if (!en.alive) return;
+        // Qurolli dushmanlar: nayza, qilich yoki syuriken tegsa darhol o'lish
+        for (var e = 0; e < enemies.length; e++) {
+            var en = enemies[e];
+            if (!en.alive) continue;
             en.x += en.vx;
             en.anim += 0.16;
             if (en.x < en.minX || en.x > en.maxX) en.vx *= -1;
@@ -1800,7 +1818,7 @@ HTML
                     h: 12
                 };
                 if (rectsOverlap(player, spearBox)) {
-                    damagePlayer();
+                    killPlayer("Dushman nayzasi tegdi! 🗡️");
                     return;
                 }
             } else if (en.role === 'swordsman') {
@@ -1810,8 +1828,8 @@ HTML
                     w: en.slashReach,
                     h: 28
                 };
-                if (Math.abs(Math.sin(en.anim * 2)) > 0.7 && rectsOverlap(player, eSwordBox)) {
-                    damagePlayer();
+                if (Math.abs(Math.sin(en.anim * 2)) > 0.65 && rectsOverlap(player, eSwordBox)) {
+                    killPlayer("Dushman qilichi tegdi! ⚔️");
                     return;
                 }
             } else if (en.role === 'shooter') {
@@ -1831,7 +1849,7 @@ HTML
             if (swordBox && rectsOverlap(swordBox, en)) {
                 en.alive = false;
                 playSound('sword');
-                return;
+                continue;
             }
             if (rectsOverlap(player, en)) {
                 if (player.vy > 0 && prevY + player.h <= en.y + 12) {
@@ -1839,25 +1857,28 @@ HTML
                     player.vy = -8;
                     playSound('sword');
                 } else {
-                    damagePlayer();
+                    killPlayer("Dushman quroli tegdi! ⚔️");
+                    return;
                 }
             }
-        });
+        }
 
+        // Dushman syurikeni tegsa darhol o'lish
         for (var epIdx = enemyProjectiles.length - 1; epIdx >= 0; epIdx--) {
             var ep = enemyProjectiles[epIdx];
             ep.x += ep.vx;
             ep.rot += 0.35;
             if (ep.x > player.x && ep.x < player.x + player.w && ep.y > player.y && ep.y < player.y + player.h) {
                 enemyProjectiles.splice(epIdx, 1);
-                damagePlayer();
-                continue;
+                killPlayer("Dushman syurikeni tegdi! 🎯");
+                return;
             }
             if (ep.x < 0 || ep.x > worldWidth) {
                 enemyProjectiles.splice(epIdx, 1);
             }
         }
 
+        // O'yinchi syurikenlari
         var shurikenDmg = 1 + Math.floor(getUpgradeLevel('up_shuriken') / 2);
         for (var k = shurikens.length - 1; k >= 0; k--) {
             var sh = shurikens[k];
@@ -1916,7 +1937,8 @@ HTML
             }
 
             if (rectsOverlap(player, boss)) {
-                damagePlayer();
+                killPlayer("Boss hujumiga uchradingiz! 🐍");
+                return;
             }
         }
 
@@ -1925,8 +1947,8 @@ HTML
             bp.x += bp.vx;
             if (bp.x > player.x && bp.x < player.x + player.w && bp.y > player.y && bp.y < player.y + player.h) {
                 bossProjectiles.splice(bpIdx, 1);
-                damagePlayer();
-                continue;
+                killPlayer("Boss zarbasi tegdi! 💥");
+                return;
             }
             if (bp.x < 0 || bp.x > worldWidth) {
                 bossProjectiles.splice(bpIdx, 1);
@@ -2281,6 +2303,20 @@ HTML
                 ctx.fillStyle = meta.platTop;
                 ctx.fillRect(pl.x, pl.y, pl.w, 6);
             }
+        });
+
+        // Teshiklar (chuqurliklar)
+        pits.forEach(function(p) {
+            ctx.fillStyle = "#020617";
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = "#ef4444";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x, p.y + p.h);
+            ctx.moveTo(p.x + p.w, p.y);
+            ctx.lineTo(p.x + p.w, p.y + p.h);
+            ctx.stroke();
         });
 
         checkpoints.forEach(function(cp) {
