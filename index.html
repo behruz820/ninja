@@ -6,7 +6,7 @@ HTML
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Ninja Warrior - 7 Kunlik Sikl & Sirli Beco</title>
+    <title>Beco Ninja — Tog' Sarguzashti</title>
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -30,13 +30,13 @@ HTML
         #gameBox {
             position: relative;
             width: 100%;
-            max-width: 800px;
+            max-width: 820px;
             aspect-ratio: 16 / 9;
             background: #0f172a;
             border: 3px solid #38bdf8;
             border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 0 35px rgba(56, 189, 248, 0.4);
+            box-shadow: 0 0 35px rgba(56, 189, 248, 0.35);
         }
         canvas {
             display: block;
@@ -45,7 +45,7 @@ HTML
         }
         .screen {
             position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
+            inset: 0;
             background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
             display: flex;
             flex-direction: column;
@@ -53,15 +53,165 @@ HTML
             justify-content: center;
             z-index: 10;
             text-align: center;
-            padding: 15px;
+            padding: 14px;
             overflow-y: auto;
+            transition: opacity 0.25s ease;
         }
-        .hidden { display: none !important; }
-        h1 {
-            font-size: 1.9rem;
+        .hidden {
+            display: none !important;
+        }
+
+        /* 2 soniyalik kirish ekrani */
+        #splashScreen {
+            background: radial-gradient(circle at center, #172554 0%, #020617 100%);
+            z-index: 25;
+        }
+        .splash-beco {
+            font-size: clamp(3.6rem, 11vw, 6.2rem);
+            font-weight: 900;
+            letter-spacing: 6px;
+            line-height: 0.95;
+            background: linear-gradient(135deg, #facc15, #38bdf8, #f43f5e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(56, 189, 248, 0.25);
+        }
+        .splash-ninja {
+            margin-top: 6px;
+            font-size: clamp(1.3rem, 3.8vw, 2.2rem);
+            font-weight: 800;
+            letter-spacing: 8px;
+            text-transform: lowercase;
+            color: #e2e8f0;
+        }
+
+        /* Asosiy menyu */
+        #mainMenu {
+            justify-content: space-between;
+            padding: 14px 18px;
+        }
+        .main-header {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .main-title {
+            font-size: 1.55rem;
             font-weight: 900;
             letter-spacing: 2px;
-            margin-bottom: 6px;
+            background: linear-gradient(to right, #38bdf8, #facc15, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .main-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .meta-pill {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            padding: 3px 10px;
+            border-radius: 999px;
+            color: #cbd5e1;
+        }
+        .season-hero-box {
+            position: relative;
+            width: min(440px, 78%);
+            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #38bdf8;
+            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.75);
+            background: #020617;
+        }
+        .season-hero-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .season-hero-caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 5px 10px;
+            background: linear-gradient(transparent, rgba(2, 6, 23, 0.9));
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .main-bottom-bar {
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+        }
+        .play-btn {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #ffffff;
+            border: 2px solid #4ade80;
+            padding: 9px 34px;
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 18px rgba(34, 197, 94, 0.4);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .play-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(74, 222, 128, 0.55);
+        }
+        .corner-square-actions {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            gap: 8px;
+        }
+        .sq-icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 9px;
+            background: rgba(30, 41, 59, 0.95);
+            border: 2px solid #38bdf8;
+            padding: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .sq-icon-btn:hover {
+            transform: translateY(-2px);
+            border-color: #facc15;
+        }
+        .sq-icon-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 5px;
+            display: block;
+        }
+
+        h1 {
+            font-size: 1.65rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            margin-bottom: 5px;
             background: linear-gradient(to right, #38bdf8, #facc15, #ef4444);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -69,86 +219,44 @@ HTML
         p {
             color: #94a3b8;
             margin-bottom: 8px;
-            font-size: 0.84rem;
-        }
-        .cycle-badge {
-            background: rgba(15, 23, 42, 0.95);
-            border: 1px solid #38bdf8;
-            color: #7dd3fc;
-            padding: 3px 12px;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-        .wallet-bar {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            margin-bottom: 10px;
-            font-size: 0.85rem;
-            font-weight: 800;
-        }
-        .wallet-chip {
-            background: rgba(30, 41, 59, 0.9);
-            border: 1px solid #475569;
-            padding: 4px 12px;
-            border-radius: 999px;
-        }
-        .hero-picker {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-        .hero-chip {
-            background: #1e293b;
-            border: 2px solid #334155;
-            border-radius: 10px;
-            padding: 6px 12px;
-            cursor: pointer;
-            font-size: 0.78rem;
-            font-weight: 800;
-            transition: 0.15s;
-        }
-        .hero-chip.active {
-            transform: translateY(-2px);
-            box-shadow: 0 0 14px rgba(255, 255, 255, 0.18);
+            font-size: 0.82rem;
         }
         .btn {
             background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: white;
+            color: #ffffff;
             border: 1px solid #3b82f6;
-            padding: 8px 22px;
-            font-size: 0.95rem;
+            padding: 8px 20px;
+            font-size: 0.9rem;
             font-weight: 800;
             border-radius: 10px;
             cursor: pointer;
             margin: 4px;
-            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
             transition: 0.15s;
         }
-        .btn:hover {
+        .btn:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+        }
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
         .btn-secondary {
             background: #334155;
             border-color: #475569;
             box-shadow: none;
-            padding: 6px 16px;
-            font-size: 0.85rem;
+            padding: 6px 15px;
+            font-size: 0.82rem;
         }
         .top-back-btn {
             position: absolute;
             top: 10px;
             left: 12px;
-            background: rgba(30, 41, 59, 0.9);
+            background: rgba(30, 41, 59, 0.92);
             border: 2px solid #38bdf8;
             color: #38bdf8;
             padding: 5px 12px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
@@ -159,76 +267,74 @@ HTML
             background: #38bdf8;
             color: #020617;
         }
-        .menu-btn-group {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            justify-content: center;
-            margin-top: 5px;
-        }
         .season-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 8px;
-            max-width: 540px;
-            margin-bottom: 10px;
-            max-height: 245px;
+            max-width: 560px;
+            width: 100%;
+            margin-bottom: 8px;
+            max-height: 250px;
             overflow-y: auto;
-            padding: 5px;
+            padding: 4px;
         }
         .season-card {
-            background: rgba(30, 41, 59, 0.85);
+            background: rgba(30, 41, 59, 0.88);
             border: 2px solid #334155;
-            border-radius: 12px;
-            padding: 10px;
+            border-radius: 11px;
+            padding: 8px 10px;
             cursor: pointer;
-            transition: 0.2s;
+            transition: 0.18s;
             display: flex;
             align-items: center;
             gap: 10px;
             text-align: left;
         }
-        .season-card:hover { border-color: #38bdf8; transform: translateY(-2px); }
+        .season-card:hover:not(.locked) {
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+        }
         .season-card.locked {
             opacity: 0.5;
             cursor: not-allowed;
             border-color: #1e293b;
         }
         .s-img {
-            width: 48px; height: 48px;
-            border-radius: 8px;
+            width: 54px;
+            height: 36px;
+            border-radius: 7px;
             border: 1px solid #38bdf8;
-            background: #020617;
+            object-fit: cover;
             flex-shrink: 0;
         }
         .s-title {
-            font-size: 0.9rem;
+            font-size: 0.86rem;
             font-weight: bold;
             color: #38bdf8;
             margin-bottom: 2px;
         }
         .s-desc {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: #94a3b8;
         }
         .level-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 8px;
-            max-width: 500px;
-            max-height: 220px;
+            max-width: 520px;
+            max-height: 225px;
             overflow-y: auto;
-            margin-bottom: 10px;
-            padding: 5px;
+            margin-bottom: 8px;
+            padding: 4px;
         }
         .level-btn {
-            width: 75px;
-            height: 44px;
+            width: 78px;
+            height: 42px;
             border-radius: 8px;
             background: #1e293b;
             border: 2px solid #38bdf8;
             color: #ffffff;
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: bold;
             cursor: pointer;
             transition: 0.15s;
@@ -244,106 +350,75 @@ HTML
             background: #450a0a;
             color: #fca5a5;
         }
-        .shop-tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 8px;
-        }
-        .tab-btn {
-            background: #1e293b;
-            border: 2px solid #334155;
-            color: #94a3b8;
-            padding: 6px 16px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.85rem;
-        }
-        .tab-btn.active {
-            background: #2563eb;
-            border-color: #38bdf8;
-            color: #ffffff;
-        }
         .shop-container {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 8px;
-            max-width: 560px;
-            max-height: 235px;
+            max-width: 580px;
+            width: 100%;
+            max-height: 245px;
             overflow-y: auto;
             margin-bottom: 8px;
-            padding: 5px;
+            padding: 4px;
         }
         .shop-card {
-            background: rgba(30, 41, 59, 0.9);
+            background: rgba(30, 41, 59, 0.92);
             border: 2px solid #334155;
-            border-radius: 12px;
+            border-radius: 11px;
             padding: 8px 10px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 9px;
             text-align: left;
         }
-        .shop-card.owned { border-color: #4ade80; }
+        .shop-card.owned {
+            border-color: #4ade80;
+        }
         .shop-img {
-            width: 52px; height: 52px;
-            border-radius: 10px;
+            width: 48px;
+            height: 48px;
+            border-radius: 9px;
             border: 2px solid #38bdf8;
             background: #020617;
+            object-fit: cover;
             flex-shrink: 0;
-        }
-        .achievement-grid {
-            display: grid;
-            grid-template-columns: repeat(1, 1fr);
-            gap: 8px;
-            max-width: 450px;
-            max-height: 240px;
-            overflow-y: auto;
-            margin-bottom: 10px;
-            padding: 5px;
-        }
-        .ach-item {
-            background: #1e293b;
-            border: 2px solid #334155;
-            border-radius: 10px;
-            padding: 8px 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            text-align: left;
         }
         #hud {
             position: absolute;
-            top: 10px; left: 12px; right: 12px;
+            top: 10px;
+            left: 12px;
+            right: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 6px;
             flex-wrap: wrap;
             font-weight: bold;
-            font-size: 0.76rem;
+            font-size: 0.75rem;
             color: #facc15;
             pointer-events: none;
             z-index: 5;
         }
-        #hud button { pointer-events: auto; }
+        #hud button {
+            pointer-events: auto;
+        }
         .hud-pill {
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.88);
             border: 1px solid rgba(148, 163, 184, 0.35);
             padding: 4px 9px;
             border-radius: 8px;
         }
         #bossHint {
             position: absolute;
-            top: 44px;
+            top: 42px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(153, 27, 27, 0.88);
+            background: rgba(153, 27, 27, 0.9);
             border: 1px solid #f87171;
             color: #fef08a;
             padding: 4px 14px;
             border-radius: 20px;
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             font-weight: bold;
             z-index: 5;
             pointer-events: none;
@@ -351,7 +426,7 @@ HTML
         }
         #noticeBanner {
             position: absolute;
-            top: 72px;
+            top: 70px;
             left: 50%;
             transform: translateX(-50%);
             background: rgba(30, 41, 59, 0.95);
@@ -359,7 +434,7 @@ HTML
             color: #fef08a;
             padding: 5px 14px;
             border-radius: 12px;
-            font-size: 0.76rem;
+            font-size: 0.75rem;
             font-weight: bold;
             z-index: 6;
             pointer-events: none;
@@ -367,24 +442,26 @@ HTML
         }
         #abilityBar {
             position: absolute;
-            top: 72px;
+            top: 70px;
             left: 12px;
             display: flex;
-            gap: 8px;
+            gap: 7px;
             z-index: 5;
         }
         .ab-badge {
             background: rgba(30, 41, 59, 0.9);
             border: 1px solid #38bdf8;
             color: #38bdf8;
-            padding: 3px 10px;
+            padding: 3px 9px;
             border-radius: 12px;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: bold;
         }
         #controls {
             position: absolute;
-            bottom: 12px; left: 15px; right: 15px;
+            bottom: 12px;
+            left: 14px;
+            right: 14px;
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
@@ -398,12 +475,13 @@ HTML
             pointer-events: auto;
         }
         .c-btn {
-            width: 52px; height: 52px;
+            width: 50px;
+            height: 50px;
             border-radius: 50%;
-            background: rgba(30, 41, 59, 0.9);
+            background: rgba(30, 41, 59, 0.92);
             border: 2px solid #38bdf8;
-            color: white;
-            font-size: 1.05rem;
+            color: #ffffff;
+            font-size: 1rem;
             font-weight: bold;
             display: flex;
             flex-direction: column;
@@ -414,81 +492,94 @@ HTML
             line-height: 1.05;
         }
         .c-btn span {
-            font-size: 0.55rem;
+            font-size: 0.52rem;
             margin-top: 2px;
             opacity: 0.92;
         }
-        .c-btn:active { background: #38bdf8; color: #020617; }
-        .dash-btn {
-            border-color: #38bdf8;
-            color: #7dd3fc;
+        .c-btn:active {
+            background: #38bdf8;
+            color: #020617;
         }
-        .dash-btn:active { background: #38bdf8; color: #020617; }
-        .shuriken-btn {
-            border-color: #f43f5e;
-            color: #fda4af;
-        }
-        .shuriken-btn:active { background: #f43f5e; color: #fff; }
-        .jump-btn {
-            border-color: #facc15;
-            color: #fef08a;
-        }
-        .jump-btn:active { background: #facc15; color: #020617; }
+        .dash-btn { border-color: #38bdf8; color: #7dd3fc; }
+        .shuriken-btn { border-color: #f43f5e; color: #fda4af; }
+        .jump-btn { border-color: #facc15; color: #fef08a; }
     </style>
 </head>
 <body>
 
 <div id="gameBox">
-    <div id="mainMenu" class="screen">
-        <h1>NINJA WARRIOR</h1>
-        <div class="cycle-badge" id="cycleStatusText">⏳ 7 kunlik sikl: 7.0 kun qoldi</div>
-        <p>7 kunda bir yangilanish sikli • Sirli Beco orqali Shinobi sotib olish • Haqiqiy jangchilar</p>
-        <div class="wallet-bar">
-            <span class="wallet-chip" id="menuCoins" style="color:#facc15;">🪙 Oltin: 0</span>
-            <span class="wallet-chip" id="menuBeco" style="color:#38bdf8;">📜 Beco: 0</span>
+    <!-- 2 soniyalik kirish ekrani -->
+    <div id="splashScreen" class="screen">
+        <div class="splash-beco">Beco</div>
+        <div class="splash-ninja">ninja</div>
+    </div>
+
+    <!-- Asosiy menyu -->
+    <div id="mainMenu" class="screen hidden">
+        <div class="main-header">
+            <div class="main-title">BECO NINJA</div>
+            <div class="main-meta-row">
+                <span class="meta-pill" id="cycleStatusText" style="color:#7dd3fc;border-color:#0284c7;">⏳ 7 kunlik sikl: 7.0 kun</span>
+                <span class="meta-pill" id="menuCoins" style="color:#facc15;">🪙 0</span>
+                <span class="meta-pill" id="menuBeco" style="color:#38bdf8;">📜 0</span>
+                <span class="meta-pill" id="menuActiveNinja">🥷 Qora Shinobi</span>
+            </div>
         </div>
-        <div class="hero-picker" id="mainHeroPicker"></div>
-        <div class="menu-btn-group">
-            <button type="button" class="btn" onclick="openSeasonMenu()">O'YINNI BOSHLASH</button>
-            <button type="button" class="btn btn-secondary" onclick="openShop()">🛒 NINJA DO'KONI</button>
-            <button type="button" class="btn btn-secondary" onclick="openAchievements()">🏆 YUTUQLAR</button>
+
+        <div class="season-hero-box" onclick="openSeasonMenu()" style="cursor:pointer;" title="Mavsumlarni tanlash">
+            <img id="mainSeasonImg" src="" alt="Mavsum rasmi">
+            <div class="season-hero-caption">
+                <span id="mainSeasonLabel">1. Tungi Bahor</span>
+                <span style="color:#7dd3fc;">Mavsumlar ▸</span>
+            </div>
+        </div>
+
+        <div class="main-bottom-bar">
+            <button type="button" class="play-btn" onclick="openSeasonMenu()">PLAY</button>
+            <div class="corner-square-actions">
+                <button type="button" class="sq-icon-btn" id="shopIconBtn" onclick="openShop()" title="Sotib olish menyusi (Shop)">
+                    <img id="shopBtnImg" src="" alt="Shop">
+                </button>
+                <button type="button" class="sq-icon-btn" id="upgradeIconBtn" onclick="openUpgrades()" title="Kuchaytirish menyusi (Syuriken)">
+                    <img id="upgradeBtnImg" src="" alt="Kuchaytirish">
+                </button>
+            </div>
         </div>
     </div>
 
+    <!-- Mavsumlar menyusi -->
     <div id="seasonMenu" class="screen hidden">
         <button type="button" class="top-back-btn" onclick="backToMainMenu()">◀ MENYU</button>
-        <h1 style="font-size: 1.5rem; margin-top: 25px; margin-bottom: 4px;">MAVSUMLAR</h1>
-        <p>10 ta tog'li sarguzasht mavsumi • 7 kunlik siklda yangilanadi</p>
+        <h1 style="font-size: 1.45rem; margin-top: 24px; margin-bottom: 3px;">MAVSUMLAR</h1>
+        <p>10 ta mavsum • 7 kunlik siklda yangilanadi</p>
         <div class="season-grid" id="seasonGrid"></div>
     </div>
 
+    <!-- Bosqichlar menyusi -->
     <div id="levelMenu" class="screen hidden">
         <button type="button" class="top-back-btn" onclick="backToSeasons()">◀ MAVSUMLAR</button>
-        <h1 id="levelMenuTitle" style="font-size: 1.4rem; margin-top: 25px; margin-bottom: 3px;">BOSQICH</h1>
-        <p id="levelMenuDesc">O'tilgan bosqichlargina ochiq! Bosqich oshgan sari qurollar kuchayadi.</p>
+        <h1 id="levelMenuTitle" style="font-size: 1.4rem; margin-top: 24px; margin-bottom: 3px;">BOSQICH</h1>
+        <p id="levelMenuDesc">O'tilgan bosqichlar ochiq • G'orlardan Beco yig'ing</p>
         <div class="level-grid" id="levelGrid"></div>
     </div>
 
+    <!-- Sotib olish menyusi (faqat ninjalar, har biri 200 ta Beco) -->
     <div id="shopScreen" class="screen hidden">
         <button type="button" class="top-back-btn" onclick="backToMainMenu()">◀ MENYU</button>
-        <h1 style="font-size: 1.5rem; margin-top: 25px; margin-bottom: 3px;">NINJA DO'KONI 🛒</h1>
-        <p id="shopCoinsText" style="color: #facc15; font-weight: bold; margin-bottom: 6px;">🪙 0 | 📜 0</p>
-
-        <div class="shop-tabs">
-            <button type="button" id="tabNinjaBtn" class="tab-btn active" onclick="switchShopTab('ninjas')">🥷 SHINOBILAR (BECO)</button>
-            <button type="button" id="tabUpgradeBtn" class="tab-btn" onclick="switchShopTab('upgrades')">⚡ KUCHAYTIRISH</button>
-        </div>
-
+        <h1 style="font-size: 1.45rem; margin-top: 24px; margin-bottom: 3px;">SOTIB OLISH MENYUSI</h1>
+        <p id="shopWalletText" style="color: #38bdf8; font-weight: bold; margin-bottom: 6px;">📜 Beco: 0 | 🪙 Oltin: 0</p>
         <div class="shop-container" id="shopContainer"></div>
     </div>
 
-    <div id="achievementScreen" class="screen hidden">
+    <!-- Kuchaytirish menyusi (syuriken tugmasi orqali) -->
+    <div id="upgradeScreen" class="screen hidden">
         <button type="button" class="top-back-btn" onclick="backToMainMenu()">◀ MENYU</button>
-        <h1 style="font-size: 1.5rem; margin-top: 25px; margin-bottom: 4px;">YUTUQLAR 🏆</h1>
-        <p>7 kunlik sikldagi yutuqlaringiz va mukofotlar</p>
-        <div class="achievement-grid" id="achievementGrid"></div>
+        <h1 style="font-size: 1.45rem; margin-top: 24px; margin-bottom: 3px;">KUCHAYTIRISH MENYUSI</h1>
+        <p id="upgradeWalletText" style="color: #facc15; font-weight: bold; margin-bottom: 6px;">🪙 Oltin: 0 | 📜 Beco: 0</p>
+        <div class="shop-container" id="upgradeContainer"></div>
     </div>
 
+    <!-- G'alaba ekrani -->
     <div id="winScreen" class="screen hidden">
         <h1 style="color: #4ade80;" id="winTitle">BOSQICH YAKUNLANDI!</h1>
         <p id="winDesc">Tabriklayman! Keyingi bosqich ochildi.</p>
@@ -496,6 +587,7 @@ HTML
         <button type="button" class="btn btn-secondary" onclick="backToLevelMenu()">BOSQICHLARGA</button>
     </div>
 
+    <!-- Mag'lubiyat ekrani -->
     <div id="gameoverScreen" class="screen hidden">
         <h1 style="color: #ef4444;">QAHRAMON O'LDI! 💀</h1>
         <p id="deathReasonText">Qurol yoki tuzoqqa uchradingiz!</p>
@@ -503,8 +595,9 @@ HTML
         <button type="button" class="btn btn-secondary" onclick="backToLevelMenu()">BOSQICHLARGA QAYTISH</button>
     </div>
 
+    <!-- O'yin HUD -->
     <div id="hud" class="hidden">
-        <button type="button" class="top-back-btn" onclick="backToLevelMenu()" style="position: static; padding: 4px 10px; font-size: 0.78rem;">◀ MENYU</button>
+        <button type="button" class="top-back-btn" onclick="backToLevelMenu()" style="position: static; padding: 4px 10px; font-size: 0.76rem;">◀ MENYU</button>
         <span class="hud-pill" id="hudLevelText">1-MAVSUM | 1-BOSQICH</span>
         <span class="hud-pill" id="hudLivesText" style="color: #f43f5e;">JONLAR: 💖💖💖</span>
         <span class="hud-pill" id="hudCoinText">🪙 0/5</span>
@@ -532,20 +625,23 @@ HTML
         </div>
     </div>
 
-    <canvas id="canvas" width="800" height="450"></canvas>
+    <canvas id="canvas" width="820" height="450"></canvas>
 </div>
 
 <script>
     var SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    var NINJA_COST_BECO = 200;
+
     var STORAGE_KEYS = [
         'ninjaMaxUnlockedLevel',
         'ninjaMaxUnlockedSeason',
         'ninjaTotalCoins',
         'ninjaTotalBeco',
         'ninjaEquippedId',
+        'ninja_black_unlocked',
+        'ninja_yellow_unlocked',
         'ninja_blue_unlocked',
         'ninja_red_unlocked',
-        'ninja_yellow_unlocked',
         'up_speed_lvl',
         'up_speed_coin',
         'up_speed_beco',
@@ -554,11 +650,7 @@ HTML
         'up_shuriken_beco',
         'up_jump_lvl',
         'up_jump_coin',
-        'up_jump_beco',
-        'ach_first_lvl',
-        'ach_first_boss',
-        'ach_rich',
-        'ach_master'
+        'up_jump_beco'
     ];
 
     function clearCycleStorage(nowMs) {
@@ -576,17 +668,15 @@ HTML
         cycleStart = nowInit;
         localStorage.setItem('ninjaCycleStartTime', String(cycleStart));
     } else if (nowInit - cycleStart >= SEVEN_DAYS_MS) {
-        // 7 kunlik muddat tugadi — yutgan yoki oxirgi bosqichga kelganidan qat'i nazar sikl yangilanadi
         clearCycleStorage(nowInit);
         cycleStart = nowInit;
         cycleJustReset = true;
     }
 
     function getRemainingDaysText() {
-        var elapsed = Date.now() - cycleStart;
-        var remMs = Math.max(0, SEVEN_DAYS_MS - elapsed);
+        var remMs = Math.max(0, SEVEN_DAYS_MS - (Date.now() - cycleStart));
         var remDays = (remMs / (24 * 60 * 60 * 1000)).toFixed(1);
-        return "⏳ 7 kunlik sikl: " + remDays + " kun qoldi";
+        return "⏳ 7 kunlik sikl: " + remDays + " kun";
     }
 
     var audioCtx = null;
@@ -608,56 +698,57 @@ HTML
 
             if (type === 'jump') {
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(150, now);
-                osc.frequency.exponentialRampToValueAtTime(400, now + 0.15);
-                gain.gain.setValueAtTime(0.15, now);
-                gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.14);
                 osc.start(now);
-                osc.stop(now + 0.15);
+                osc.stop(now + 0.14);
             } else if (type === 'coin') {
                 osc.type = 'triangle';
                 osc.frequency.setValueAtTime(587.33, now);
                 osc.frequency.setValueAtTime(880, now + 0.08);
-                gain.gain.setValueAtTime(0.2, now);
-                gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.18);
                 osc.start(now);
-                osc.stop(now + 0.2);
+                osc.stop(now + 0.18);
             } else if (type === 'sword') {
                 osc.type = 'sawtooth';
                 osc.frequency.setValueAtTime(300, now);
-                osc.frequency.exponentialRampToValueAtTime(80, now + 0.12);
-                gain.gain.setValueAtTime(0.2, now);
+                osc.frequency.exponentialRampToValueAtTime(85, now + 0.12);
+                gain.gain.setValueAtTime(0.18, now);
                 gain.gain.linearRampToValueAtTime(0.01, now + 0.12);
                 osc.start(now);
                 osc.stop(now + 0.12);
             } else if (type === 'shuriken') {
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(800, now);
-                osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
-                gain.gain.setValueAtTime(0.15, now);
+                osc.frequency.setValueAtTime(820, now);
+                osc.frequency.exponentialRampToValueAtTime(310, now + 0.1);
+                gain.gain.setValueAtTime(0.14, now);
                 gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
                 osc.start(now);
                 osc.stop(now + 0.1);
             } else if (type === 'hit') {
                 osc.type = 'square';
-                osc.frequency.setValueAtTime(100, now);
-                osc.frequency.exponentialRampToValueAtTime(40, now + 0.2);
-                gain.gain.setValueAtTime(0.25, now);
+                osc.frequency.setValueAtTime(110, now);
+                osc.frequency.exponentialRampToValueAtTime(42, now + 0.2);
+                gain.gain.setValueAtTime(0.22, now);
                 gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
                 osc.start(now);
                 osc.stop(now + 0.2);
             }
-        } catch(e) {}
+        } catch (e) {}
     }
 
     var canvas = document.getElementById('canvas');
     var ctx = canvas.getContext('2d');
 
+    var splashScreen = document.getElementById('splashScreen');
     var mainMenu = document.getElementById('mainMenu');
     var seasonMenu = document.getElementById('seasonMenu');
     var levelMenu = document.getElementById('levelMenu');
     var shopScreen = document.getElementById('shopScreen');
-    var achievementScreen = document.getElementById('achievementScreen');
+    var upgradeScreen = document.getElementById('upgradeScreen');
     var winScreen = document.getElementById('winScreen');
     var gameoverScreen = document.getElementById('gameoverScreen');
     var hud = document.getElementById('hud');
@@ -665,20 +756,28 @@ HTML
     var noticeBanner = document.getElementById('noticeBanner');
     var abilityBar = document.getElementById('abilityBar');
     var controls = document.getElementById('controls');
+
     var cycleStatusText = document.getElementById('cycleStatusText');
-    var mainHeroPicker = document.getElementById('mainHeroPicker');
+    var menuCoins = document.getElementById('menuCoins');
+    var menuBeco = document.getElementById('menuBeco');
+    var menuActiveNinja = document.getElementById('menuActiveNinja');
+    var mainSeasonImg = document.getElementById('mainSeasonImg');
+    var mainSeasonLabel = document.getElementById('mainSeasonLabel');
+    var shopBtnImg = document.getElementById('shopBtnImg');
+    var upgradeBtnImg = document.getElementById('upgradeBtnImg');
+
     var seasonGrid = document.getElementById('seasonGrid');
     var levelGrid = document.getElementById('levelGrid');
     var shopContainer = document.getElementById('shopContainer');
-    var achievementGrid = document.getElementById('achievementGrid');
+    var upgradeContainer = document.getElementById('upgradeContainer');
     var levelMenuTitle = document.getElementById('levelMenuTitle');
+    var shopWalletText = document.getElementById('shopWalletText');
+    var upgradeWalletText = document.getElementById('upgradeWalletText');
+
     var hudLevelText = document.getElementById('hudLevelText');
     var hudLivesText = document.getElementById('hudLivesText');
     var hudCoinText = document.getElementById('hudCoinText');
     var hudBecoText = document.getElementById('hudBecoText');
-    var shopCoinsText = document.getElementById('shopCoinsText');
-    var menuCoins = document.getElementById('menuCoins');
-    var menuBeco = document.getElementById('menuBeco');
     var winTitle = document.getElementById('winTitle');
     var winDesc = document.getElementById('winDesc');
     var deathReasonText = document.getElementById('deathReasonText');
@@ -686,8 +785,6 @@ HTML
     var abDash = document.getElementById('abDash');
     var abShurikenCd = document.getElementById('abShurikenCd');
     var abShield = document.getElementById('abShield');
-    var tabNinjaBtn = document.getElementById('tabNinjaBtn');
-    var tabUpgradeBtn = document.getElementById('tabUpgradeBtn');
 
     var isPlaying = false;
     var currentSeason = 1;
@@ -702,33 +799,97 @@ HTML
 
     var totalGlobalCoins = parseInt(localStorage.getItem('ninjaTotalCoins'), 10) || 0;
     var totalGlobalBeco = parseInt(localStorage.getItem('ninjaTotalBeco'), 10) || 0;
+    var savedMaxLevel = parseInt(localStorage.getItem('ninjaMaxUnlockedLevel'), 10) || 1;
+    var savedMaxSeason = parseInt(localStorage.getItem('ninjaMaxUnlockedSeason'), 10) || 1;
 
     var worldWidth = 2600;
     var cameraX = 0;
     var animClock = 0;
 
-    var savedMaxLevel = parseInt(localStorage.getItem('ninjaMaxUnlockedLevel'), 10) || 1;
-    var savedMaxSeason = parseInt(localStorage.getItem('ninjaMaxUnlockedSeason'), 10) || 1;
-
     function createArtDataUrl(kind, colorA, colorB) {
         var c = document.createElement('canvas');
-        c.width = 64;
-        c.height = 64;
+        c.width = kind === 'season' ? 160 : 64;
+        c.height = kind === 'season' ? 90 : 64;
         var g = c.getContext('2d');
-        g.fillStyle = "#090d16";
-        g.fillRect(0, 0, 64, 64);
 
-        if (kind === 'ninja') {
+        if (kind === 'season') {
+            var grad = g.createLinearGradient(0, 0, 0, 90);
+            grad.addColorStop(0, colorA);
+            grad.addColorStop(1, '#020617');
+            g.fillStyle = grad;
+            g.fillRect(0, 0, 160, 90);
+
+            g.fillStyle = 'rgba(255,255,255,0.12)';
+            g.beginPath();
+            g.arc(124, 22, 12, 0, Math.PI * 2);
+            g.fill();
+
+            g.fillStyle = 'rgba(2, 6, 23, 0.55)';
+            g.beginPath();
+            g.moveTo(0, 90);
+            g.lineTo(44, 34);
+            g.lineTo(88, 90);
+            g.closePath();
+            g.fill();
+
+            g.beginPath();
+            g.moveTo(64, 90);
+            g.lineTo(116, 28);
+            g.lineTo(160, 90);
+            g.closePath();
+            g.fill();
+
+            g.fillStyle = colorB;
+            g.fillRect(0, 78, 160, 12);
+        } else if (kind === 'shop') {
+            g.fillStyle = '#0f172a';
+            g.fillRect(0, 0, 64, 64);
+            g.fillStyle = '#38bdf8';
+            g.fillRect(12, 26, 40, 26);
+            g.fillStyle = '#facc15';
+            g.beginPath();
+            g.moveTo(9, 26);
+            g.lineTo(15, 14);
+            g.lineTo(49, 14);
+            g.lineTo(55, 26);
+            g.closePath();
+            g.fill();
+            g.fillStyle = '#0f172a';
+            g.fillRect(26, 35, 12, 17);
+        } else if (kind === 'shuriken') {
+            g.fillStyle = '#0f172a';
+            g.fillRect(0, 0, 64, 64);
+            g.save();
+            g.translate(32, 32);
+            g.rotate(0.35);
+            g.fillStyle = '#e2e8f0';
+            for (var i = 0; i < 4; i++) {
+                g.rotate(Math.PI / 2);
+                g.beginPath();
+                g.moveTo(0, -5);
+                g.lineTo(22, 0);
+                g.lineTo(0, 5);
+                g.closePath();
+                g.fill();
+            }
+            g.fillStyle = '#facc15';
+            g.beginPath();
+            g.arc(0, 0, 5, 0, Math.PI * 2);
+            g.fill();
+            g.restore();
+        } else {
+            g.fillStyle = '#090d16';
+            g.fillRect(0, 0, 64, 64);
             g.strokeStyle = colorA;
-            g.lineCap = "round";
-            g.lineWidth = 6;
+            g.lineCap = 'round';
+            g.lineWidth = 5.5;
             g.beginPath();
             g.moveTo(22, 36);
-            g.lineTo(13, 47);
-            g.lineTo(17, 56);
+            g.lineTo(14, 47);
+            g.lineTo(18, 56);
             g.moveTo(42, 36);
-            g.lineTo(51, 47);
-            g.lineTo(47, 56);
+            g.lineTo(50, 47);
+            g.lineTo(46, 56);
             g.stroke();
 
             g.fillStyle = colorA;
@@ -740,199 +901,139 @@ HTML
             g.closePath();
             g.fill();
 
-            g.fillStyle = "#e2b49a";
-            g.fillRect(29, 28, 6, 6);
-
             g.fillStyle = colorA;
             g.beginPath();
-            g.arc(32, 20, 11, 0, Math.PI * 2);
+            g.arc(32, 20, 10.5, 0, Math.PI * 2);
             g.fill();
 
             g.fillStyle = colorB;
             g.fillRect(20, 14, 24, 4);
             g.fillRect(42, 15, 11, 3);
 
-            g.fillStyle = "#f1c2a5";
+            g.fillStyle = '#f1c2a5';
             g.fillRect(23, 19, 18, 5);
-            g.fillStyle = "#020617";
+            g.fillStyle = '#020617';
             g.fillRect(25, 20, 4, 2.5);
             g.fillRect(35, 20, 4, 2.5);
-        } else if (kind === 'spring_tree') {
-            g.fillStyle = "#78350f";
-            g.fillRect(28, 34, 8, 22);
-            g.fillStyle = "#16a34a";
-            g.beginPath();
-            g.arc(32, 24, 16, 0, Math.PI * 2);
-            g.fill();
-            g.fillStyle = "#4ade80";
-            g.beginPath();
-            g.arc(24, 28, 11, 0, Math.PI * 2);
-            g.arc(40, 28, 11, 0, Math.PI * 2);
-            g.fill();
-            g.fillStyle = "#f472b6";
-            g.fillRect(26, 18, 4, 4);
-            g.fillRect(36, 22, 4, 4);
-        } else {
-            g.fillStyle = colorA;
-            g.fillRect(0, 0, 64, 42);
-            g.fillStyle = colorB;
-            g.beginPath();
-            g.moveTo(0, 64);
-            g.lineTo(22, 22);
-            g.lineTo(44, 64);
-            g.closePath();
-            g.fill();
-            g.beginPath();
-            g.moveTo(26, 64);
-            g.lineTo(48, 28);
-            g.lineTo(64, 64);
-            g.closePath();
-            g.fill();
-            g.fillStyle = "#14532d";
-            g.fillRect(0, 52, 64, 12);
         }
         return c.toDataURL();
     }
 
+    shopBtnImg.src = createArtDataUrl('shop', '#38bdf8', '#facc15');
+    upgradeBtnImg.src = createArtDataUrl('shuriken', '#e2e8f0', '#facc15');
+
     var seasonsMeta = [
-        { name: "1. Tungi Bahor", bossName: "Zaharli Tog' Iloni", bossType: "snake", artKind: "spring_tree", bg1: "#064e3b", bg2: "#022c22", particle: "leaf", platTop: "#4ade80", platBody: "#166534", mountainFar: "#042f2e", mountainNear: "#065f46" },
-        { name: "2. Yorqin Yoz", bossName: "Dengiz Ajdaho Iloni", bossType: "snake", artKind: "stage_entry", bg1: "#1e3a8a", bg2: "#0f172a", particle: "firefly", platTop: "#60a5fa", platBody: "#1e40af", mountainFar: "#172554", mountainNear: "#1d4ed8" },
-        { name: "3. Oltin Kuz", bossName: "Oltin Qanotli Shogun", bossType: "shogun", artKind: "stage_entry", bg1: "#78350f", bg2: "#451a03", particle: "fallLeaf", platTop: "#fbbf24", platBody: "#92400e", mountainFar: "#451a03", mountainNear: "#b45309" },
-        { name: "4. Qorli Qish", bossName: "Qor Bo'roni Iloni", bossType: "snake", artKind: "stage_entry", bg1: "#1e293b", bg2: "#090d16", particle: "snow", platTop: "#ffffff", platBody: "#334155", mountainFar: "#0f172a", mountainNear: "#475569" },
-        { name: "5. Sakura Guli", bossName: "Soya Ronini", bossType: "shogun", artKind: "stage_entry", bg1: "#581c87", bg2: "#2e1065", particle: "petal", platTop: "#f472b6", platBody: "#6b21a8", mountainFar: "#3b0764", mountainNear: "#7e22ce" },
-        { name: "6. Tungi Tuman", bossName: "Tumanli Kobra Boss", bossType: "snake", artKind: "stage_entry", bg1: "#312e81", bg2: "#1e1b4b", particle: "fog", platTop: "#818cf8", platBody: "#312e81", mountainFar: "#1e1b4b", mountainNear: "#3730a3" },
-        { name: "7. Cho'l Quyoshi", bossName: "Qum Chayon-Iloni", bossType: "snake", artKind: "stage_entry", bg1: "#78716c", bg2: "#292524", particle: "dust", platTop: "#d7d3cb", platBody: "#57534e", mountainFar: "#292524", mountainNear: "#78716c" },
-        { name: "8. Vulqon Olovi", bossName: "Magma Ajdahosi", bossType: "dragon", artKind: "stage_entry", bg1: "#7f1d1d", bg2: "#450a0a", particle: "ember", platTop: "#f87171", platBody: "#991b1b", mountainFar: "#450a0a", mountainNear: "#b91c1c" },
-        { name: "9. Elektr Storm", bossName: "Chaqmoq Iloni", bossType: "snake", artKind: "stage_entry", bg1: "#172554", bg2: "#030712", particle: "spark", platTop: "#facc15", platBody: "#1e3a8a", mountainFar: "#090d16", mountainNear: "#1e40af" },
-        { name: "10. Kosmik Ajdaho", bossName: "Yulduzli Ajdaho-Ilon", bossType: "dragon", artKind: "stage_entry", bg1: "#3b0764", bg2: "#090214", particle: "star", platTop: "#e879f9", platBody: "#581c87", mountainFar: "#1e0536", mountainNear: "#6b21a8" }
+        { name: "1. Tungi Bahor", bossName: "Zaharli Tog' Iloni", bossType: "snake", bg1: "#064e3b", bg2: "#022c22", particle: "leaf", platTop: "#4ade80", platBody: "#166534", mountainFar: "#042f2e", mountainNear: "#065f46" },
+        { name: "2. Yorqin Yoz", bossName: "Dengiz Ajdaho Iloni", bossType: "snake", bg1: "#1e3a8a", bg2: "#0f172a", particle: "firefly", platTop: "#60a5fa", platBody: "#1e40af", mountainFar: "#172554", mountainNear: "#1d4ed8" },
+        { name: "3. Oltin Kuz", bossName: "Oltin Qanotli Shogun", bossType: "shogun", bg1: "#78350f", bg2: "#451a03", particle: "fallLeaf", platTop: "#fbbf24", platBody: "#92400e", mountainFar: "#451a03", mountainNear: "#b45309" },
+        { name: "4. Qorli Qish", bossName: "Qor Bo'roni Iloni", bossType: "snake", bg1: "#1e293b", bg2: "#090d16", particle: "snow", platTop: "#ffffff", platBody: "#334155", mountainFar: "#0f172a", mountainNear: "#475569" },
+        { name: "5. Sakura Guli", bossName: "Soya Ronini", bossType: "shogun", bg1: "#581c87", bg2: "#2e1065", particle: "petal", platTop: "#f472b6", platBody: "#6b21a8", mountainFar: "#3b0764", mountainNear: "#7e22ce" },
+        { name: "6. Tungi Tuman", bossName: "Tumanli Kobra Boss", bossType: "snake", bg1: "#312e81", bg2: "#1e1b4b", particle: "fog", platTop: "#818cf8", platBody: "#312e81", mountainFar: "#1e1b4b", mountainNear: "#3730a3" },
+        { name: "7. Cho'l Quyoshi", bossName: "Qum Chayon-Iloni", bossType: "snake", bg1: "#78716c", bg2: "#292524", particle: "dust", platTop: "#d7d3cb", platBody: "#57534e", mountainFar: "#292524", mountainNear: "#78716c" },
+        { name: "8. Vulqon Olovi", bossName: "Magma Ajdahosi", bossType: "dragon", bg1: "#7f1d1d", bg2: "#450a0a", particle: "ember", platTop: "#f87171", platBody: "#991b1b", mountainFar: "#450a0a", mountainNear: "#b91c1c" },
+        { name: "9. Elektr Storm", bossName: "Chaqmoq Iloni", bossType: "snake", bg1: "#172554", bg2: "#030712", particle: "spark", platTop: "#facc15", platBody: "#1e3a8a", mountainFar: "#090d16", mountainNear: "#1e40af" },
+        { name: "10. Kosmik Ajdaho", bossName: "Yulduzli Ajdaho-Ilon", bossType: "dragon", bg1: "#3b0764", bg2: "#090214", particle: "star", platTop: "#e879f9", platBody: "#581c87", mountainFar: "#1e0536", mountainNear: "#6b21a8" }
     ];
 
     seasonsMeta.forEach(function(m) {
-        m.img = createArtDataUrl(m.artKind, m.bg1, m.platTop);
+        m.img = createArtDataUrl('season', m.bg1, m.platTop);
     });
 
-    var currentShopTab = 'ninjas';
-
+    // Ninjalar faqat sotib olish menyusida turadi, har biri 200 ta Beco
     var ninjaCharacters = [
         {
-            id: 'ninja_shadow',
+            id: 'ninja_black',
             name: "Qora Shinobi",
-            becoCost: 0,
-            unlocked: true,
+            becoCost: NINJA_COST_BECO,
+            unlocked: localStorage.getItem('ninja_black_unlocked') === 'true',
             color: '#1e293b',
             scarf: '#94a3b8',
-            eye: '#e2e8f0',
             slash: '#cbd5e1',
-            speedBonus: 0,
-            jumpBonus: 0,
+            speedBonus: 0.35,
+            jumpBonus: -0.2,
             img: createArtDataUrl('ninja', '#1e293b', '#94a3b8')
+        },
+        {
+            id: 'ninja_yellow',
+            name: "Sariq Shinobi",
+            becoCost: NINJA_COST_BECO,
+            unlocked: localStorage.getItem('ninja_yellow_unlocked') === 'true',
+            color: '#ca8a04',
+            scarf: '#fef08a',
+            slash: '#facc15',
+            speedBonus: 0.65,
+            jumpBonus: -0.75,
+            img: createArtDataUrl('ninja', '#ca8a04', '#fef08a')
         },
         {
             id: 'ninja_blue',
             name: "Ko'k Shinobi",
-            becoCost: 2,
+            becoCost: NINJA_COST_BECO,
             unlocked: localStorage.getItem('ninja_blue_unlocked') === 'true',
             color: '#1d4ed8',
             scarf: '#38bdf8',
-            eye: '#7dd3fc',
             slash: '#38bdf8',
-            speedBonus: 0.45,
-            jumpBonus: -0.2,
+            speedBonus: 0.55,
+            jumpBonus: -0.35,
             img: createArtDataUrl('ninja', '#1d4ed8', '#38bdf8')
         },
         {
             id: 'ninja_red',
             name: "Qizil Shinobi",
-            becoCost: 4,
+            becoCost: NINJA_COST_BECO,
             unlocked: localStorage.getItem('ninja_red_unlocked') === 'true',
             color: '#b91c1c',
             scarf: '#fb7185',
-            eye: '#fecdd3',
             slash: '#f43f5e',
             speedBonus: 0.9,
-            jumpBonus: -0.4,
+            jumpBonus: -0.45,
             img: createArtDataUrl('ninja', '#b91c1c', '#fb7185')
-        },
-        {
-            id: 'ninja_yellow',
-            name: "Sariq Shinobi",
-            becoCost: 6,
-            unlocked: localStorage.getItem('ninja_yellow_unlocked') === 'true',
-            color: '#ca8a04',
-            scarf: '#fef08a',
-            eye: '#ffffff',
-            slash: '#facc15',
-            speedBonus: 0.65,
-            jumpBonus: -0.8,
-            img: createArtDataUrl('ninja', '#ca8a04', '#fef08a')
         }
     ];
 
-    var equippedNinjaId = localStorage.getItem('ninjaEquippedId') || 'ninja_shadow';
-    function isNinjaUnlocked(n) {
-        return n.unlocked || n.becoCost === 0;
-    }
+    var starterHero = {
+        id: 'ninja_starter',
+        name: "Boshlang'ich Shinobi",
+        color: '#334155',
+        scarf: '#38bdf8',
+        slash: '#38bdf8',
+        speedBonus: 0,
+        jumpBonus: 0
+    };
 
-    if (!ninjaCharacters.some(function(n){ return n.id === equippedNinjaId && isNinjaUnlocked(n); })) {
-        equippedNinjaId = 'ninja_shadow';
-    }
+    var equippedNinjaId = localStorage.getItem('ninjaEquippedId') || 'ninja_starter';
 
-    function updateWalletUI() {
-        cycleStatusText.innerText = getRemainingDaysText();
-        menuCoins.innerText = "🪙 Oltin: " + totalGlobalCoins;
-        menuBeco.innerText = "📜 Beco: " + totalGlobalBeco;
-        shopCoinsText.innerText = "🪙 Oltin: " + totalGlobalCoins + "  |  📜 Beco: " + totalGlobalBeco;
-    }
-
-    function renderMainHeroPicker() {
-        updateWalletUI();
-        mainHeroPicker.innerHTML = "";
-        ninjaCharacters.forEach(function(n) {
-            var unl = isNinjaUnlocked(n);
-            var chip = document.createElement('button');
-            chip.type = "button";
-            var isAct = equippedNinjaId === n.id;
-            chip.className = "hero-chip" + (isAct ? " active" : "");
-            chip.style.borderColor = isAct ? n.scarf : "#334155";
-            chip.style.color = n.scarf;
-            chip.innerText = (isAct ? "✔ " : "") + n.name + (unl ? "" : " (🔒 " + n.becoCost + " 📜)");
-            chip.onclick = function() {
-                if (!unl) {
-                    openShop();
-                    return;
-                }
-                equippedNinjaId = n.id;
-                localStorage.setItem('ninjaEquippedId', n.id);
-                playSound('jump');
-                renderMainHeroPicker();
-            };
-            mainHeroPicker.appendChild(chip);
+    function getCurrentNinja() {
+        if (equippedNinjaId === 'ninja_starter') return starterHero;
+        var found = ninjaCharacters.find(function(n) {
+            return n.id === equippedNinjaId && n.unlocked;
         });
+        return found || starterHero;
     }
 
     var upgradeItems = [
         {
             id: 'up_speed',
-            name: "Tezlik & Vaqt",
+            name: "Tezlik & Dash",
             baseCoin: 12,
             baseBeco: 1,
             coinCost: parseInt(localStorage.getItem('up_speed_coin'), 10) || 12,
             becoCost: parseInt(localStorage.getItem('up_speed_beco'), 10) || 1,
             level: parseInt(localStorage.getItem('up_speed_lvl'), 10) || 0,
             maxLevel: 4,
-            desc: "Yurish, dash va sekund tiklanishini tezlashtiradi",
+            desc: "Yurish, dash va tiklanish tezligini oshiradi",
             img: createArtDataUrl('ninja', '#0284c7', '#7dd3fc')
         },
         {
             id: 'up_shuriken',
-            name: "Syuriken Tezligi",
+            name: "Syuriken Kuchi",
             baseCoin: 15,
             baseBeco: 1,
             coinCost: parseInt(localStorage.getItem('up_shuriken_coin'), 10) || 15,
             becoCost: parseInt(localStorage.getItem('up_shuriken_beco'), 10) || 1,
             level: parseInt(localStorage.getItem('up_shuriken_lvl'), 10) || 0,
             maxLevel: 4,
-            desc: "Syuriken otish tezligi, parvozi va kuchini oshiradi",
+            desc: "Syuriken tezligi va g'orlarni ochish qulayligi",
             img: createArtDataUrl('ninja', '#e11d48', '#fda4af')
         },
         {
@@ -944,18 +1045,14 @@ HTML
             becoCost: parseInt(localStorage.getItem('up_jump_beco'), 10) || 1,
             level: parseInt(localStorage.getItem('up_jump_lvl'), 10) || 0,
             maxLevel: 4,
-            desc: "Sakrash balandligi va qo'sh sakrash kuchini oshiradi",
+            desc: "Sakrash va qo'sh sakrash balandligini oshiradi",
             img: createArtDataUrl('ninja', '#eab308', '#fef08a')
         }
     ];
 
     function getUpgradeLevel(id) {
-        var u = upgradeItems.find(function(item){ return item.id === id; });
+        var u = upgradeItems.find(function(item) { return item.id === id; });
         return u ? u.level : 0;
-    }
-
-    function getCurrentNinja() {
-        return ninjaCharacters.find(function(n){ return n.id === equippedNinjaId; }) || ninjaCharacters[0];
     }
 
     function getPlayerSpeed() {
@@ -971,23 +1068,12 @@ HTML
     }
 
     function getShurikenCooldownMax() {
-        return Math.max(8, 26 - getUpgradeLevel('up_shuriken') * 4.5);
+        return Math.max(8, 24 - getUpgradeLevel('up_shuriken') * 4);
     }
 
     function getShurikenSpeed() {
-        return 10 + getUpgradeLevel('up_shuriken') * 2.2;
+        return 10.5 + getUpgradeLevel('up_shuriken') * 2.2;
     }
-
-    function getMaxLives() {
-        return 3;
-    }
-
-    var achievements = [
-        { id: 'ach_first_lvl', name: "Birinchi Qadam", desc: "1-bosqichni muvaffaqiyatli yakunlang", unlocked: localStorage.getItem('ach_first_lvl') === 'true' },
-        { id: 'ach_first_boss', name: "Ilon Boss Yenguvchisi", desc: "1-mavsum bossini mag'lub eting", unlocked: localStorage.getItem('ach_first_boss') === 'true' },
-        { id: 'ach_rich', name: "Boy Ninja", desc: "Jami 30 ta oltin yig'ing", unlocked: localStorage.getItem('ach_rich') === 'true' },
-        { id: 'ach_master', name: "Master Ninja", desc: "Barcha 10 ta mavsumni yakunlang", unlocked: localStorage.getItem('ach_master') === 'true' }
-    ];
 
     var seasonCounts = [5, 10, 10, 15, 15, 20, 20, 25, 25, 30];
 
@@ -999,22 +1085,35 @@ HTML
         return total + lvlIdx;
     }
 
-    function checkAchievements() {
-        if (savedMaxLevel > 1 && !achievements[0].unlocked) {
-            achievements[0].unlocked = true;
-            localStorage.setItem('ach_first_lvl', 'true');
+    function updateMainMenuUI() {
+        var activeSeasonIdx = Math.min(seasonsMeta.length, Math.max(1, savedMaxSeason));
+        var meta = seasonsMeta[activeSeasonIdx - 1];
+        cycleStatusText.innerText = getRemainingDaysText();
+        menuCoins.innerText = "🪙 " + totalGlobalCoins;
+        menuBeco.innerText = "📜 " + totalGlobalBeco;
+        menuActiveNinja.innerText = "🥷 " + getCurrentNinja().name;
+        mainSeasonImg.src = meta.img;
+        mainSeasonLabel.innerText = meta.name;
+        shopWalletText.innerText = "📜 Beco: " + totalGlobalBeco + "  |  🪙 Oltin: " + totalGlobalCoins;
+        upgradeWalletText.innerText = "🪙 Oltin: " + totalGlobalCoins + "  |  📜 Beco: " + totalGlobalBeco;
+    }
+
+    function saveProgress(clearedSeason, clearedLevel) {
+        var nextGlobal = getGlobalId(clearedSeason, clearedLevel) + 1;
+        if (nextGlobal > savedMaxLevel) {
+            savedMaxLevel = nextGlobal;
+            localStorage.setItem('ninjaMaxUnlockedLevel', savedMaxLevel);
         }
-        if (savedMaxSeason > 1 && !achievements[1].unlocked) {
-            achievements[1].unlocked = true;
-            localStorage.setItem('ach_first_boss', 'true');
+
+        var currentSeasonMaxLvl = 0;
+        for (var s = 1; s <= clearedSeason; s++) {
+            currentSeasonMaxLvl += seasonCounts[s - 1];
         }
-        if (totalGlobalCoins >= 30 && !achievements[2].unlocked) {
-            achievements[2].unlocked = true;
-            localStorage.setItem('ach_rich', 'true');
-        }
-        if (savedMaxSeason >= 10 && savedMaxLevel >= 180 && !achievements[3].unlocked) {
-            achievements[3].unlocked = true;
-            localStorage.setItem('ach_master', 'true');
+        if (getGlobalId(clearedSeason, clearedLevel) >= currentSeasonMaxLvl && clearedSeason < 10) {
+            if (clearedSeason + 1 > savedMaxSeason) {
+                savedMaxSeason = clearedSeason + 1;
+                localStorage.setItem('ninjaMaxUnlockedSeason', savedMaxSeason);
+            }
         }
     }
 
@@ -1025,7 +1124,7 @@ HTML
     function showNotice(msg) {
         noticeBanner.innerText = msg;
         noticeBanner.classList.remove('hidden');
-        noticeTimer = 125;
+        noticeTimer = 115;
     }
 
     function useDash() {
@@ -1043,28 +1142,6 @@ HTML
         activeShieldTimer = 120;
         abilityCooldowns.shield = Math.max(180, 300 - getUpgradeLevel('up_speed') * 25);
         playSound('coin');
-    }
-
-    function saveProgress(clearedSeason, clearedLevel) {
-        var clearedGlobal = getGlobalId(clearedSeason, clearedLevel);
-        var nextGlobal = clearedGlobal + 1;
-
-        if (nextGlobal > savedMaxLevel) {
-            savedMaxLevel = nextGlobal;
-            localStorage.setItem('ninjaMaxUnlockedLevel', savedMaxLevel);
-        }
-
-        var currentSeasonMaxLvl = 0;
-        for (var s = 1; s <= clearedSeason; s++) {
-            currentSeasonMaxLvl += seasonCounts[s - 1];
-        }
-        if (clearedGlobal >= currentSeasonMaxLvl && clearedSeason < 10) {
-            if (clearedSeason + 1 > savedMaxSeason) {
-                savedMaxSeason = clearedSeason + 1;
-                localStorage.setItem('ninjaMaxUnlockedSeason', savedMaxSeason);
-            }
-        }
-        checkAchievements();
     }
 
     var player = {
@@ -1085,7 +1162,7 @@ HTML
     var pits = [];
     var coins = [];
     var becoScrolls = [];
-    var secretSpots = [];
+    var secretCaves = [];
     var spikes = [];
     var enemies = [];
     var goal = { x: 2280, y: 310, w: 45, h: 60 };
@@ -1094,14 +1171,13 @@ HTML
     function initParticles(seasonIdx) {
         particles = [];
         var type = seasonsMeta[seasonIdx - 1].particle;
-        for (var i = 0; i < 36; i++) {
+        for (var i = 0; i < 34; i++) {
             particles.push({
                 x: Math.random() * canvas.width,
                 y: Math.random() * canvas.height,
                 r: type === 'star' ? Math.random() * 2 + 1 : Math.random() * 4 + 2,
-                vx: (Math.random() - 0.5) * (type === 'snow' ? 0.9 : 2.2),
+                vx: (Math.random() - 0.5) * (type === 'snow' ? 0.9 : 2.1),
                 vy: Math.random() * 1.5 + (type === 'snow' || type === 'fallLeaf' ? 0.8 : -0.6),
-                type: type,
                 alpha: Math.random() * 0.6 + 0.3
             });
         }
@@ -1143,7 +1219,7 @@ HTML
         pits = [];
         coins = [];
         becoScrolls = [];
-        secretSpots = [];
+        secretCaves = [];
         spikes = [];
         enemies = [];
         boss = null;
@@ -1184,35 +1260,36 @@ HTML
             });
         }
 
+        // G'orlar oldindan ko'rinmaydi, matn yozilmaydi; syuriken tekkanda g'or ochiladi va ichida Beco turadi
         totalBecoInLevel = 3;
         becoCollected = 0;
-        var spotOffsets = [0.22, 0.52, 0.80];
+        var caveOffsets = [0.24, 0.54, 0.80];
         for (var b = 0; b < totalBecoInLevel; b++) {
-            var sx = Math.floor(worldWidth * spotOffsets[b]);
-            var sy = (b === 1) ? 210 : (baseGroundY - 62);
-            var spot = {
+            var cx = Math.floor(worldWidth * caveOffsets[b]);
+            var cy = (b === 1) ? 210 : (baseGroundY - 62);
+            var cave = {
                 id: b + 1,
-                x: sx,
-                y: sy,
-                w: 78,
-                h: 58,
-                discovered: false,
-                label: "SIRLI BECO UYASI #" + (b + 1)
+                x: cx,
+                y: cy,
+                w: 84,
+                h: 62,
+                opened: false,
+                becoCollected: false
             };
-            secretSpots.push(spot);
+            secretCaves.push(cave);
 
             becoScrolls.push({
-                x: spot.x + spot.w / 2,
-                y: spot.y + spot.h / 2 + 4,
+                x: cave.x + cave.w / 2,
+                y: cave.y + cave.h / 2 + 6,
                 r: 12,
                 collected: false,
-                secretId: spot.id
+                caveId: cave.id
             });
         }
 
         if (!isBossLevel) {
-            [860, 1730].forEach(function(cx) {
-                checkpoints.push({ x: cx, y: baseGroundY - 50, w: 28, h: 50, reached: false });
+            [860, 1730].forEach(function(cpX) {
+                checkpoints.push({ x: cpX, y: baseGroundY - 50, w: 28, h: 50, reached: false });
             });
         }
 
@@ -1295,7 +1372,7 @@ HTML
     }
 
     function hideAllScreens() {
-        [mainMenu, seasonMenu, levelMenu, shopScreen, achievementScreen, winScreen, gameoverScreen].forEach(function(el) {
+        [mainMenu, seasonMenu, levelMenu, shopScreen, upgradeScreen, winScreen, gameoverScreen].forEach(function(el) {
             el.classList.add('hidden');
         });
     }
@@ -1308,7 +1385,7 @@ HTML
         abilityBar.classList.add('hidden');
         controls.classList.add('hidden');
         hideAllScreens();
-        renderMainHeroPicker();
+        updateMainMenuUI();
         mainMenu.classList.remove('hidden');
     }
 
@@ -1383,7 +1460,7 @@ HTML
     function startLevel(seasonNum, lvlIdx) {
         currentSeason = seasonNum;
         currentLevelIndex = lvlIdx;
-        lives = getMaxLives();
+        lives = 3;
         abilityCooldowns = { dash: 0, shuriken: 0, shield: 0 };
         activeShieldTimer = 0;
         dashBoostTimer = 0;
@@ -1396,7 +1473,7 @@ HTML
     }
 
     function respawnAtCheckpoint() {
-        lives = getMaxLives();
+        lives = 3;
         player.x = activeCheckpoint.x;
         player.y = activeCheckpoint.y;
         player.vx = 0;
@@ -1423,7 +1500,7 @@ HTML
 
         var isSeasonEnd = (currentLevelIndex === seasonCounts[currentSeason - 1]);
         winTitle.innerText = isSeasonEnd ? "MAVSUM BOSHQICHI YENGILDI! 👑" : "BOSQICH YAKUNLANDI!";
-        winDesc.innerText = "Oltinlar: +" + coinsCollected + " | Sirli Beco: " + becoCollected + "/" + totalBecoInLevel;
+        winDesc.innerText = "Oltinlar: +" + coinsCollected + " | Beco: " + becoCollected + "/" + totalBecoInLevel;
 
         if (currentSeason === 10 && isSeasonEnd) {
             nextLevelBtn.classList.add('hidden');
@@ -1461,105 +1538,90 @@ HTML
 
     function openShop() {
         hideAllScreens();
-        updateWalletUI();
+        updateMainMenuUI();
         renderShopItems();
         shopScreen.classList.remove('hidden');
     }
 
-    function switchShopTab(tab) {
-        currentShopTab = tab;
-        tabNinjaBtn.classList.toggle('active', tab === 'ninjas');
-        tabUpgradeBtn.classList.toggle('active', tab === 'upgrades');
-        renderShopItems();
-    }
-
     function renderShopItems() {
-        updateWalletUI();
+        updateMainMenuUI();
         shopContainer.innerHTML = "";
-        if (currentShopTab === 'ninjas') {
-            ninjaCharacters.forEach(function(n) {
-                var unl = isNinjaUnlocked(n);
-                var isEquipped = equippedNinjaId === n.id;
-                var card = document.createElement('div');
-                card.className = "shop-card" + (unl ? " owned" : "");
-                var btnLabel = !unl ? ("📜 " + n.becoCost + " SOTIB OLISH") : (isEquipped ? "TANLANGAN" : "TANLASH");
-                card.innerHTML = '<img class="shop-img" src="' + n.img + '" alt="">' +
-                    '<div style="flex:1;"><div style="font-weight:bold;color:' + n.scarf + ';font-size:0.86rem;">' + n.name + '</div>' +
-                    '<div style="font-size:0.68rem;color:#94a3b8;">Tezlik +' + n.speedBonus + (unl ? '' : ' • Beco bilan sotib olinadi') + '</div></div>' +
-                    '<button type="button" class="btn" style="padding:5px 9px;font-size:0.7rem;margin:0;">' + btnLabel + '</button>';
+        ninjaCharacters.forEach(function(n) {
+            var isEquipped = equippedNinjaId === n.id && n.unlocked;
+            var card = document.createElement('div');
+            card.className = "shop-card" + (n.unlocked ? " owned" : "");
+            var btnLabel = !n.unlocked ? ("📜 " + n.becoCost + " OLISH") : (isEquipped ? "TANLANGAN" : "TANLASH");
+            card.innerHTML = '<img class="shop-img" src="' + n.img + '" alt="">' +
+                '<div style="flex:1;"><div style="font-weight:bold;color:' + n.scarf + ';font-size:0.86rem;">' + n.name + '</div>' +
+                '<div style="font-size:0.68rem;color:#94a3b8;">Tezlik +' + n.speedBonus + ' • Narxi: ' + n.becoCost + ' Beco</div></div>' +
+                '<button type="button" class="btn" style="padding:5px 9px;font-size:0.7rem;margin:0;">' + btnLabel + '</button>';
 
-                card.querySelector('button').onclick = function() {
-                    if (!unl) {
-                        if (totalGlobalBeco >= n.becoCost) {
-                            totalGlobalBeco -= n.becoCost;
-                            localStorage.setItem('ninjaTotalBeco', totalGlobalBeco);
-                            n.unlocked = true;
-                            localStorage.setItem(n.id + '_unlocked', 'true');
-                            equippedNinjaId = n.id;
-                            localStorage.setItem('ninjaEquippedId', n.id);
-                            playSound('coin');
-                            renderShopItems();
-                        } else {
-                            alert("Beco o'ramlari yetarli emas! Sirli Beco joylaridan Beco yig'ing.");
-                        }
-                    } else {
+            card.querySelector('button').onclick = function() {
+                if (!n.unlocked) {
+                    if (totalGlobalBeco >= n.becoCost) {
+                        totalGlobalBeco -= n.becoCost;
+                        localStorage.setItem('ninjaTotalBeco', totalGlobalBeco);
+                        n.unlocked = true;
+                        localStorage.setItem(n.id + '_unlocked', 'true');
                         equippedNinjaId = n.id;
                         localStorage.setItem('ninjaEquippedId', n.id);
                         playSound('coin');
                         renderShopItems();
+                    } else {
+                        alert("200 ta Beco yetarli emas! G'orlardan Beco yig'ing.");
                     }
-                };
-                shopContainer.appendChild(card);
-            });
-        } else {
-            upgradeItems.forEach(function(u) {
-                var isMax = u.level >= u.maxLevel;
-                var card = document.createElement('div');
-                card.className = "shop-card" + (isMax ? " owned" : "");
-                card.innerHTML = '<img class="shop-img" src="' + u.img + '" alt="">' +
-                    '<div style="flex:1;"><div style="font-weight:bold;color:#38bdf8;font-size:0.82rem;">' + u.name + ' (' + u.level + '/' + u.maxLevel + ')</div>' +
-                    '<div style="font-size:0.68rem;color:#94a3b8;">' + u.desc + '</div></div>' +
-                    '<button type="button" class="btn" style="padding:5px 8px;font-size:0.7rem;margin:0;" ' + (isMax ? 'disabled' : '') + '>' + (isMax ? 'MAX' : '🪙' + u.coinCost + ' 📜' + u.becoCost) + '</button>';
-
-                if (!isMax) {
-                    card.querySelector('button').onclick = function() {
-                        if (totalGlobalCoins >= u.coinCost && totalGlobalBeco >= u.becoCost) {
-                            totalGlobalCoins -= u.coinCost;
-                            totalGlobalBeco -= u.becoCost;
-                            localStorage.setItem('ninjaTotalCoins', totalGlobalCoins);
-                            localStorage.setItem('ninjaTotalBeco', totalGlobalBeco);
-                            u.level += 1;
-                            localStorage.setItem(u.id + '_lvl', u.level);
-                            u.coinCost = Math.round(u.coinCost * 1.45);
-                            u.becoCost += 1;
-                            localStorage.setItem(u.id + '_coin', u.coinCost);
-                            localStorage.setItem(u.id + '_beco', u.becoCost);
-                            playSound('coin');
-                            renderShopItems();
-                        } else {
-                            alert("Oltin yoki Beco yetarli emas!");
-                        }
-                    };
+                } else {
+                    equippedNinjaId = n.id;
+                    localStorage.setItem('ninjaEquippedId', n.id);
+                    playSound('coin');
+                    renderShopItems();
                 }
-                shopContainer.appendChild(card);
-            });
-        }
+            };
+            shopContainer.appendChild(card);
+        });
     }
 
-    function openAchievements() {
+    function openUpgrades() {
         hideAllScreens();
-        checkAchievements();
-        achievementGrid.innerHTML = "";
-        achievements.forEach(function(a) {
-            var div = document.createElement('div');
-            div.className = "ach-item";
-            div.style.borderColor = a.unlocked ? "#4ade80" : "#334155";
-            div.innerHTML = '<div><div style="font-weight:bold;color:' + (a.unlocked ? '#4ade80' : '#94a3b8') + ';font-size:0.88rem;">' + a.name + '</div>' +
-                '<div style="font-size:0.74rem;color:#cbd5e1;">' + a.desc + '</div></div>' +
-                '<span style="font-size:1.1rem;">' + (a.unlocked ? '✅' : '🔒') + '</span>';
-            achievementGrid.appendChild(div);
+        updateMainMenuUI();
+        renderUpgradeItems();
+        upgradeScreen.classList.remove('hidden');
+    }
+
+    function renderUpgradeItems() {
+        updateMainMenuUI();
+        upgradeContainer.innerHTML = "";
+        upgradeItems.forEach(function(u) {
+            var isMax = u.level >= u.maxLevel;
+            var card = document.createElement('div');
+            card.className = "shop-card" + (isMax ? " owned" : "");
+            card.innerHTML = '<img class="shop-img" src="' + u.img + '" alt="">' +
+                '<div style="flex:1;"><div style="font-weight:bold;color:#38bdf8;font-size:0.82rem;">' + u.name + ' (' + u.level + '/' + u.maxLevel + ')</div>' +
+                '<div style="font-size:0.68rem;color:#94a3b8;">' + u.desc + '</div></div>' +
+                '<button type="button" class="btn" style="padding:5px 8px;font-size:0.7rem;margin:0;" ' + (isMax ? 'disabled' : '') + '>' + (isMax ? 'MAX' : '🪙' + u.coinCost + ' 📜' + u.becoCost) + '</button>';
+
+            if (!isMax) {
+                card.querySelector('button').onclick = function() {
+                    if (totalGlobalCoins >= u.coinCost && totalGlobalBeco >= u.becoCost) {
+                        totalGlobalCoins -= u.coinCost;
+                        totalGlobalBeco -= u.becoCost;
+                        localStorage.setItem('ninjaTotalCoins', totalGlobalCoins);
+                        localStorage.setItem('ninjaTotalBeco', totalGlobalBeco);
+                        u.level += 1;
+                        localStorage.setItem(u.id + '_lvl', u.level);
+                        u.coinCost = Math.round(u.coinCost * 1.45);
+                        u.becoCost += 1;
+                        localStorage.setItem(u.id + '_coin', u.coinCost);
+                        localStorage.setItem(u.id + '_beco', u.becoCost);
+                        playSound('coin');
+                        renderUpgradeItems();
+                    } else {
+                        alert("Oltin yoki Beco yetarli emas!");
+                    }
+                };
+            }
+            upgradeContainer.appendChild(card);
         });
-        achievementScreen.classList.remove('hidden');
     }
 
     var keys = {};
@@ -1618,12 +1680,12 @@ HTML
 
     function triggerShuriken() {
         if (!isPlaying || abilityCooldowns.shuriken > 0) return;
-        if (shurikens.length < 5) {
+        if (shurikens.length < 6) {
             shurikens.push({
                 x: player.x + (player.dir > 0 ? player.w : -12),
                 y: player.y + player.h / 2 - 6,
                 vx: player.dir * getShurikenSpeed(),
-                r: 7 + getUpgradeLevel('up_shuriken') * 0.8,
+                r: 8 + getUpgradeLevel('up_shuriken') * 0.8,
                 rot: 0
             });
             abilityCooldowns.shuriken = getShurikenCooldownMax();
@@ -1658,27 +1720,40 @@ HTML
         return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
     }
 
+    function shurikenHitsBox(sh, box) {
+        return sh.x + sh.r > box.x &&
+            sh.x - sh.r < box.x + box.w &&
+            sh.y + sh.r > box.y &&
+            sh.y - sh.r < box.y + box.h;
+    }
+
+    function resetCycleState() {
+        var nowTick = Date.now();
+        clearCycleStorage(nowTick);
+        cycleStart = nowTick;
+        savedMaxLevel = 1;
+        savedMaxSeason = 1;
+        totalGlobalCoins = 0;
+        totalGlobalBeco = 0;
+        equippedNinjaId = 'ninja_starter';
+        ninjaCharacters.forEach(function(n) { n.unlocked = false; });
+        upgradeItems.forEach(function(u) {
+            u.level = 0;
+            u.coinCost = u.baseCoin;
+            u.becoCost = u.baseBeco;
+        });
+        updateMainMenuUI();
+        if (isPlaying) {
+            startLevel(1, 1);
+            showNotice("🔄 7 kunlik sikl yangilandi!");
+        }
+    }
+
     function update() {
         animClock += 0.08;
 
-        // 7 kunlik muddat o'tganda o'yin davomida ham siklni avtomatik yangilash
-        var nowTick = Date.now();
-        if (nowTick - cycleStart >= SEVEN_DAYS_MS) {
-            clearCycleStorage(nowTick);
-            cycleStart = nowTick;
-            savedMaxLevel = 1;
-            savedMaxSeason = 1;
-            totalGlobalCoins = 0;
-            totalGlobalBeco = 0;
-            equippedNinjaId = 'ninja_shadow';
-            ninjaCharacters.forEach(function(n) { n.unlocked = (n.becoCost === 0); });
-            upgradeItems.forEach(function(u) { u.level = 0; u.coinCost = u.baseCoin; u.becoCost = u.baseBeco; });
-            achievements.forEach(function(a) { a.unlocked = false; });
-            updateWalletUI();
-            if (isPlaying) {
-                startLevel(1, 1);
-                showNotice("🔄 7 kunlik sikl tugadi! O'yin va bosqichlar yangidan boshlandi.");
-            }
+        if (Date.now() - cycleStart >= SEVEN_DAYS_MS) {
+            resetCycleState();
         }
 
         if (noticeTimer > 0) {
@@ -1767,14 +1842,6 @@ HTML
 
         if (player.doubleJumpEffect > 0) player.doubleJumpEffect--;
 
-        secretSpots.forEach(function(sp) {
-            if (!sp.discovered && rectsOverlap(player, sp)) {
-                sp.discovered = true;
-                playSound('coin');
-                showNotice("🕵️ " + sp.label + " topildi! Ichidagi Beco o'ramini oling!");
-            }
-        });
-
         var swordBox = null;
         if (player.isAttacking) {
             player.attackTimer--;
@@ -1792,7 +1859,7 @@ HTML
                 cp.reached = true;
                 activeCheckpoint = { x: cp.x, y: cp.y - 10 };
                 playSound('coin');
-                showNotice("🚩 Tog' Checkpoint bayrog'i saqlandi!");
+                showNotice("🚩 Checkpoint bayrog'i saqlandi!");
             }
         });
 
@@ -1812,16 +1879,17 @@ HTML
         });
 
         becoScrolls.forEach(function(sc) {
-            if (!sc.collected) {
+            var parentCave = secretCaves.find(function(cv) { return cv.id === sc.caveId; });
+            if (!sc.collected && parentCave && parentCave.opened) {
                 var dx = (player.x + player.w / 2) - sc.x;
                 var dy = (player.y + player.h / 2) - sc.y;
                 if (dx * dx + dy * dy < (sc.r + 24) * (sc.r + 24)) {
                     sc.collected = true;
+                    parentCave.becoCollected = true;
                     becoCollected++;
                     totalGlobalBeco++;
                     localStorage.setItem('ninjaTotalBeco', totalGlobalBeco);
                     playSound('coin');
-                    showNotice("📜 Sirli Beco topildi (" + becoCollected + "/" + totalBecoInLevel + ")! Do'konda ishlating!");
                     updateHud();
                 }
             }
@@ -1918,13 +1986,26 @@ HTML
             sh.rot += 0.35;
             var hit = false;
 
-            for (var eIdx = 0; eIdx < enemies.length; eIdx++) {
-                var targetEn = enemies[eIdx];
-                if (targetEn.alive && sh.x > targetEn.x && sh.x < targetEn.x + targetEn.w && sh.y > targetEn.y && sh.y < targetEn.y + targetEn.h) {
-                    targetEn.alive = false;
+            // Syuriken yopiq g'or joyiga tekkanda g'orni ochadi
+            for (var cvIdx = 0; cvIdx < secretCaves.length; cvIdx++) {
+                var cv = secretCaves[cvIdx];
+                if (!cv.opened && shurikenHitsBox(sh, cv)) {
+                    cv.opened = true;
                     hit = true;
-                    playSound('sword');
+                    playSound('coin');
                     break;
+                }
+            }
+
+            if (!hit) {
+                for (var eIdx = 0; eIdx < enemies.length; eIdx++) {
+                    var targetEn = enemies[eIdx];
+                    if (targetEn.alive && sh.x > targetEn.x && sh.x < targetEn.x + targetEn.w && sh.y > targetEn.y && sh.y < targetEn.y + targetEn.h) {
+                        targetEn.alive = false;
+                        hit = true;
+                        playSound('sword');
+                        break;
+                    }
                 }
             }
 
@@ -2268,8 +2349,7 @@ HTML
         var headY = b.y + 24 + Math.sin(b.wavePhase) * 6;
         var tailDir = b.vx < 0 ? 1 : -1;
 
-        var segCount = 6;
-        for (var i = segCount; i >= 1; i--) {
+        for (var i = 6; i >= 1; i--) {
             var segX = headX + tailDir * (i * 15);
             var segY = b.y + 44 + Math.sin(b.wavePhase - i * 0.75) * 12;
             var segR = Math.max(8, 17 - i * 1.4);
@@ -2364,9 +2444,9 @@ HTML
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        ctx.fillStyle = "rgba(254, 249, 195, 0.16)";
+        ctx.fillStyle = "rgba(254, 249, 195, 0.15)";
         ctx.beginPath();
-        ctx.arc(660, 85, 36, 0, Math.PI * 2);
+        ctx.arc(680, 82, 34, 0, Math.PI * 2);
         ctx.fill();
 
         drawMountains(meta);
@@ -2381,19 +2461,16 @@ HTML
         ctx.save();
         ctx.translate(-cameraX, 0);
 
-        secretSpots.forEach(function(sp) {
-            ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
+        // Faqat syuriken tekkanda ochiladigan g'orlar (oldindan ko'rinmaydi, matn yo'q)
+        secretCaves.forEach(function(cv) {
+            if (!cv.opened) return;
+            ctx.fillStyle = "rgba(2, 6, 23, 0.92)";
             ctx.beginPath();
-            ctx.roundRect(sp.x, sp.y, sp.w, sp.h, [18, 18, 4, 4]);
+            ctx.roundRect(cv.x, cv.y, cv.w, cv.h, [20, 20, 4, 4]);
             ctx.fill();
-
-            ctx.strokeStyle = sp.discovered ? "#4ade80" : "rgba(56, 189, 248, 0.65)";
+            ctx.strokeStyle = "#facc15";
             ctx.lineWidth = 2;
             ctx.stroke();
-
-            ctx.fillStyle = sp.discovered ? "#86efac" : "#bae6fd";
-            ctx.font = "bold 9px sans-serif";
-            ctx.fillText(sp.discovered ? "OCHILDI" : "SIRLI JOY", sp.x + 8, sp.y - 5);
         });
 
         platforms.forEach(function(pl) {
@@ -2448,8 +2525,11 @@ HTML
             ctx.stroke();
         });
 
+        // Beco faqat g'or ochilgach ichida ko'rinadi
         becoScrolls.forEach(function(sc) {
             if (sc.collected) return;
+            var parentCave = secretCaves.find(function(cv) { return cv.id === sc.caveId; });
+            if (!parentCave || !parentCave.opened) return;
             ctx.fillStyle = "#38bdf8";
             ctx.fillRect(sc.x - 8, sc.y - 10, 16, 20);
             ctx.strokeStyle = "#fef08a";
@@ -2527,8 +2607,7 @@ HTML
             ctx.restore();
         });
 
-        var hero = getCurrentNinja();
-        drawShinobiHero(hero);
+        drawShinobiHero(getCurrentNinja());
 
         if (activeShieldTimer > 0) {
             ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
@@ -2555,11 +2634,17 @@ HTML
         requestAnimationFrame(loop);
     }
 
-    renderMainHeroPicker();
-    if (cycleJustReset) {
-        showNotice("🔄 7 kunlik sikl yangilandi! Barcha yutuq va bosqichlar boshidan boshlandi.");
-    }
+    updateMainMenuUI();
     loop();
+
+    // 2 soniyadan so'ng kirish ekranidan asosiy menyuga o'tish
+    setTimeout(function() {
+        splashScreen.classList.add('hidden');
+        mainMenu.classList.remove('hidden');
+        if (cycleJustReset) {
+            showNotice("🔄 7 kunlik sikl yangilandi!");
+        }
+    }, 2000);
 </script>
 </body>
 </html>
