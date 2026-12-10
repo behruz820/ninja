@@ -1,1157 +1,2648 @@
 HTML
-
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>beco soccer — 1000 Bosqichli 3D Karyera Futbol</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <title>Beco Ninja — Tog' Sarguzashti</title>
     <style>
-        /* Asosiy tipografiya va teginish/tanlash cheklovlari */
         *, *::before, *::after {
             box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
-        }
-
-        html, body {
             margin: 0;
             padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background: #040d09;
-            color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
-
-        /* 1. 2 soniyalik boshlang'ich "beco soccer" ekrani (qizil rang, bezak yozuv) */
-        #splashScreen {
-            position: fixed;
-            inset: 0;
-            z-index: 95;
+        body {
+            background-color: #020617;
+            color: #ffffff;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle at center, #172554 0%, #020617 100%);
-            opacity: 1;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        #gameBox {
+            position: relative;
+            width: 100%;
+            max-width: 820px;
+            aspect-ratio: 16 / 9;
+            background: #0f172a;
+            border: 3px solid #38bdf8;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 0 35px rgba(56, 189, 248, 0.35);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .screen {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            text-align: center;
+            padding: 14px;
+            overflow-y: auto;
             transition: opacity 0.25s ease;
-            cursor: pointer;
         }
-
-        #splashScreen.fade-out {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        #splashScreen.hidden {
+        .hidden {
             display: none !important;
         }
 
+        /* 2 soniyalik kirish ekrani */
+        #splashScreen {
+            background: radial-gradient(circle at center, #172554 0%, #020617 100%);
+            z-index: 25;
+        }
         .splash-beco {
             font-size: clamp(3.6rem, 11vw, 6.2rem);
             font-weight: 900;
             letter-spacing: 6px;
             line-height: 0.95;
-            color: #ef4444;
-            text-shadow: 0 10px 30px rgba(239, 68, 68, 0.45);
+            background: linear-gradient(135deg, #facc15, #38bdf8, #f43f5e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(56, 189, 248, 0.25);
         }
-
-        .splash-soccer {
+        .splash-ninja {
             margin-top: 6px;
             font-size: clamp(1.3rem, 3.8vw, 2.2rem);
             font-weight: 800;
             letter-spacing: 8px;
-            color: #ef4444;
-            text-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
-        }
-
-        /* Asosiy 3D sahna konteyneri */
-        #app-shell {
-            position: relative;
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        #viewport-3d {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-
-        #draw-overlay-canvas {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 5;
-            touch-action: none;
-        }
-
-        /* Yuqori HUD: Chapda klublar nomi, o'rtada hisob, o'ngda menyular */
-        .top-hud {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            right: 10px;
-            margin: 0 auto;
-            max-width: 1320px;
-            display: grid;
-            grid-template-columns: minmax(150px, 1.3fr) minmax(135px, 1fr) auto;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 14px;
-            border-radius: 18px;
-            background: rgba(5, 14, 10, 0.88);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);
-            z-index: 20;
-        }
-
-        @media (max-width: 860px) {
-            .top-hud {
-                grid-template-columns: 1fr 1fr;
-                padding: 7px 10px;
-            }
-            .hud-actions-wrap {
-                grid-column: 1 / -1;
-                justify-content: flex-start !important;
-            }
-        }
-
-        .hud-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            padding: 7px 10px;
-            border-radius: 11px;
-            font-size: 11px;
-            font-weight: 800;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            background: rgba(255, 255, 255, 0.09);
-            color: #f8fafc;
-            cursor: pointer;
-            transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-        }
-
-        .hud-btn:hover:not(:disabled) {
-            background: rgba(255, 255, 255, 0.18);
-            border-color: rgba(74, 222, 128, 0.6);
-            transform: translateY(-1px);
-        }
-
-        .hud-btn:active:not(:disabled) {
-            transform: scale(0.96);
-        }
-
-        /* Kamera burchak tugmalari (Gorizontal, Vertikal, Tepadan, Pastdan) */
-        .cam-view-pill {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 5px 9px;
-            border-radius: 9px;
-            font-size: 10px;
-            font-weight: 800;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            background: rgba(15, 23, 42, 0.86);
+            text-transform: lowercase;
             color: #e2e8f0;
-            cursor: pointer;
-            transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
         }
 
-        .cam-view-pill:hover {
-            border-color: rgba(56, 189, 248, 0.7);
-            color: #ffffff;
+        /* Asosiy menyu */
+        #mainMenu {
+            justify-content: space-between;
+            padding: 14px 18px;
         }
-
-        .cam-view-pill.active-view {
-            border-color: #facc15;
-            background: rgba(250, 204, 21, 0.2);
-            color: #fde047;
+        .main-header {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
         }
-
-        /* Pastki harakat paneli */
-        .bottom-controls {
-            position: absolute;
-            bottom: 12px;
-            left: 12px;
-            right: 12px;
-            max-width: 1320px;
-            margin: 0 auto;
+        .main-title {
+            font-size: 1.55rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #38bdf8, #facc15, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .main-meta-row {
             display: flex;
             flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 10px;
-            z-index: 20;
-            pointer-events: none;
-        }
-
-        .bottom-controls > * {
-            pointer-events: auto;
-        }
-
-        .pass-action-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            padding: 12px 22px;
-            border-radius: 16px;
-            font-size: 14px;
-            font-weight: 900;
-            color: #ffffff;
-            background: linear-gradient(135deg, #0284c7, #2563eb);
-            border: 1px solid rgba(125, 211, 252, 0.65);
-            box-shadow: 0 10px 25px rgba(2, 132, 199, 0.45);
-            cursor: pointer;
-            transition: transform 0.12s ease, filter 0.14s ease;
-        }
-
-        .pass-action-btn:hover {
-            filter: brightness(1.08);
-            transform: translateY(-1px);
-        }
-
-        .pass-action-btn:active {
-            transform: scale(0.95);
-        }
-
-        .play-stage-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 10px 18px;
-            border-radius: 14px;
-            font-size: 13px;
-            font-weight: 900;
-            color: #052e16;
-            background: linear-gradient(135deg, #4ade80, #16a34a);
-            border: 1px solid rgba(187, 247, 208, 0.7);
-            box-shadow: 0 10px 24px rgba(34, 197, 94, 0.38);
-            cursor: pointer;
-            transition: transform 0.12s ease, filter 0.14s ease;
-        }
-
-        .play-stage-btn:hover:not(:disabled) {
-            filter: brightness(1.07);
-            transform: translateY(-1px);
-        }
-
-        /* Modal oynalar */
-        .overlay-backdrop {
-            position: fixed;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 12px;
-            background: rgba(2, 8, 5, 0.86);
-            backdrop-filter: blur(8px);
-            z-index: 45;
-            overflow-y: auto;
-        }
-
-        .overlay-backdrop.hidden {
-            display: none !important;
-        }
-
-        .modal-panel {
-            width: 100%;
-            max-width: 940px;
-            max-height: 94vh;
-            overflow-y: auto;
-            border-radius: 24px;
-            padding: 18px 20px;
-            background: linear-gradient(165deg, rgba(15, 38, 28, 0.98), rgba(6, 14, 10, 0.99));
-            border: 1px solid rgba(74, 222, 128, 0.34);
-            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88);
-            text-align: center;
-        }
-
-        /* 4 ta boshlang'ich qahramon kartasi (to'liq odam tanasi bilan) */
-        .char-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
-            margin: 12px 0 14px;
-        }
-
-        @media (min-width: 640px) {
-            .char-grid {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-            }
-        }
-
-        .char-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-            padding: 10px 8px;
-            border-radius: 18px;
-            border: 2px solid rgba(255, 255, 255, 0.14);
-            background: rgba(255, 255, 255, 0.05);
-            cursor: pointer;
-            transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-        }
-
-        .char-card:hover {
-            transform: translateY(-2px);
-            border-color: rgba(74, 222, 128, 0.65);
-        }
-
-        .char-card.selected {
-            border-color: #facc15;
-            background: rgba(250, 204, 21, 0.16);
-        }
-
-        /* Profil menyusi: Chapda jonli to'liq odam tanasi, O'ngda to'rtburchak rasm-kartalar */
-        .profile-split-layout {
-            display: grid;
-            grid-template-columns: minmax(215px, 265px) 1fr;
-            gap: 14px;
-            margin: 10px 0 12px;
-            text-align: left;
-        }
-
-        @media (max-width: 680px) {
-            .profile-split-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .profile-left-preview {
-            border-radius: 20px;
-            padding: 12px;
-            background: radial-gradient(circle at 50% 25%, rgba(22, 101, 52, 0.55), rgba(6, 16, 12, 0.95));
-            border: 1px solid rgba(74, 222, 128, 0.3);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .profile-cat-tabs {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 7px;
-            margin-bottom: 10px;
-        }
-
-        @media (min-width: 520px) {
-            .profile-cat-tabs {
-                grid-template-columns: repeat(6, minmax(0, 1fr));
-            }
-        }
-
-        .cat-square-btn {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            padding: 7px 4px;
-            border-radius: 13px;
-            border: 2px solid rgba(255, 255, 255, 0.14);
-            background: rgba(255, 255, 255, 0.06);
-            color: #f8fafc;
-            cursor: pointer;
-            transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
-        }
-
-        .cat-square-btn:hover {
-            border-color: rgba(74, 222, 128, 0.6);
-            transform: translateY(-1px);
-        }
-
-        .cat-square-btn.active {
-            border-color: #facc15;
-            background: rgba(250, 204, 21, 0.18);
-        }
-
-        .profile-items-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 8px;
-            max-height: 290px;
-            overflow-y: auto;
-            padding-right: 4px;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
         }
-
-        @media (min-width: 560px) {
-            .profile-items-grid {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-            }
+        .meta-pill {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            padding: 3px 10px;
+            border-radius: 999px;
+            color: #cbd5e1;
         }
-
-        .item-square-card {
+        .season-hero-box {
+            position: relative;
+            width: min(440px, 78%);
+            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #38bdf8;
+            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.75);
+            background: #020617;
+        }
+        .season-hero-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .season-hero-caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 5px 10px;
+            background: linear-gradient(transparent, rgba(2, 6, 23, 0.9));
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .main-bottom-bar {
+            width: 100%;
             position: relative;
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: space-between;
-            gap: 4px;
-            padding: 8px 6px;
-            border-radius: 14px;
-            border: 2px solid rgba(255, 255, 255, 0.14);
-            background: rgba(15, 23, 42, 0.72);
-            color: #f8fafc;
+            justify-content: center;
+            min-height: 48px;
+        }
+        .play-btn {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #ffffff;
+            border: 2px solid #4ade80;
+            padding: 9px 34px;
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            border-radius: 10px;
             cursor: pointer;
-            text-align: center;
-            transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+            box-shadow: 0 4px 18px rgba(34, 197, 94, 0.4);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
-
-        .item-square-card:hover:not(:disabled) {
-            border-color: #4ade80;
-            transform: translateY(-1px);
+        .play-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(74, 222, 128, 0.55);
         }
-
-        .item-square-card.equipped {
+        .corner-square-actions {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            gap: 8px;
+        }
+        .sq-icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 9px;
+            background: rgba(30, 41, 59, 0.95);
+            border: 2px solid #38bdf8;
+            padding: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .sq-icon-btn:hover {
+            transform: translateY(-2px);
             border-color: #facc15;
-            background: rgba(250, 204, 21, 0.16);
+        }
+        .sq-icon-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 5px;
+            display: block;
         }
 
-        .item-square-card.locked {
-            opacity: 0.58;
+        h1 {
+            font-size: 1.65rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, #38bdf8, #facc15, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        p {
+            color: #94a3b8;
+            margin-bottom: 8px;
+            font-size: 0.82rem;
+        }
+        .btn {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            border: 1px solid #3b82f6;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 4px;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
+            transition: 0.15s;
+        }
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .btn:disabled {
+            opacity: 0.45;
             cursor: not-allowed;
         }
-
-        /* Pastdan tepaga ko'tariluvchi 13 bosqichlik mavsum xaritasi */
-        .season-map-layout {
+        .btn-secondary {
+            background: #334155;
+            border-color: #475569;
+            box-shadow: none;
+            padding: 6px 15px;
+            font-size: 0.82rem;
+        }
+        .top-back-btn {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            background: rgba(30, 41, 59, 0.92);
+            border: 2px solid #38bdf8;
+            color: #38bdf8;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            z-index: 15;
+            transition: 0.15s;
+        }
+        .top-back-btn:hover {
+            background: #38bdf8;
+            color: #020617;
+        }
+        .season-grid {
             display: grid;
-            grid-template-columns: minmax(215px, 265px) 1fr;
-            gap: 12px;
-            margin: 10px 0 14px;
-            text-align: left;
-        }
-
-        @media (max-width: 640px) {
-            .season-map-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .season-env-card {
-            border-radius: 18px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            background: rgba(255, 255, 255, 0.05);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .bottom-up-stages {
-            display: flex;
-            flex-direction: column-reverse; /* 1-bosqich eng pastda, 13-bosqich eng tepada */
-            gap: 6px;
-            max-height: 365px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            max-width: 560px;
+            width: 100%;
+            margin-bottom: 8px;
+            max-height: 250px;
             overflow-y: auto;
-            padding-right: 4px;
+            padding: 4px;
         }
-
-        .stage-row-card {
+        .season-card {
+            background: rgba(30, 41, 59, 0.88);
+            border: 2px solid #334155;
+            border-radius: 11px;
+            padding: 8px 10px;
+            cursor: pointer;
+            transition: 0.18s;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 8px 12px;
-            border-radius: 13px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: rgba(255, 255, 255, 0.06);
-        }
-
-        .stage-row-card.current-row {
-            border-color: #facc15;
-            background: rgba(250, 204, 21, 0.13);
-        }
-
-        .stage-row-card.locked-row {
-            opacity: 0.44;
-        }
-
-        .club-choice-card {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 4px;
-            padding: 11px 12px;
-            border-radius: 15px;
-            border: 2px solid rgba(255, 255, 255, 0.15);
-            background: rgba(255, 255, 255, 0.06);
-            color: #f8fafc;
-            cursor: pointer;
+            gap: 10px;
             text-align: left;
-            transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
         }
-
-        .club-choice-card:hover {
+        .season-card:hover:not(.locked) {
+            border-color: #38bdf8;
             transform: translateY(-2px);
+        }
+        .season-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #1e293b;
+        }
+        .s-img {
+            width: 54px;
+            height: 36px;
+            border-radius: 7px;
+            border: 1px solid #38bdf8;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .s-title {
+            font-size: 0.86rem;
+            font-weight: bold;
+            color: #38bdf8;
+            margin-bottom: 2px;
+        }
+        .s-desc {
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            max-width: 520px;
+            max-height: 225px;
+            overflow-y: auto;
+            margin-bottom: 8px;
+            padding: 4px;
+        }
+        .level-btn {
+            width: 78px;
+            height: 42px;
+            border-radius: 8px;
+            background: #1e293b;
+            border: 2px solid #38bdf8;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .level-btn.locked {
+            background: #0f172a;
+            border-color: #334155;
+            color: #475569;
+            cursor: not-allowed;
+        }
+        .boss-lvl-btn {
+            border-color: #f43f5e;
+            background: #450a0a;
+            color: #fca5a5;
+        }
+        .shop-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            max-width: 580px;
+            width: 100%;
+            max-height: 245px;
+            overflow-y: auto;
+            margin-bottom: 8px;
+            padding: 4px;
+        }
+        .shop-card {
+            background: rgba(30, 41, 59, 0.92);
+            border: 2px solid #334155;
+            border-radius: 11px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            text-align: left;
+        }
+        .shop-card.owned {
             border-color: #4ade80;
         }
-
-        .club-choice-card.selected {
-            border-color: #facc15;
-            background: rgba(250, 204, 21, 0.16);
+        .shop-img {
+            width: 48px;
+            height: 48px;
+            border-radius: 9px;
+            border: 2px solid #38bdf8;
+            background: #020617;
+            object-fit: cover;
+            flex-shrink: 0;
         }
-
-        #toast-msg {
-            position: fixed;
-            top: 84px;
-            left: 50%;
-            transform: translate(-50%, -8px);
-            padding: 8px 18px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 900;
-            color: #ffffff;
-            background: rgba(15, 23, 42, 0.94);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
-            opacity: 0;
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            font-weight: bold;
+            font-size: 0.75rem;
+            color: #facc15;
             pointer-events: none;
-            z-index: 32;
-            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 5;
+        }
+        #hud button {
+            pointer-events: auto;
+        }
+        .hud-pill {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 4px 9px;
+            border-radius: 8px;
+        }
+        #bossHint {
+            position: absolute;
+            top: 42px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(153, 27, 27, 0.9);
+            border: 1px solid #f87171;
+            color: #fef08a;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.74rem;
+            font-weight: bold;
+            z-index: 5;
+            pointer-events: none;
             white-space: nowrap;
         }
-
-        #toast-msg.visible {
-            opacity: 1;
-            transform: translate(-50%, 0);
+        #noticeBanner {
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 41, 59, 0.95);
+            border: 1.5px solid #facc15;
+            color: #fef08a;
+            padding: 5px 14px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            z-index: 6;
+            pointer-events: none;
+            white-space: nowrap;
         }
+        #abilityBar {
+            position: absolute;
+            top: 70px;
+            left: 12px;
+            display: flex;
+            gap: 7px;
+            z-index: 5;
+        }
+        .ab-badge {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-size: 0.72rem;
+            font-weight: bold;
+        }
+        #controls {
+            position: absolute;
+            bottom: 12px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .ctrl-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            pointer-events: auto;
+        }
+        .c-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(30, 41, 59, 0.92);
+            border: 2px solid #38bdf8;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            line-height: 1.05;
+        }
+        .c-btn span {
+            font-size: 0.52rem;
+            margin-top: 2px;
+            opacity: 0.92;
+        }
+        .c-btn:active {
+            background: #38bdf8;
+            color: #020617;
+        }
+        .dash-btn { border-color: #38bdf8; color: #7dd3fc; }
+        .shuriken-btn { border-color: #f43f5e; color: #fda4af; }
+        .jump-btn { border-color: #facc15; color: #fef08a; }
     </style>
 </head>
 <body>
-    <!-- 1. Kirishdagi 2 soniyalik "beco soccer" banneri -->
-    <div id="splashScreen" role="presentation" aria-label="beco soccer">
-        <div class="splash-beco">𝓑𝓮𝓬𝓸</div>
-        <div class="splash-soccer">𝓼𝓸𝓬𝓬𝓮𝓻</div>
+
+<div id="gameBox">
+    <!-- 2 soniyalik kirish ekrani -->
+    <div id="splashScreen" class="screen">
+        <div class="splash-beco">Beco</div>
+        <div class="splash-ninja">ninja</div>
     </div>
 
-    <!-- 2. Asosiy 3D O'yin Sahna va Interfeys -->
-    <div id="app-shell">
-        <div id="viewport-3d"></div>
-        <canvas id="draw-overlay-canvas"></canvas>
-
-        <!-- Yuqori HUD: Chapda klublar nomi, o'rtada hisob, o'ngda menyular -->
-        <header class="top-hud" aria-label="Yuqori hisob va menyular">
-            <div class="min-w-0">
-                <div class="text-[9px] uppercase tracking-wider font-extrabold text-emerald-300">
-                    KLUBLAR / JAMOALAR (3D)
-                </div>
-                <div id="hud-clubs" class="text-xs sm:text-sm font-black text-white truncate">
-                    Sevilla FC (#10) vs Real Madrid
-                </div>
-                <div id="hud-career-sub" class="text-[10px] font-bold text-slate-300 truncate">
-                    1-Mavsum • 1/1000-Bosqich • Sardon: NOMZOD
-                </div>
-            </div>
-
-            <div class="text-center">
-                <div class="text-[9px] uppercase tracking-wider font-extrabold text-amber-300">
-                    HISOB • VAZIFA
-                </div>
-                <div id="hud-score-center" class="text-base sm:text-xl font-black text-white leading-tight">
-                    0 - 0
-                </div>
-                <div id="hud-target-sub" class="text-[10px] font-bold text-emerald-300">
-                    Vazifa: 0/1 gol • Zarba: 0/6
-                </div>
-            </div>
-
-            <div class="hud-actions-wrap flex flex-wrap items-center justify-end gap-1.5">
-                <button id="btn-season-map" type="button" class="hud-btn">
-                    <span>🗺️</span>
-                    <span>Mavsum (1-13)</span>
-                </button>
-                <button id="btn-profile-menu" type="button" class="hud-btn">
-                    <span>🧍</span>
-                    <span>Profil / Ko'rinish</span>
-                </button>
-                <button id="btn-career-info" type="button" class="hud-btn">
-                    <span>🏆</span>
-                    <span>Oltin To'p / Sardon</span>
-                </button>
-                <button id="btn-how-to-play" type="button" class="hud-btn">
-                    <span>❓</span>
-                    <span>Qanday o'ynaladi</span>
-                </button>
-                <button id="btn-nastroyka" type="button" class="hud-btn">
-                    <span>⚙️</span>
-                    <span>Nastroyka</span>
-                </button>
-            </div>
-        </header>
-
-        <div id="toast-msg" role="status" aria-live="polite">GOL!</div>
-
-        <!-- Pastki boshqaruv: Bosqichni boshlash PLAY, Maydon/Kamera burchagi, Chizish holati va PAS tugmasi -->
-        <div class="bottom-controls">
-            <div class="flex flex-wrap items-center gap-2">
-                <div id="pre-play-bar" class="flex items-center gap-2.5 rounded-2xl bg-slate-950/90 border border-emerald-400/40 px-3.5 py-2 backdrop-blur-md">
-                    <div>
-                        <div id="pre-play-title" class="text-xs font-black text-emerald-300">1-BOSQICH • 1-MAVSUM</div>
-                        <div id="pre-play-desc" class="text-[10px] text-slate-200 font-semibold">Boshlash uchun "Play" bosing</div>
-                    </div>
-                    <button id="btn-play-stage" type="button" class="play-stage-btn">
-                        <span>▶</span>
-                        <span>Play</span>
-                    </button>
-                </div>
-
-                <!-- Tezkor kamera va maydon holati tugmalari (Gorizontal, Vertikal, Tepadan, Pastdan) -->
-                <div class="flex items-center gap-1 rounded-2xl bg-slate-950/88 border border-white/15 px-2 py-1.5 backdrop-blur-md">
-                    <button id="btn-cam-horiz" type="button" class="cam-view-pill active-view">Gorizontal</button>
-                    <button id="btn-cam-vert" type="button" class="cam-view-pill">Vertikal</button>
-                    <button id="btn-cam-top" type="button" class="cam-view-pill">Tepadan</button>
-                    <button id="btn-cam-low" type="button" class="cam-view-pill">Pastdan</button>
-                </div>
-            </div>
-
-            <div class="hidden md:flex items-center px-3.5 py-1.5 rounded-xl bg-slate-950/85 border border-white/15 text-[11px] font-bold text-amber-300 backdrop-blur-md">
-                <span id="drawn-summary-label">To'p sizda — hamma to'xtab turibdi, chiziq chizing!</span>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button id="btn-pass" type="button" class="pass-action-btn" title="Jamoadoshga pas berish (Q / P)">
-                    <span>🤝</span>
-                    <span>Pas (Q)</span>
-                </button>
+    <!-- Asosiy menyu -->
+    <div id="mainMenu" class="screen hidden">
+        <div class="main-header">
+            <div class="main-title">BECO NINJA</div>
+            <div class="main-meta-row">
+                <span class="meta-pill" id="cycleStatusText" style="color:#7dd3fc;border-color:#0284c7;">⏳ 7 kunlik sikl: 7.0 kun</span>
+                <span class="meta-pill" id="menuCoins" style="color:#facc15;">🪙 0</span>
+                <span class="meta-pill" id="menuBeco" style="color:#38bdf8;">📜 0</span>
+                <span class="meta-pill" id="menuActiveNinja">🥷 Qora Shinobi</span>
             </div>
         </div>
 
-        <!-- 3. Modal oynalar -->
-        <div id="modal-backdrop" class="overlay-backdrop hidden" role="dialog" aria-modal="true">
-            <div class="modal-panel">
-                <div id="modal-tag" class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-1.5">
-                    BECO SOCCER 3D
-                </div>
-                <h1 id="modal-heading" class="text-xl sm:text-2xl font-black text-white mb-1">
-                    Sarlavha
-                </h1>
-                <p id="modal-body-text" class="text-xs sm:text-sm text-slate-300 mb-3">
-                    Tavsif
-                </p>
+        <div class="season-hero-box" onclick="openSeasonMenu()" style="cursor:pointer;" title="Mavsumlarni tanlash">
+            <img id="mainSeasonImg" src="" alt="Mavsum rasmi">
+            <div class="season-hero-caption">
+                <span id="mainSeasonLabel">1. Tungi Bahor</span>
+                <span style="color:#7dd3fc;">Mavsumlar ▸</span>
+            </div>
+        </div>
 
-                <!-- 1. 4 ta odamdan bittasini doimiy tanlash (to'liq odam tanasi rasmi bilan) -->
-                <div id="sec-char-select" class="hidden text-left">
-                    <div id="char-select-grid" class="char-grid"></div>
-                </div>
-
-                <!-- 2. PROFIL MENYUSI: Chapda hozirgi odam tanasi, o'ngda to'rtburchak rasm-tugmalar -->
-                <div id="sec-profile-custom" class="hidden">
-                    <div class="profile-split-layout">
-                        <div class="profile-left-preview">
-                            <div class="w-full flex items-center justify-between text-[10px] font-extrabold text-emerald-300 uppercase">
-                                <span id="prof-char-name">SARDORBEK</span>
-                                <span id="prof-char-rank">NOMZOD</span>
-                            </div>
-                            <canvas id="profile-fullbody-canvas" width="220" height="280" class="w-full max-w-[215px] h-auto my-1"></canvas>
-                            <div class="w-full text-center space-y-0.5">
-                                <div id="prof-kit-caption" class="text-xs font-black text-white">Sevilla FC • #10</div>
-                                <div id="prof-gear-caption" class="text-[10px] text-slate-300">Oddiy soch • Havo Butsi</div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col justify-between">
-                            <div>
-                                <div id="profile-cat-tabs" class="profile-cat-tabs"></div>
-                                <div id="profile-sub-bar" class="mb-2"></div>
-                                <div id="profile-items-grid" class="profile-items-grid"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. Mavsum xaritasi (pastdan tepaga 13 bosqich + muhit rasmi) -->
-                <div id="sec-season-map" class="hidden">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
-                        <span id="map-season-label" class="text-xs font-black text-emerald-300">1-MAVSUM (1–13 BOSQICH)</span>
-                        <span id="map-total-progress" class="text-xs font-bold text-amber-300">Ochilgan: 1 / 1000</span>
-                    </div>
-                    <div class="season-map-layout">
-                        <div class="season-env-card">
-                            <canvas id="season-env-canvas" width="255" height="175" class="w-full h-40 block"></canvas>
-                            <div class="p-2.5">
-                                <div id="env-place-title" class="text-xs font-black text-white">1-Mavsum: Oddiy Maydon</div>
-                                <div id="env-place-sub" class="text-[10px] text-slate-300 mt-0.5">
-                                    3D o'yin maydoni doim chim. Xarita pastdan tepaga ko'tariladi.
-                                </div>
-                            </div>
-                        </div>
-                        <div id="bottom-up-stage-list" class="bottom-up-stages"></div>
-                    </div>
-                </div>
-
-                <!-- 4. Mavsum yakuni: 5 ta klubdan birini tanlash -->
-                <div id="sec-season-end" class="hidden text-left space-y-3 my-2">
-                    <div id="season-end-summary" class="p-3 rounded-2xl bg-white/5 border border-white/10 text-xs text-slate-200"></div>
-                    <div class="text-xs font-black text-amber-300">
-                        KEYINGI MAVSUM UCHUN 5 TA KLUBDAN BITTA TANLANG:
-                    </div>
-                    <div id="five-clubs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-                </div>
-
-                <!-- 5. Har 3 mavsumda "Oltin to'p" marosimi, "Sardon" va raqib gollari -->
-                <div id="sec-career-awards" class="hidden text-left space-y-2.5 my-2">
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                            <div class="text-[10px] text-slate-400 font-bold">JAMI GOL</div>
-                            <div id="stat-total-goals" class="text-base font-black text-emerald-400">0</div>
-                        </div>
-                        <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                            <div class="text-[10px] text-slate-400 font-bold">OLTIN TO'P</div>
-                            <div id="stat-ballon-count" class="text-base font-black text-yellow-300">🏆 0</div>
-                        </div>
-                        <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                            <div class="text-[10px] text-slate-400 font-bold">SARDON MAQOMI</div>
-                            <div id="stat-sardon-badge" class="text-sm font-black text-purple-300">NOMZOD</div>
-                        </div>
-                        <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                            <div class="text-[10px] text-slate-400 font-bold">KEYINGI MAROSIM</div>
-                            <div id="stat-next-ceremony" class="text-xs font-black text-sky-300 mt-1">3-Mavsum yakuni</div>
-                        </div>
-                    </div>
-
-                    <div id="rivals-leaderboard-box" class="p-3 rounded-2xl bg-white/5 border border-white/10">
-                        <div class="text-xs font-black text-amber-300 mb-1.5">LIGA TO'PURARLARI (3 MAVSUMLIK OLTIN TO'P POYGASI)</div>
-                        <div id="rivals-list" class="space-y-1 text-xs"></div>
-                    </div>
-                </div>
-
-                <!-- 6. Qanday o'ynaladi (Qo'llanma) -->
-                <div id="sec-how-to-play" class="hidden text-left space-y-2 my-2 text-xs text-slate-200">
-                    <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
-                        <div><strong class="text-emerald-300">1. Chizib zarba / yo'nalish:</strong> To'p sizda payti chiziq chizing — to'p siz chizgan trayektoriya va burilish bo'yicha uchadi.</div>
-                        <div><strong class="text-sky-300">2. Sichqoncha bilan maydonni boshqarish:</strong> Sichqonchani bosib tepaga/pastga sursangiz — tepadan yoki pastdan ko'rsatish; chapga/o'ngga sursangiz — maydon gorizontal/vertikal buriladi. (Shuningdek, o'ng tugma yoki maydon bo'ylab surish orqali burchakni sozlash mumkin.)</div>
-                        <div><strong class="text-amber-300">3. "Q" tugmasi va "Pas" tugmasi:</strong> "Q" (yoki "Pas" tugmasi) bosilganda to'p jamoadoshga uzatiladi, u to'pni oyog'ida to'xtatib, sizning chizishingizni kutadi.</div>
-                        <div><strong class="text-rose-300">4. To'p sizda payti hamma to'xtab turadi:</strong> To'p sizda yoki jamoadoshda bo'lganda jamoadoshlar, raqiblar va darvozabon qimirlamaydi — toki siz chizib tepmaguningizcha.</div>
-                        <div><strong class="text-purple-300">5. Aut (yon chiziq) qoidasi:</strong> To'pni <em>sizning jamoangiz</em> autga chiqarsa — o'yin tugaydi; <em>raqib</em> autga chiqarsa — o'yin tugamaydi va to'p chiqqan joydan siz boshlaysiz.</div>
-                    </div>
-                </div>
-
-                <!-- 7. Nastroyka (Sozlamalar) -->
-                <div id="sec-nastroyka" class="hidden text-left space-y-2.5 my-2">
-                    <div class="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10">
-                        <div>
-                            <div class="text-xs font-black text-white">Ovoz effektlari</div>
-                            <div class="text-[11px] text-slate-400">Zarba, pas, to'p to'xtatish, aut, gol va marosim tovushlari</div>
-                        </div>
-                        <button id="nastroyka-sound-btn" type="button" class="hud-btn">Yoniq</button>
-                    </div>
-
-                    <div class="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10">
-                        <div>
-                            <div class="text-xs font-black text-white">3D Kamera burchagi</div>
-                            <div class="text-[11px] text-slate-400">Dinamik ortidan yoki baland stadion ko'rinishi</div>
-                        </div>
-                        <button id="nastroyka-cam-btn" type="button" class="hud-btn">Dinamik 3D</button>
-                    </div>
-
-                    <div class="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10">
-                        <div>
-                            <div class="text-xs font-black text-white">Chizish ko'rsatmasi</div>
-                            <div class="text-[11px] text-slate-400">Chizilgan yo'nalish chizig'ini ekranda ko'rsatish</div>
-                        </div>
-                        <button id="nastroyka-guide-btn" type="button" class="hud-btn">Yoniq</button>
-                    </div>
-
-                    <div class="flex items-center justify-between p-3 rounded-2xl bg-rose-950/40 border border-rose-500/30">
-                        <div>
-                            <div class="text-xs font-black text-rose-200">Karyerani to'liq tozalash</div>
-                            <div class="text-[11px] text-rose-300/80">4 ta 3D odamdan qayta tanlash va 1-bosqichga qaytish</div>
-                        </div>
-                        <button id="nastroyka-reset-btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">
-                            Tozalash
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
-                    <button id="modal-primary-btn" type="button" class="play-stage-btn">
-                        Davom etish
-                    </button>
-                    <button id="modal-close-btn" type="button" class="hud-btn">
-                        Yopish
-                    </button>
-                </div>
+        <div class="main-bottom-bar">
+            <button type="button" class="play-btn" onclick="openSeasonMenu()">PLAY</button>
+            <div class="corner-square-actions">
+                <button type="button" class="sq-icon-btn" id="shopIconBtn" onclick="openShop()" title="Sotib olish menyusi (Shop)">
+                    <img id="shopBtnImg" src="" alt="Shop">
+                </button>
+                <button type="button" class="sq-icon-btn" id="upgradeIconBtn" onclick="openUpgrades()" title="Kuchaytirish menyusi (Syuriken)">
+                    <img id="upgradeBtnImg" src="" alt="Kuchaytirish">
+                </button>
             </div>
         </div>
     </div>
 
-    <script>
-    (() => {
-        // =========================================================================
-        // QO'SHIMCHA 1: BOSQICHLAR BO'YICHA DUSHMAN QUROLLARI KUCHAYISHI
-        // =========================================================================
-        function getStageWeaponConfig(stageNum) {
-            const safeStage = Math.max(1, Number(stageNum) || 1);
-            const hasBoss = safeStage % 13 === 0 || safeStage >= 850;
-            if (safeStage <= 4) {
-                return {
-                    tierLabel: "Boshlang'ich (1-Nayza)",
-                    allowedWeapons: ['spear'],
-                    bossCount: hasBoss ? 1 : 0
-                };
+    <!-- Mavsumlar menyusi -->
+    <div id="seasonMenu" class="screen hidden">
+        <button type="button" class="top-back-btn" onclick="backToMainMenu()">◀ MENYU</button>
+        <h1 style="font-size: 1.45rem; margin-top: 24px; margin-bottom: 3px;">MAVSUMLAR</h1>
+        <p>10 ta mavsum • 7 kunlik siklda yangilanadi</p>
+        <div class="season-grid" id="seasonGrid"></div>
+    </div>
+
+    <!-- Bosqichlar menyusi -->
+    <div id="levelMenu" class="screen hidden">
+        <button type="button" class="top-back-btn" onclick="backToSeasons()">◀ MAVSUMLAR</button>
+        <h1 id="levelMenuTitle" style="font-size: 1.4rem; margin-top: 24px; margin-bottom: 3px;">BOSQICH</h1>
+        <p id="levelMenuDesc">O'tilgan bosqichlar ochiq • G'orlardan Beco yig'ing</p>
+        <div class="level-grid" id="levelGrid"></div>
+    </div>
+
+    <!-- Sotib olish menyusi (faqat ninjalar, har biri 200 ta Beco) -->
+    <div id="shopScreen" class="screen hidden">
+        <button type="button" class="top-back-btn" onclick="backToMainMenu()">◀ MENYU</button>
+        <h1 style="font-size: 1.45rem; margin-top: 24px; margin-bottom: 3px;">SOTIB OLISH MENYUSI</h1>
+        <p id="shopWalletText" style="color: #38bdf8; font-weight: bold; margin-bottom: 6px;">📜 Beco: 0 | 🪙 Oltin: 0</p>
+        <div class="shop-container" id="shopContainer"></div>
+    </div>
+
+    <!-- Kuchaytirish menyusi (syuriken tugmasi orqali) -->
+    <div id="upgradeScreen" class="screen hidden">
+        <button type="button" class="top-back-btn" onclick="backToMainMenu()">◀ MENYU</button>
+        <h1 style="font-size: 1.45rem; margin-top: 24px; margin-bottom: 3px;">KUCHAYTIRISH MENYUSI</h1>
+        <p id="upgradeWalletText" style="color: #facc15; font-weight: bold; margin-bottom: 6px;">🪙 Oltin: 0 | 📜 Beco: 0</p>
+        <div class="shop-container" id="upgradeContainer"></div>
+    </div>
+
+    <!-- G'alaba ekrani -->
+    <div id="winScreen" class="screen hidden">
+        <h1 style="color: #4ade80;" id="winTitle">BOSQICH YAKUNLANDI!</h1>
+        <p id="winDesc">Tabriklayman! Keyingi bosqich ochildi.</p>
+        <button type="button" class="btn" id="nextLevelBtn" onclick="nextLevel()">KEYINGI BOSQICH (ENTER)</button>
+        <button type="button" class="btn btn-secondary" onclick="backToLevelMenu()">BOSQICHLARGA</button>
+    </div>
+
+    <!-- Mag'lubiyat ekrani -->
+    <div id="gameoverScreen" class="screen hidden">
+        <h1 style="color: #ef4444;">QAHRAMON O'LDI! 💀</h1>
+        <p id="deathReasonText">Qurol yoki tuzoqqa uchradingiz!</p>
+        <button type="button" class="btn" id="restartBtn" onclick="respawnAtCheckpoint()">QAYTA BOSHLASH (ENTER)</button>
+        <button type="button" class="btn btn-secondary" onclick="backToLevelMenu()">BOSQICHLARGA QAYTISH</button>
+    </div>
+
+    <!-- O'yin HUD -->
+    <div id="hud" class="hidden">
+        <button type="button" class="top-back-btn" onclick="backToLevelMenu()" style="position: static; padding: 4px 10px; font-size: 0.76rem;">◀ MENYU</button>
+        <span class="hud-pill" id="hudLevelText">1-MAVSUM | 1-BOSQICH</span>
+        <span class="hud-pill" id="hudLivesText" style="color: #f43f5e;">JONLAR: 💖💖💖</span>
+        <span class="hud-pill" id="hudCoinText">🪙 0/5</span>
+        <span class="hud-pill" id="hudBecoText" style="color: #38bdf8; border-color: #38bdf8;">📜 BECO: 0/3</span>
+    </div>
+
+    <div id="bossHint" class="hidden"></div>
+    <div id="noticeBanner" class="hidden"></div>
+
+    <div id="abilityBar" class="hidden">
+        <span class="ab-badge" id="abDash">⚡ Tezlik (F): Tayyor</span>
+        <span class="ab-badge" id="abShurikenCd">🎯 Syuriken (E): Tayyor</span>
+        <span class="ab-badge" id="abShield">🛡️ Qalqon (R): Tayyor</span>
+    </div>
+
+    <div id="controls" class="hidden">
+        <div class="ctrl-group">
+            <button type="button" class="c-btn" id="btnLeft" title="Chapga">◀</button>
+            <button type="button" class="c-btn" id="btnRight" title="O'ngga">▶</button>
+        </div>
+        <div class="ctrl-group">
+            <button type="button" class="c-btn dash-btn" id="btnDash" title="Tezlik (F)">⚡<span>TEZLIK</span></button>
+            <button type="button" class="c-btn shuriken-btn" id="btnShuriken" title="Syuriken (E)">🎯<span>SYURIKEN</span></button>
+            <button type="button" class="c-btn jump-btn" id="btnJump" title="2x Sakrash">▲<span>2X SAKRA</span></button>
+        </div>
+    </div>
+
+    <canvas id="canvas" width="820" height="450"></canvas>
+</div>
+
+<script>
+    var SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    var NINJA_COST_BECO = 200;
+
+    var STORAGE_KEYS = [
+        'ninjaMaxUnlockedLevel',
+        'ninjaMaxUnlockedSeason',
+        'ninjaTotalCoins',
+        'ninjaTotalBeco',
+        'ninjaEquippedId',
+        'ninja_black_unlocked',
+        'ninja_yellow_unlocked',
+        'ninja_blue_unlocked',
+        'ninja_red_unlocked',
+        'up_speed_lvl',
+        'up_speed_coin',
+        'up_speed_beco',
+        'up_shuriken_lvl',
+        'up_shuriken_coin',
+        'up_shuriken_beco',
+        'up_jump_lvl',
+        'up_jump_coin',
+        'up_jump_beco'
+    ];
+
+    function clearCycleStorage(nowMs) {
+        STORAGE_KEYS.forEach(function(k) {
+            localStorage.removeItem(k);
+        });
+        localStorage.setItem('ninjaCycleStartTime', String(nowMs));
+    }
+
+    var nowInit = Date.now();
+    var cycleStart = parseInt(localStorage.getItem('ninjaCycleStartTime'), 10);
+    var cycleJustReset = false;
+
+    if (!cycleStart || isNaN(cycleStart)) {
+        cycleStart = nowInit;
+        localStorage.setItem('ninjaCycleStartTime', String(cycleStart));
+    } else if (nowInit - cycleStart >= SEVEN_DAYS_MS) {
+        clearCycleStorage(nowInit);
+        cycleStart = nowInit;
+        cycleJustReset = true;
+    }
+
+    function getRemainingDaysText() {
+        var remMs = Math.max(0, SEVEN_DAYS_MS - (Date.now() - cycleStart));
+        var remDays = (remMs / (24 * 60 * 60 * 1000)).toFixed(1);
+        return "⏳ 7 kunlik sikl: " + remDays + " kun";
+    }
+
+    var audioCtx = null;
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    }
+
+    function playSound(type) {
+        try {
+            initAudio();
+            if (!audioCtx) return;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            var now = audioCtx.currentTime;
+
+            if (type === 'jump') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.14);
+                osc.start(now);
+                osc.stop(now + 0.14);
+            } else if (type === 'coin') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(587.33, now);
+                osc.frequency.setValueAtTime(880, now + 0.08);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.18);
+                osc.start(now);
+                osc.stop(now + 0.18);
+            } else if (type === 'sword') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(85, now + 0.12);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.12);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } else if (type === 'shuriken') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(820, now);
+                osc.frequency.exponentialRampToValueAtTime(310, now + 0.1);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'hit') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(110, now);
+                osc.frequency.exponentialRampToValueAtTime(42, now + 0.2);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.2);
             }
-            if (safeStage <= 10) {
-                return {
-                    tierLabel: "O'rta bosqich (1-Nayza + 2-Qilich)",
-                    allowedWeapons: ['spear', 'sword'],
-                    bossCount: hasBoss ? 1 : 0
-                };
+        } catch (e) {}
+    }
+
+    var canvas = document.getElementById('canvas');
+    var ctx = canvas.getContext('2d');
+
+    var splashScreen = document.getElementById('splashScreen');
+    var mainMenu = document.getElementById('mainMenu');
+    var seasonMenu = document.getElementById('seasonMenu');
+    var levelMenu = document.getElementById('levelMenu');
+    var shopScreen = document.getElementById('shopScreen');
+    var upgradeScreen = document.getElementById('upgradeScreen');
+    var winScreen = document.getElementById('winScreen');
+    var gameoverScreen = document.getElementById('gameoverScreen');
+    var hud = document.getElementById('hud');
+    var bossHint = document.getElementById('bossHint');
+    var noticeBanner = document.getElementById('noticeBanner');
+    var abilityBar = document.getElementById('abilityBar');
+    var controls = document.getElementById('controls');
+
+    var cycleStatusText = document.getElementById('cycleStatusText');
+    var menuCoins = document.getElementById('menuCoins');
+    var menuBeco = document.getElementById('menuBeco');
+    var menuActiveNinja = document.getElementById('menuActiveNinja');
+    var mainSeasonImg = document.getElementById('mainSeasonImg');
+    var mainSeasonLabel = document.getElementById('mainSeasonLabel');
+    var shopBtnImg = document.getElementById('shopBtnImg');
+    var upgradeBtnImg = document.getElementById('upgradeBtnImg');
+
+    var seasonGrid = document.getElementById('seasonGrid');
+    var levelGrid = document.getElementById('levelGrid');
+    var shopContainer = document.getElementById('shopContainer');
+    var upgradeContainer = document.getElementById('upgradeContainer');
+    var levelMenuTitle = document.getElementById('levelMenuTitle');
+    var shopWalletText = document.getElementById('shopWalletText');
+    var upgradeWalletText = document.getElementById('upgradeWalletText');
+
+    var hudLevelText = document.getElementById('hudLevelText');
+    var hudLivesText = document.getElementById('hudLivesText');
+    var hudCoinText = document.getElementById('hudCoinText');
+    var hudBecoText = document.getElementById('hudBecoText');
+    var winTitle = document.getElementById('winTitle');
+    var winDesc = document.getElementById('winDesc');
+    var deathReasonText = document.getElementById('deathReasonText');
+    var nextLevelBtn = document.getElementById('nextLevelBtn');
+    var abDash = document.getElementById('abDash');
+    var abShurikenCd = document.getElementById('abShurikenCd');
+    var abShield = document.getElementById('abShield');
+
+    var isPlaying = false;
+    var currentSeason = 1;
+    var currentLevelIndex = 1;
+    var globalLevelId = 1;
+    var coinsCollected = 0;
+    var totalCoinsInLevel = 5;
+    var becoCollected = 0;
+    var totalBecoInLevel = 3;
+    var noticeTimer = 0;
+    var lives = 3;
+
+    var totalGlobalCoins = parseInt(localStorage.getItem('ninjaTotalCoins'), 10) || 0;
+    var totalGlobalBeco = parseInt(localStorage.getItem('ninjaTotalBeco'), 10) || 0;
+    var savedMaxLevel = parseInt(localStorage.getItem('ninjaMaxUnlockedLevel'), 10) || 1;
+    var savedMaxSeason = parseInt(localStorage.getItem('ninjaMaxUnlockedSeason'), 10) || 1;
+
+    var worldWidth = 2600;
+    var cameraX = 0;
+    var animClock = 0;
+
+    function createArtDataUrl(kind, colorA, colorB) {
+        var c = document.createElement('canvas');
+        c.width = kind === 'season' ? 160 : 64;
+        c.height = kind === 'season' ? 90 : 64;
+        var g = c.getContext('2d');
+
+        if (kind === 'season') {
+            var grad = g.createLinearGradient(0, 0, 0, 90);
+            grad.addColorStop(0, colorA);
+            grad.addColorStop(1, '#020617');
+            g.fillStyle = grad;
+            g.fillRect(0, 0, 160, 90);
+
+            g.fillStyle = 'rgba(255,255,255,0.12)';
+            g.beginPath();
+            g.arc(124, 22, 12, 0, Math.PI * 2);
+            g.fill();
+
+            g.fillStyle = 'rgba(2, 6, 23, 0.55)';
+            g.beginPath();
+            g.moveTo(0, 90);
+            g.lineTo(44, 34);
+            g.lineTo(88, 90);
+            g.closePath();
+            g.fill();
+
+            g.beginPath();
+            g.moveTo(64, 90);
+            g.lineTo(116, 28);
+            g.lineTo(160, 90);
+            g.closePath();
+            g.fill();
+
+            g.fillStyle = colorB;
+            g.fillRect(0, 78, 160, 12);
+        } else if (kind === 'shop') {
+            g.fillStyle = '#0f172a';
+            g.fillRect(0, 0, 64, 64);
+            g.fillStyle = '#38bdf8';
+            g.fillRect(12, 26, 40, 26);
+            g.fillStyle = '#facc15';
+            g.beginPath();
+            g.moveTo(9, 26);
+            g.lineTo(15, 14);
+            g.lineTo(49, 14);
+            g.lineTo(55, 26);
+            g.closePath();
+            g.fill();
+            g.fillStyle = '#0f172a';
+            g.fillRect(26, 35, 12, 17);
+        } else if (kind === 'shuriken') {
+            g.fillStyle = '#0f172a';
+            g.fillRect(0, 0, 64, 64);
+            g.save();
+            g.translate(32, 32);
+            g.rotate(0.35);
+            g.fillStyle = '#e2e8f0';
+            for (var i = 0; i < 4; i++) {
+                g.rotate(Math.PI / 2);
+                g.beginPath();
+                g.moveTo(0, -5);
+                g.lineTo(22, 0);
+                g.lineTo(0, 5);
+                g.closePath();
+                g.fill();
             }
-            return {
-                tierLabel: "Yuqori/Oxirgi (1-Nayza + 2-Qilich + 3-Syuriken)",
-                allowedWeapons: ['spear', 'sword', 'shuriken'],
-                bossCount: hasBoss ? 2 : 1
+            g.fillStyle = '#facc15';
+            g.beginPath();
+            g.arc(0, 0, 5, 0, Math.PI * 2);
+            g.fill();
+            g.restore();
+        } else {
+            g.fillStyle = '#090d16';
+            g.fillRect(0, 0, 64, 64);
+            g.strokeStyle = colorA;
+            g.lineCap = 'round';
+            g.lineWidth = 5.5;
+            g.beginPath();
+            g.moveTo(22, 36);
+            g.lineTo(14, 47);
+            g.lineTo(18, 56);
+            g.moveTo(42, 36);
+            g.lineTo(50, 47);
+            g.lineTo(46, 56);
+            g.stroke();
+
+            g.fillStyle = colorA;
+            g.beginPath();
+            g.moveTo(21, 33);
+            g.quadraticCurveTo(32, 31, 43, 33);
+            g.lineTo(39, 56);
+            g.lineTo(25, 56);
+            g.closePath();
+            g.fill();
+
+            g.fillStyle = colorA;
+            g.beginPath();
+            g.arc(32, 20, 10.5, 0, Math.PI * 2);
+            g.fill();
+
+            g.fillStyle = colorB;
+            g.fillRect(20, 14, 24, 4);
+            g.fillRect(42, 15, 11, 3);
+
+            g.fillStyle = '#f1c2a5';
+            g.fillRect(23, 19, 18, 5);
+            g.fillStyle = '#020617';
+            g.fillRect(25, 20, 4, 2.5);
+            g.fillRect(35, 20, 4, 2.5);
+        }
+        return c.toDataURL();
+    }
+
+    shopBtnImg.src = createArtDataUrl('shop', '#38bdf8', '#facc15');
+    upgradeBtnImg.src = createArtDataUrl('shuriken', '#e2e8f0', '#facc15');
+
+    var seasonsMeta = [
+        { name: "1. Tungi Bahor", bossName: "Zaharli Tog' Iloni", bossType: "snake", bg1: "#064e3b", bg2: "#022c22", particle: "leaf", platTop: "#4ade80", platBody: "#166534", mountainFar: "#042f2e", mountainNear: "#065f46" },
+        { name: "2. Yorqin Yoz", bossName: "Dengiz Ajdaho Iloni", bossType: "snake", bg1: "#1e3a8a", bg2: "#0f172a", particle: "firefly", platTop: "#60a5fa", platBody: "#1e40af", mountainFar: "#172554", mountainNear: "#1d4ed8" },
+        { name: "3. Oltin Kuz", bossName: "Oltin Qanotli Shogun", bossType: "shogun", bg1: "#78350f", bg2: "#451a03", particle: "fallLeaf", platTop: "#fbbf24", platBody: "#92400e", mountainFar: "#451a03", mountainNear: "#b45309" },
+        { name: "4. Qorli Qish", bossName: "Qor Bo'roni Iloni", bossType: "snake", bg1: "#1e293b", bg2: "#090d16", particle: "snow", platTop: "#ffffff", platBody: "#334155", mountainFar: "#0f172a", mountainNear: "#475569" },
+        { name: "5. Sakura Guli", bossName: "Soya Ronini", bossType: "shogun", bg1: "#581c87", bg2: "#2e1065", particle: "petal", platTop: "#f472b6", platBody: "#6b21a8", mountainFar: "#3b0764", mountainNear: "#7e22ce" },
+        { name: "6. Tungi Tuman", bossName: "Tumanli Kobra Boss", bossType: "snake", bg1: "#312e81", bg2: "#1e1b4b", particle: "fog", platTop: "#818cf8", platBody: "#312e81", mountainFar: "#1e1b4b", mountainNear: "#3730a3" },
+        { name: "7. Cho'l Quyoshi", bossName: "Qum Chayon-Iloni", bossType: "snake", bg1: "#78716c", bg2: "#292524", particle: "dust", platTop: "#d7d3cb", platBody: "#57534e", mountainFar: "#292524", mountainNear: "#78716c" },
+        { name: "8. Vulqon Olovi", bossName: "Magma Ajdahosi", bossType: "dragon", bg1: "#7f1d1d", bg2: "#450a0a", particle: "ember", platTop: "#f87171", platBody: "#991b1b", mountainFar: "#450a0a", mountainNear: "#b91c1c" },
+        { name: "9. Elektr Storm", bossName: "Chaqmoq Iloni", bossType: "snake", bg1: "#172554", bg2: "#030712", particle: "spark", platTop: "#facc15", platBody: "#1e3a8a", mountainFar: "#090d16", mountainNear: "#1e40af" },
+        { name: "10. Kosmik Ajdaho", bossName: "Yulduzli Ajdaho-Ilon", bossType: "dragon", bg1: "#3b0764", bg2: "#090214", particle: "star", platTop: "#e879f9", platBody: "#581c87", mountainFar: "#1e0536", mountainNear: "#6b21a8" }
+    ];
+
+    seasonsMeta.forEach(function(m) {
+        m.img = createArtDataUrl('season', m.bg1, m.platTop);
+    });
+
+    // Ninjalar faqat sotib olish menyusida turadi, har biri 200 ta Beco
+    var ninjaCharacters = [
+        {
+            id: 'ninja_black',
+            name: "Qora Shinobi",
+            becoCost: NINJA_COST_BECO,
+            unlocked: localStorage.getItem('ninja_black_unlocked') === 'true',
+            color: '#1e293b',
+            scarf: '#94a3b8',
+            slash: '#cbd5e1',
+            speedBonus: 0.35,
+            jumpBonus: -0.2,
+            img: createArtDataUrl('ninja', '#1e293b', '#94a3b8')
+        },
+        {
+            id: 'ninja_yellow',
+            name: "Sariq Shinobi",
+            becoCost: NINJA_COST_BECO,
+            unlocked: localStorage.getItem('ninja_yellow_unlocked') === 'true',
+            color: '#ca8a04',
+            scarf: '#fef08a',
+            slash: '#facc15',
+            speedBonus: 0.65,
+            jumpBonus: -0.75,
+            img: createArtDataUrl('ninja', '#ca8a04', '#fef08a')
+        },
+        {
+            id: 'ninja_blue',
+            name: "Ko'k Shinobi",
+            becoCost: NINJA_COST_BECO,
+            unlocked: localStorage.getItem('ninja_blue_unlocked') === 'true',
+            color: '#1d4ed8',
+            scarf: '#38bdf8',
+            slash: '#38bdf8',
+            speedBonus: 0.55,
+            jumpBonus: -0.35,
+            img: createArtDataUrl('ninja', '#1d4ed8', '#38bdf8')
+        },
+        {
+            id: 'ninja_red',
+            name: "Qizil Shinobi",
+            becoCost: NINJA_COST_BECO,
+            unlocked: localStorage.getItem('ninja_red_unlocked') === 'true',
+            color: '#b91c1c',
+            scarf: '#fb7185',
+            slash: '#f43f5e',
+            speedBonus: 0.9,
+            jumpBonus: -0.45,
+            img: createArtDataUrl('ninja', '#b91c1c', '#fb7185')
+        }
+    ];
+
+    var starterHero = {
+        id: 'ninja_starter',
+        name: "Boshlang'ich Shinobi",
+        color: '#334155',
+        scarf: '#38bdf8',
+        slash: '#38bdf8',
+        speedBonus: 0,
+        jumpBonus: 0
+    };
+
+    var equippedNinjaId = localStorage.getItem('ninjaEquippedId') || 'ninja_starter';
+
+    function getCurrentNinja() {
+        if (equippedNinjaId === 'ninja_starter') return starterHero;
+        var found = ninjaCharacters.find(function(n) {
+            return n.id === equippedNinjaId && n.unlocked;
+        });
+        return found || starterHero;
+    }
+
+    var upgradeItems = [
+        {
+            id: 'up_speed',
+            name: "Tezlik & Dash",
+            baseCoin: 12,
+            baseBeco: 1,
+            coinCost: parseInt(localStorage.getItem('up_speed_coin'), 10) || 12,
+            becoCost: parseInt(localStorage.getItem('up_speed_beco'), 10) || 1,
+            level: parseInt(localStorage.getItem('up_speed_lvl'), 10) || 0,
+            maxLevel: 4,
+            desc: "Yurish, dash va tiklanish tezligini oshiradi",
+            img: createArtDataUrl('ninja', '#0284c7', '#7dd3fc')
+        },
+        {
+            id: 'up_shuriken',
+            name: "Syuriken Kuchi",
+            baseCoin: 15,
+            baseBeco: 1,
+            coinCost: parseInt(localStorage.getItem('up_shuriken_coin'), 10) || 15,
+            becoCost: parseInt(localStorage.getItem('up_shuriken_beco'), 10) || 1,
+            level: parseInt(localStorage.getItem('up_shuriken_lvl'), 10) || 0,
+            maxLevel: 4,
+            desc: "Syuriken tezligi va g'orlarni ochish qulayligi",
+            img: createArtDataUrl('ninja', '#e11d48', '#fda4af')
+        },
+        {
+            id: 'up_jump',
+            name: "Sakrash Kuchi",
+            baseCoin: 12,
+            baseBeco: 1,
+            coinCost: parseInt(localStorage.getItem('up_jump_coin'), 10) || 12,
+            becoCost: parseInt(localStorage.getItem('up_jump_beco'), 10) || 1,
+            level: parseInt(localStorage.getItem('up_jump_lvl'), 10) || 0,
+            maxLevel: 4,
+            desc: "Sakrash va qo'sh sakrash balandligini oshiradi",
+            img: createArtDataUrl('ninja', '#eab308', '#fef08a')
+        }
+    ];
+
+    function getUpgradeLevel(id) {
+        var u = upgradeItems.find(function(item) { return item.id === id; });
+        return u ? u.level : 0;
+    }
+
+    function getPlayerSpeed() {
+        return 5.5 + getCurrentNinja().speedBonus + getUpgradeLevel('up_speed') * 0.65;
+    }
+
+    function getPlayerJump() {
+        return -11.5 + getCurrentNinja().jumpBonus - getUpgradeLevel('up_jump') * 0.75;
+    }
+
+    function getDashCooldownMax() {
+        return Math.max(55, 140 - getUpgradeLevel('up_speed') * 20);
+    }
+
+    function getShurikenCooldownMax() {
+        return Math.max(8, 24 - getUpgradeLevel('up_shuriken') * 4);
+    }
+
+    function getShurikenSpeed() {
+        return 10.5 + getUpgradeLevel('up_shuriken') * 2.2;
+    }
+
+    var seasonCounts = [5, 10, 10, 15, 15, 20, 20, 25, 25, 30];
+
+    function getGlobalId(season, lvlIdx) {
+        var total = 0;
+        for (var i = 0; i < season - 1; i++) {
+            total += seasonCounts[i];
+        }
+        return total + lvlIdx;
+    }
+
+    function updateMainMenuUI() {
+        var activeSeasonIdx = Math.min(seasonsMeta.length, Math.max(1, savedMaxSeason));
+        var meta = seasonsMeta[activeSeasonIdx - 1];
+        cycleStatusText.innerText = getRemainingDaysText();
+        menuCoins.innerText = "🪙 " + totalGlobalCoins;
+        menuBeco.innerText = "📜 " + totalGlobalBeco;
+        menuActiveNinja.innerText = "🥷 " + getCurrentNinja().name;
+        mainSeasonImg.src = meta.img;
+        mainSeasonLabel.innerText = meta.name;
+        shopWalletText.innerText = "📜 Beco: " + totalGlobalBeco + "  |  🪙 Oltin: " + totalGlobalCoins;
+        upgradeWalletText.innerText = "🪙 Oltin: " + totalGlobalCoins + "  |  📜 Beco: " + totalGlobalBeco;
+    }
+
+    function saveProgress(clearedSeason, clearedLevel) {
+        var nextGlobal = getGlobalId(clearedSeason, clearedLevel) + 1;
+        if (nextGlobal > savedMaxLevel) {
+            savedMaxLevel = nextGlobal;
+            localStorage.setItem('ninjaMaxUnlockedLevel', savedMaxLevel);
+        }
+
+        var currentSeasonMaxLvl = 0;
+        for (var s = 1; s <= clearedSeason; s++) {
+            currentSeasonMaxLvl += seasonCounts[s - 1];
+        }
+        if (getGlobalId(clearedSeason, clearedLevel) >= currentSeasonMaxLvl && clearedSeason < 10) {
+            if (clearedSeason + 1 > savedMaxSeason) {
+                savedMaxSeason = clearedSeason + 1;
+                localStorage.setItem('ninjaMaxUnlockedSeason', savedMaxSeason);
+            }
+        }
+    }
+
+    var abilityCooldowns = { dash: 0, shuriken: 0, shield: 0 };
+    var activeShieldTimer = 0;
+    var dashBoostTimer = 0;
+
+    function showNotice(msg) {
+        noticeBanner.innerText = msg;
+        noticeBanner.classList.remove('hidden');
+        noticeTimer = 115;
+    }
+
+    function useDash() {
+        if (!isPlaying || abilityCooldowns.dash > 0) return;
+        dashBoostTimer = 28;
+        player.vx = player.dir * (13.5 + getUpgradeLevel('up_speed') * 1.2);
+        player.isAttacking = true;
+        player.attackTimer = 20;
+        abilityCooldowns.dash = getDashCooldownMax();
+        playSound('shuriken');
+    }
+
+    function useShield() {
+        if (!isPlaying || abilityCooldowns.shield > 0) return;
+        activeShieldTimer = 120;
+        abilityCooldowns.shield = Math.max(180, 300 - getUpgradeLevel('up_speed') * 25);
+        playSound('coin');
+    }
+
+    var player = {
+        x: 60, y: 300, w: 32, h: 48,
+        vx: 0, vy: 0, onGround: false, jumpCount: 0, maxJumps: 2,
+        dir: 1, animFrame: 0,
+        isAttacking: false, attackTimer: 0,
+        doubleJumpEffect: 0
+    };
+
+    var shurikens = [];
+    var enemyProjectiles = [];
+    var bossProjectiles = [];
+    var boss = null;
+    var checkpoints = [];
+    var activeCheckpoint = { x: 60, y: 300 };
+    var platforms = [];
+    var pits = [];
+    var coins = [];
+    var becoScrolls = [];
+    var secretCaves = [];
+    var spikes = [];
+    var enemies = [];
+    var goal = { x: 2280, y: 310, w: 45, h: 60 };
+
+    var particles = [];
+    function initParticles(seasonIdx) {
+        particles = [];
+        var type = seasonsMeta[seasonIdx - 1].particle;
+        for (var i = 0; i < 34; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: type === 'star' ? Math.random() * 2 + 1 : Math.random() * 4 + 2,
+                vx: (Math.random() - 0.5) * (type === 'snow' ? 0.9 : 2.1),
+                vy: Math.random() * 1.5 + (type === 'snow' || type === 'fallLeaf' ? 0.8 : -0.6),
+                alpha: Math.random() * 0.6 + 0.3
+            });
+        }
+    }
+
+    function isOverPit(xCenter) {
+        for (var i = 0; i < pits.length; i++) {
+            var p = pits[i];
+            if (xCenter > p.x + 6 && xCenter < p.x + p.w - 6) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function buildLevel(seasonIdx, lvlIdx) {
+        globalLevelId = getGlobalId(seasonIdx, lvlIdx);
+        var isBossLevel = (lvlIdx === seasonCounts[seasonIdx - 1]);
+        worldWidth = isBossLevel ? 1550 : 2500 + lvlIdx * 80;
+        cameraX = 0;
+
+        var baseGroundY = 385;
+        activeCheckpoint = { x: 60, y: baseGroundY - 48 };
+        player.x = 60;
+        player.y = baseGroundY - 48;
+        player.vx = 0;
+        player.vy = 0;
+        player.onGround = false;
+        player.jumpCount = 0;
+        player.isAttacking = false;
+        player.attackTimer = 0;
+        player.doubleJumpEffect = 0;
+
+        shurikens = [];
+        enemyProjectiles = [];
+        bossProjectiles = [];
+        checkpoints = [];
+        platforms = [];
+        pits = [];
+        coins = [];
+        becoScrolls = [];
+        secretCaves = [];
+        spikes = [];
+        enemies = [];
+        boss = null;
+
+        platforms.push({
+            x: 0,
+            y: baseGroundY,
+            w: worldWidth,
+            h: canvas.height - baseGroundY + 40,
+            isGround: true,
+            isBridge: false
+        });
+
+        if (!isBossLevel) {
+            var pitCount = Math.min(5, 2 + Math.floor(lvlIdx / 3));
+            for (var h = 0; h < pitCount; h++) {
+                var hx = 420 + h * ((worldWidth - 760) / pitCount);
+                pits.push({
+                    x: hx,
+                    y: baseGroundY,
+                    w: 64,
+                    h: canvas.height - baseGroundY + 40
+                });
+            }
+        }
+
+        var platCount = isBossLevel ? 4 : 8;
+        for (var p = 0; p < platCount; p++) {
+            var px = isBossLevel ? (240 + p * 310) : (260 + p * 250);
+            var py = 300 - ((p + lvlIdx) % 3) * 45;
+            platforms.push({
+                x: px,
+                y: py,
+                w: 128,
+                h: 18,
+                isGround: false,
+                isBridge: (p % 2 === 1)
+            });
+        }
+
+        // G'orlar oldindan ko'rinmaydi, matn yozilmaydi; syuriken tekkanda g'or ochiladi va ichida Beco turadi
+        totalBecoInLevel = 3;
+        becoCollected = 0;
+        var caveOffsets = [0.24, 0.54, 0.80];
+        for (var b = 0; b < totalBecoInLevel; b++) {
+            var cx = Math.floor(worldWidth * caveOffsets[b]);
+            var cy = (b === 1) ? 210 : (baseGroundY - 62);
+            var cave = {
+                id: b + 1,
+                x: cx,
+                y: cy,
+                w: 84,
+                h: 62,
+                opened: false,
+                becoCollected: false
             };
+            secretCaves.push(cave);
+
+            becoScrolls.push({
+                x: cave.x + cave.w / 2,
+                y: cave.y + cave.h / 2 + 6,
+                r: 12,
+                collected: false,
+                caveId: cave.id
+            });
         }
 
-        // =========================================================================
-        // QO'SHIMCHA 2: PERSONAJLAR VA GAVDALAR (createFighterRig)
-        // =========================================================================
-        const FIGHTER_GEO = {
-            head: new THREE.SphereGeometry(0.72, 14, 12),
-            bossHead: new THREE.SphereGeometry(0.92, 16, 14),
-            headband: new THREE.CylinderGeometry(0.74, 0.74, 0.26, 14),
-            lowerMask: new THREE.CylinderGeometry(0.73, 0.65, 0.42, 14),
-            ninjaTorso: new THREE.CylinderGeometry(0.56, 0.48, 1.75, 10),
-            enemyTorso: new THREE.BoxGeometry(1.18, 1.75, 0.78),
-            bossTorso: new THREE.BoxGeometry(1.52, 2.15, 1.02),
-            limb: new THREE.CylinderGeometry(0.22, 0.18, 1.15, 8),
-            bossLimb: new THREE.CylinderGeometry(0.29, 0.24, 1.38, 10),
-            cape: new THREE.ConeGeometry(1.25, 2.1, 4),
-            spearShaft: new THREE.CylinderGeometry(0.06, 0.06, 3.6, 6),
-            spearTip: new THREE.ConeGeometry(0.18, 0.55, 6),
-            swordBlade: new THREE.BoxGeometry(0.14, 1.85, 0.05),
-            swordGuard: new THREE.BoxGeometry(0.52, 0.12, 0.16),
-            shurikenStar: new THREE.OctahedronGeometry(0.45, 0)
+        if (!isBossLevel) {
+            [860, 1730].forEach(function(cpX) {
+                checkpoints.push({ x: cpX, y: baseGroundY - 50, w: 28, h: 50, reached: false });
+            });
+        }
+
+        totalCoinsInLevel = 5;
+        coinsCollected = 0;
+        for (var c = 0; c < totalCoinsInLevel; c++) {
+            var coinX = 210 + c * ((worldWidth - 460) / totalCoinsInLevel);
+            var coinY = baseGroundY - 42 - (c % 2) * 58;
+            coins.push({ x: coinX, y: coinY, r: 10, collected: false });
+        }
+
+        var spikeCount = isBossLevel ? 2 : Math.min(6, 2 + Math.floor(lvlIdx / 3));
+        for (var s = 0; s < spikeCount; s++) {
+            var spX = 340 + s * ((worldWidth - 720) / spikeCount);
+            spikes.push({ x: spX, y: baseGroundY - 14, w: 28, h: 14 });
+        }
+
+        var weaponPower = seasonIdx + lvlIdx * 0.35;
+        var enemyCount = isBossLevel ? 1 : Math.min(7, 3 + Math.floor(lvlIdx / 2));
+        var roles = ['spearman', 'swordsman', 'shooter'];
+        for (var e = 0; e < enemyCount; e++) {
+            var ex = 500 + e * ((worldWidth - 780) / enemyCount);
+            var ey = baseGroundY - 46;
+            var eRole = roles[(e + lvlIdx) % roles.length];
+            enemies.push({
+                x: ex,
+                y: ey,
+                w: 32,
+                h: 46,
+                role: eRole,
+                vx: (e % 2 === 0 ? 1.6 : -1.9) * (1 + weaponPower * 0.05),
+                minX: ex - 85,
+                maxX: ex + 85,
+                alive: true,
+                anim: e * 1.4,
+                spearLen: Math.min(48, 22 + weaponPower * 2.2),
+                slashReach: Math.min(46, 24 + weaponPower * 1.8),
+                shootTimer: 55 + (e * 18),
+                shootCooldownMax: Math.max(38, 105 - Math.floor(weaponPower * 5)),
+                projSpeed: Math.min(10.5, 5.2 + weaponPower * 0.42)
+            });
+        }
+
+        goal = { x: worldWidth - 95, y: baseGroundY - 60, w: 45, h: 60 };
+
+        if (isBossLevel) {
+            var sMeta = seasonsMeta[seasonIdx - 1];
+            var maxHp = 8 + seasonIdx * 3;
+            boss = {
+                name: sMeta.bossName,
+                type: sMeta.bossType,
+                x: worldWidth - 220,
+                y: baseGroundY - 76,
+                w: 76,
+                h: 76,
+                vx: -2.4,
+                hp: maxHp,
+                maxHp: maxHp,
+                attackTimer: 90,
+                hitCooldown: 0,
+                wavePhase: 0
+            };
+            bossHint.innerText = "⚔️ BOSS: " + boss.name + " — Qilich (Space/J) yoki Syuriken (E) bilan yenging!";
+            bossHint.classList.remove('hidden');
+        } else {
+            bossHint.classList.add('hidden');
+        }
+
+        initParticles(seasonIdx);
+        updateHud();
+    }
+
+    function updateHud() {
+        hudLevelText.innerText = currentSeason + "-MAVSUM | " + currentLevelIndex + "-BOSQICH";
+        var hearts = "";
+        for (var i = 0; i < lives; i++) hearts += "💖";
+        hudLivesText.innerText = "JONLAR: " + (hearts || "💀");
+        hudCoinText.innerText = "🪙 " + coinsCollected + "/" + totalCoinsInLevel;
+        hudBecoText.innerText = "📜 BECO: " + becoCollected + "/" + totalBecoInLevel;
+    }
+
+    function hideAllScreens() {
+        [mainMenu, seasonMenu, levelMenu, shopScreen, upgradeScreen, winScreen, gameoverScreen].forEach(function(el) {
+            el.classList.add('hidden');
+        });
+    }
+
+    function backToMainMenu() {
+        isPlaying = false;
+        hud.classList.add('hidden');
+        bossHint.classList.add('hidden');
+        noticeBanner.classList.add('hidden');
+        abilityBar.classList.add('hidden');
+        controls.classList.add('hidden');
+        hideAllScreens();
+        updateMainMenuUI();
+        mainMenu.classList.remove('hidden');
+    }
+
+    function openSeasonMenu() {
+        hideAllScreens();
+        seasonGrid.innerHTML = "";
+        seasonsMeta.forEach(function(meta, idx) {
+            var sNum = idx + 1;
+            var unlocked = sNum <= savedMaxSeason;
+            var card = document.createElement('div');
+            card.className = "season-card" + (unlocked ? "" : " locked");
+            card.innerHTML = '<img class="s-img" src="' + meta.img + '" alt="">' +
+                '<div><div class="s-title">' + meta.name + (unlocked ? '' : ' 🔒') + '</div>' +
+                '<div class="s-desc">' + seasonCounts[idx] + ' bosqich • Boss: ' + meta.bossName + '</div></div>';
+            if (unlocked) {
+                card.onclick = function() {
+                    currentSeason = sNum;
+                    openLevelMenu(sNum);
+                };
+            }
+            seasonGrid.appendChild(card);
+        });
+        seasonMenu.classList.remove('hidden');
+    }
+
+    function backToSeasons() {
+        isPlaying = false;
+        hud.classList.add('hidden');
+        bossHint.classList.add('hidden');
+        noticeBanner.classList.add('hidden');
+        abilityBar.classList.add('hidden');
+        controls.classList.add('hidden');
+        openSeasonMenu();
+    }
+
+    function openLevelMenu(seasonNum) {
+        currentSeason = seasonNum;
+        hideAllScreens();
+        levelMenuTitle.innerText = seasonsMeta[seasonNum - 1].name.toUpperCase();
+        levelGrid.innerHTML = "";
+        var count = seasonCounts[seasonNum - 1];
+        for (var l = 1; l <= count; l++) {
+            (function(lvl) {
+                var gId = getGlobalId(seasonNum, lvl);
+                var unlocked = gId <= savedMaxLevel;
+                var isBoss = (lvl === count);
+                var btn = document.createElement('button');
+                btn.type = "button";
+                btn.className = "level-btn" + (unlocked ? "" : " locked") + (isBoss ? " boss-lvl-btn" : "");
+                btn.innerText = isBoss ? ("👑 " + lvl) : lvl;
+                if (unlocked) {
+                    btn.onclick = function() { startLevel(seasonNum, lvl); };
+                } else {
+                    btn.disabled = true;
+                }
+                levelGrid.appendChild(btn);
+            })(l);
+        }
+        levelMenu.classList.remove('hidden');
+    }
+
+    function backToLevelMenu() {
+        isPlaying = false;
+        hud.classList.add('hidden');
+        bossHint.classList.add('hidden');
+        noticeBanner.classList.add('hidden');
+        abilityBar.classList.add('hidden');
+        controls.classList.add('hidden');
+        openLevelMenu(currentSeason);
+    }
+
+    function startLevel(seasonNum, lvlIdx) {
+        currentSeason = seasonNum;
+        currentLevelIndex = lvlIdx;
+        lives = 3;
+        abilityCooldowns = { dash: 0, shuriken: 0, shield: 0 };
+        activeShieldTimer = 0;
+        dashBoostTimer = 0;
+        hideAllScreens();
+        hud.classList.remove('hidden');
+        abilityBar.classList.remove('hidden');
+        controls.classList.remove('hidden');
+        buildLevel(seasonNum, lvlIdx);
+        isPlaying = true;
+    }
+
+    function respawnAtCheckpoint() {
+        lives = 3;
+        player.x = activeCheckpoint.x;
+        player.y = activeCheckpoint.y;
+        player.vx = 0;
+        player.vy = 0;
+        player.jumpCount = 0;
+        enemyProjectiles = [];
+        bossProjectiles = [];
+        hideAllScreens();
+        hud.classList.remove('hidden');
+        abilityBar.classList.remove('hidden');
+        controls.classList.remove('hidden');
+        updateHud();
+        isPlaying = true;
+    }
+
+    function completeLevel() {
+        isPlaying = false;
+        hud.classList.add('hidden');
+        bossHint.classList.add('hidden');
+        noticeBanner.classList.add('hidden');
+        abilityBar.classList.add('hidden');
+        controls.classList.add('hidden');
+        saveProgress(currentSeason, currentLevelIndex);
+
+        var isSeasonEnd = (currentLevelIndex === seasonCounts[currentSeason - 1]);
+        winTitle.innerText = isSeasonEnd ? "MAVSUM BOSHQICHI YENGILDI! 👑" : "BOSQICH YAKUNLANDI!";
+        winDesc.innerText = "Oltinlar: +" + coinsCollected + " | Beco: " + becoCollected + "/" + totalBecoInLevel;
+
+        if (currentSeason === 10 && isSeasonEnd) {
+            nextLevelBtn.classList.add('hidden');
+        } else {
+            nextLevelBtn.classList.remove('hidden');
+        }
+        winScreen.classList.remove('hidden');
+    }
+
+    function nextLevel() {
+        if (currentLevelIndex < seasonCounts[currentSeason - 1]) {
+            startLevel(currentSeason, currentLevelIndex + 1);
+        } else if (currentSeason < 10) {
+            var nextS = currentSeason + 1;
+            if (nextS > savedMaxSeason) {
+                savedMaxSeason = nextS;
+                localStorage.setItem('ninjaMaxUnlockedSeason', savedMaxSeason);
+            }
+            startLevel(nextS, 1);
+        } else {
+            backToMainMenu();
+        }
+    }
+
+    function triggerGameOver(reason) {
+        isPlaying = false;
+        deathReasonText.innerText = reason || "Qurol yoki tuzoqqa uchradingiz!";
+        hud.classList.add('hidden');
+        bossHint.classList.add('hidden');
+        noticeBanner.classList.add('hidden');
+        abilityBar.classList.add('hidden');
+        controls.classList.add('hidden');
+        gameoverScreen.classList.remove('hidden');
+    }
+
+    function openShop() {
+        hideAllScreens();
+        updateMainMenuUI();
+        renderShopItems();
+        shopScreen.classList.remove('hidden');
+    }
+
+    function renderShopItems() {
+        updateMainMenuUI();
+        shopContainer.innerHTML = "";
+        ninjaCharacters.forEach(function(n) {
+            var isEquipped = equippedNinjaId === n.id && n.unlocked;
+            var card = document.createElement('div');
+            card.className = "shop-card" + (n.unlocked ? " owned" : "");
+            var btnLabel = !n.unlocked ? ("📜 " + n.becoCost + " OLISH") : (isEquipped ? "TANLANGAN" : "TANLASH");
+            card.innerHTML = '<img class="shop-img" src="' + n.img + '" alt="">' +
+                '<div style="flex:1;"><div style="font-weight:bold;color:' + n.scarf + ';font-size:0.86rem;">' + n.name + '</div>' +
+                '<div style="font-size:0.68rem;color:#94a3b8;">Tezlik +' + n.speedBonus + ' • Narxi: ' + n.becoCost + ' Beco</div></div>' +
+                '<button type="button" class="btn" style="padding:5px 9px;font-size:0.7rem;margin:0;">' + btnLabel + '</button>';
+
+            card.querySelector('button').onclick = function() {
+                if (!n.unlocked) {
+                    if (totalGlobalBeco >= n.becoCost) {
+                        totalGlobalBeco -= n.becoCost;
+                        localStorage.setItem('ninjaTotalBeco', totalGlobalBeco);
+                        n.unlocked = true;
+                        localStorage.setItem(n.id + '_unlocked', 'true');
+                        equippedNinjaId = n.id;
+                        localStorage.setItem('ninjaEquippedId', n.id);
+                        playSound('coin');
+                        renderShopItems();
+                    } else {
+                        alert("200 ta Beco yetarli emas! G'orlardan Beco yig'ing.");
+                    }
+                } else {
+                    equippedNinjaId = n.id;
+                    localStorage.setItem('ninjaEquippedId', n.id);
+                    playSound('coin');
+                    renderShopItems();
+                }
+            };
+            shopContainer.appendChild(card);
+        });
+    }
+
+    function openUpgrades() {
+        hideAllScreens();
+        updateMainMenuUI();
+        renderUpgradeItems();
+        upgradeScreen.classList.remove('hidden');
+    }
+
+    function renderUpgradeItems() {
+        updateMainMenuUI();
+        upgradeContainer.innerHTML = "";
+        upgradeItems.forEach(function(u) {
+            var isMax = u.level >= u.maxLevel;
+            var card = document.createElement('div');
+            card.className = "shop-card" + (isMax ? " owned" : "");
+            card.innerHTML = '<img class="shop-img" src="' + u.img + '" alt="">' +
+                '<div style="flex:1;"><div style="font-weight:bold;color:#38bdf8;font-size:0.82rem;">' + u.name + ' (' + u.level + '/' + u.maxLevel + ')</div>' +
+                '<div style="font-size:0.68rem;color:#94a3b8;">' + u.desc + '</div></div>' +
+                '<button type="button" class="btn" style="padding:5px 8px;font-size:0.7rem;margin:0;" ' + (isMax ? 'disabled' : '') + '>' + (isMax ? 'MAX' : '🪙' + u.coinCost + ' 📜' + u.becoCost) + '</button>';
+
+            if (!isMax) {
+                card.querySelector('button').onclick = function() {
+                    if (totalGlobalCoins >= u.coinCost && totalGlobalBeco >= u.becoCost) {
+                        totalGlobalCoins -= u.coinCost;
+                        totalGlobalBeco -= u.becoCost;
+                        localStorage.setItem('ninjaTotalCoins', totalGlobalCoins);
+                        localStorage.setItem('ninjaTotalBeco', totalGlobalBeco);
+                        u.level += 1;
+                        localStorage.setItem(u.id + '_lvl', u.level);
+                        u.coinCost = Math.round(u.coinCost * 1.45);
+                        u.becoCost += 1;
+                        localStorage.setItem(u.id + '_coin', u.coinCost);
+                        localStorage.setItem(u.id + '_beco', u.becoCost);
+                        playSound('coin');
+                        renderUpgradeItems();
+                    } else {
+                        alert("Oltin yoki Beco yetarli emas!");
+                    }
+                };
+            }
+            upgradeContainer.appendChild(card);
+        });
+    }
+
+    var keys = {};
+    window.addEventListener('keydown', function(e) {
+        keys[e.code] = true;
+        if (!isPlaying) {
+            if (e.code === 'Enter') {
+                if (!winScreen.classList.contains('hidden') && !nextLevelBtn.classList.contains('hidden')) {
+                    nextLevel();
+                } else if (!gameoverScreen.classList.contains('hidden')) {
+                    respawnAtCheckpoint();
+                }
+            }
+            return;
+        }
+        if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
+            triggerJump();
+        }
+        if (e.code === 'KeyJ' || e.code === 'KeyZ') {
+            triggerSwordAttack();
+        }
+        if (e.code === 'KeyE' || e.code === 'KeyK') {
+            triggerShuriken();
+        }
+        if (e.code === 'KeyF') {
+            useDash();
+        }
+        if (e.code === 'KeyR') {
+            useShield();
+        }
+    });
+
+    window.addEventListener('keyup', function(e) {
+        keys[e.code] = false;
+    });
+
+    function triggerJump() {
+        if (!isPlaying) return;
+        if (player.jumpCount < player.maxJumps) {
+            player.vy = getPlayerJump();
+            player.onGround = false;
+            player.jumpCount++;
+            if (player.jumpCount === 2) player.doubleJumpEffect = 12;
+            playSound('jump');
+        }
+    }
+
+    function triggerSwordAttack() {
+        if (!isPlaying) return;
+        if (!player.isAttacking) {
+            player.isAttacking = true;
+            player.attackTimer = 14;
+            playSound('sword');
+        }
+    }
+
+    function triggerShuriken() {
+        if (!isPlaying || abilityCooldowns.shuriken > 0) return;
+        if (shurikens.length < 6) {
+            shurikens.push({
+                x: player.x + (player.dir > 0 ? player.w : -12),
+                y: player.y + player.h / 2 - 6,
+                vx: player.dir * getShurikenSpeed(),
+                r: 8 + getUpgradeLevel('up_shuriken') * 0.8,
+                rot: 0
+            });
+            abilityCooldowns.shuriken = getShurikenCooldownMax();
+            playSound('shuriken');
+        }
+    }
+
+    function bindHold(btnId, keyCode) {
+        var el = document.getElementById(btnId);
+        if (!el) return;
+        el.addEventListener('pointerdown', function(ev) { ev.preventDefault(); keys[keyCode] = true; });
+        el.addEventListener('pointerup', function(ev) { ev.preventDefault(); keys[keyCode] = false; });
+        el.addEventListener('pointerleave', function() { keys[keyCode] = false; });
+        el.addEventListener('pointercancel', function() { keys[keyCode] = false; });
+    }
+    bindHold('btnLeft', 'ArrowLeft');
+    bindHold('btnRight', 'ArrowRight');
+
+    document.getElementById('btnJump').addEventListener('pointerdown', function(ev) { ev.preventDefault(); triggerJump(); });
+    document.getElementById('btnShuriken').addEventListener('pointerdown', function(ev) { ev.preventDefault(); triggerShuriken(); });
+    document.getElementById('btnDash').addEventListener('pointerdown', function(ev) { ev.preventDefault(); useDash(); });
+
+    function killPlayer(reason, bypassShield) {
+        if (!bypassShield && (activeShieldTimer > 0 || dashBoostTimer > 0)) return;
+        lives = 0;
+        playSound('hit');
+        updateHud();
+        triggerGameOver(reason);
+    }
+
+    function rectsOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function shurikenHitsBox(sh, box) {
+        return sh.x + sh.r > box.x &&
+            sh.x - sh.r < box.x + box.w &&
+            sh.y + sh.r > box.y &&
+            sh.y - sh.r < box.y + box.h;
+    }
+
+    function resetCycleState() {
+        var nowTick = Date.now();
+        clearCycleStorage(nowTick);
+        cycleStart = nowTick;
+        savedMaxLevel = 1;
+        savedMaxSeason = 1;
+        totalGlobalCoins = 0;
+        totalGlobalBeco = 0;
+        equippedNinjaId = 'ninja_starter';
+        ninjaCharacters.forEach(function(n) { n.unlocked = false; });
+        upgradeItems.forEach(function(u) {
+            u.level = 0;
+            u.coinCost = u.baseCoin;
+            u.becoCost = u.baseBeco;
+        });
+        updateMainMenuUI();
+        if (isPlaying) {
+            startLevel(1, 1);
+            showNotice("🔄 7 kunlik sikl yangilandi!");
+        }
+    }
+
+    function update() {
+        animClock += 0.08;
+
+        if (Date.now() - cycleStart >= SEVEN_DAYS_MS) {
+            resetCycleState();
+        }
+
+        if (noticeTimer > 0) {
+            noticeTimer--;
+            if (noticeTimer === 0) noticeBanner.classList.add('hidden');
+        }
+
+        particles.forEach(function(pt) {
+            pt.x += pt.vx;
+            pt.y += pt.vy;
+            if (pt.x < 0) pt.x = canvas.width;
+            if (pt.x > canvas.width) pt.x = 0;
+            if (pt.y > canvas.height) pt.y = 0;
+            if (pt.y < 0) pt.y = canvas.height;
+        });
+
+        if (!isPlaying) return;
+
+        if (abilityCooldowns.dash > 0) abilityCooldowns.dash--;
+        if (abilityCooldowns.shuriken > 0) abilityCooldowns.shuriken--;
+        if (abilityCooldowns.shield > 0) abilityCooldowns.shield--;
+        if (activeShieldTimer > 0) activeShieldTimer--;
+        if (dashBoostTimer > 0) dashBoostTimer--;
+
+        abDash.innerText = abilityCooldowns.dash > 0
+            ? "⚡ Tezlik (F): " + (abilityCooldowns.dash / 60).toFixed(1) + "s"
+            : "⚡ Tezlik (F): Tayyor";
+        abShurikenCd.innerText = abilityCooldowns.shuriken > 0
+            ? "🎯 Syuriken (E): " + (abilityCooldowns.shuriken / 60).toFixed(1) + "s"
+            : "🎯 Syuriken (E): Tayyor";
+        abShield.innerText = abilityCooldowns.shield > 0
+            ? "🛡️ Qalqon (R): " + (abilityCooldowns.shield / 60).toFixed(1) + "s"
+            : "🛡️ Qalqon (R): Tayyor";
+
+        var spd = getPlayerSpeed();
+        if (dashBoostTimer <= 0) {
+            if (keys['ArrowLeft'] || keys['KeyA']) {
+                player.vx = -spd;
+                player.dir = -1;
+            } else if (keys['ArrowRight'] || keys['KeyD']) {
+                player.vx = spd;
+                player.dir = 1;
+            } else {
+                player.vx *= 0.75;
+                if (Math.abs(player.vx) < 0.2) player.vx = 0;
+            }
+        }
+
+        player.vy += 0.55;
+        if (player.vy > 14) player.vy = 14;
+
+        var prevY = player.y;
+        player.x += player.vx;
+        player.y += player.vy;
+
+        if (player.x < 0) player.x = 0;
+        if (player.x + player.w > worldWidth) player.x = worldWidth - player.w;
+
+        var centerX = player.x + player.w / 2;
+        var overPit = isOverPit(centerX);
+
+        player.onGround = false;
+        for (var i = 0; i < platforms.length; i++) {
+            var pl = platforms[i];
+            if (pl.isGround && overPit) continue;
+            if (player.x + player.w > pl.x + 4 && player.x < pl.x + pl.w - 4) {
+                if (player.vy >= 0 && prevY + player.h <= pl.y + 12 && player.y + player.h >= pl.y) {
+                    player.y = pl.y - player.h;
+                    player.vy = 0;
+                    player.onGround = true;
+                    player.jumpCount = 0;
+                }
+            }
+        }
+
+        if (overPit && player.y + player.h > 385 && player.y > canvas.height + 15) {
+            killPlayer("Teshikka tushib ketdingiz! 🕳️", true);
+            return;
+        }
+
+        if (Math.abs(player.vx) > 0.5 && player.onGround) {
+            player.animFrame += 0.25;
+        } else {
+            player.animFrame = 0;
+        }
+
+        if (player.doubleJumpEffect > 0) player.doubleJumpEffect--;
+
+        var swordBox = null;
+        if (player.isAttacking) {
+            player.attackTimer--;
+            swordBox = {
+                x: player.dir > 0 ? player.x + player.w : player.x - 36,
+                y: player.y + 4,
+                w: 36,
+                h: 36
+            };
+            if (player.attackTimer <= 0) player.isAttacking = false;
+        }
+
+        checkpoints.forEach(function(cp) {
+            if (!cp.reached && rectsOverlap(player, cp)) {
+                cp.reached = true;
+                activeCheckpoint = { x: cp.x, y: cp.y - 10 };
+                playSound('coin');
+                showNotice("🚩 Checkpoint bayrog'i saqlandi!");
+            }
+        });
+
+        coins.forEach(function(cn) {
+            if (!cn.collected) {
+                var dx = (player.x + player.w / 2) - cn.x;
+                var dy = (player.y + player.h / 2) - cn.y;
+                if (dx * dx + dy * dy < (cn.r + 20) * (cn.r + 20)) {
+                    cn.collected = true;
+                    coinsCollected++;
+                    totalGlobalCoins++;
+                    localStorage.setItem('ninjaTotalCoins', totalGlobalCoins);
+                    playSound('coin');
+                    updateHud();
+                }
+            }
+        });
+
+        becoScrolls.forEach(function(sc) {
+            var parentCave = secretCaves.find(function(cv) { return cv.id === sc.caveId; });
+            if (!sc.collected && parentCave && parentCave.opened) {
+                var dx = (player.x + player.w / 2) - sc.x;
+                var dy = (player.y + player.h / 2) - sc.y;
+                if (dx * dx + dy * dy < (sc.r + 24) * (sc.r + 24)) {
+                    sc.collected = true;
+                    parentCave.becoCollected = true;
+                    becoCollected++;
+                    totalGlobalBeco++;
+                    localStorage.setItem('ninjaTotalBeco', totalGlobalBeco);
+                    playSound('coin');
+                    updateHud();
+                }
+            }
+        });
+
+        for (var spIdx = 0; spIdx < spikes.length; spIdx++) {
+            var sp = spikes[spIdx];
+            if (rectsOverlap(player, { x: sp.x + 4, y: sp.y + 4, w: sp.w - 8, h: sp.h - 4 })) {
+                killPlayer("Tuzoqqa tushib o'ldingiz! ⚠️");
+                return;
+            }
+        }
+
+        for (var e = 0; e < enemies.length; e++) {
+            var en = enemies[e];
+            if (!en.alive) continue;
+            en.x += en.vx;
+            en.anim += 0.16;
+            if (en.x < en.minX || en.x > en.maxX) en.vx *= -1;
+
+            var dirToP = (player.x + player.w / 2 < en.x + en.w / 2) ? -1 : 1;
+
+            if (en.role === 'spearman') {
+                var spearBox = {
+                    x: dirToP > 0 ? en.x + en.w : en.x - en.spearLen,
+                    y: en.y + 18,
+                    w: en.spearLen,
+                    h: 12
+                };
+                if (rectsOverlap(player, spearBox)) {
+                    killPlayer("Dushman nayzasi tegdi! 🗡️");
+                    return;
+                }
+            } else if (en.role === 'swordsman') {
+                var eSwordBox = {
+                    x: dirToP > 0 ? en.x + en.w : en.x - en.slashReach,
+                    y: en.y + 8,
+                    w: en.slashReach,
+                    h: 28
+                };
+                if (Math.abs(Math.sin(en.anim * 2)) > 0.65 && rectsOverlap(player, eSwordBox)) {
+                    killPlayer("Dushman qilichi tegdi! ⚔️");
+                    return;
+                }
+            } else if (en.role === 'shooter') {
+                en.shootTimer--;
+                if (en.shootTimer <= 0 && Math.abs(player.x - en.x) < 520) {
+                    en.shootTimer = en.shootCooldownMax;
+                    enemyProjectiles.push({
+                        x: en.x + en.w / 2 + dirToP * 14,
+                        y: en.y + 20,
+                        vx: dirToP * en.projSpeed,
+                        r: 6,
+                        rot: 0
+                    });
+                }
+            }
+
+            if (swordBox && rectsOverlap(swordBox, en)) {
+                en.alive = false;
+                playSound('sword');
+                continue;
+            }
+            if (rectsOverlap(player, en)) {
+                if (player.vy > 0 && prevY + player.h <= en.y + 12) {
+                    en.alive = false;
+                    player.vy = -8;
+                    playSound('sword');
+                } else {
+                    killPlayer("Dushman quroli tegdi! ⚔️");
+                    return;
+                }
+            }
+        }
+
+        for (var epIdx = enemyProjectiles.length - 1; epIdx >= 0; epIdx--) {
+            var ep = enemyProjectiles[epIdx];
+            ep.x += ep.vx;
+            ep.rot += 0.35;
+            if (ep.x > player.x && ep.x < player.x + player.w && ep.y > player.y && ep.y < player.y + player.h) {
+                enemyProjectiles.splice(epIdx, 1);
+                killPlayer("Dushman syurikeni tegdi! 🎯");
+                return;
+            }
+            if (ep.x < 0 || ep.x > worldWidth) {
+                enemyProjectiles.splice(epIdx, 1);
+            }
+        }
+
+        var shurikenDmg = 1 + Math.floor(getUpgradeLevel('up_shuriken') / 2);
+        for (var k = shurikens.length - 1; k >= 0; k--) {
+            var sh = shurikens[k];
+            sh.x += sh.vx;
+            sh.rot += 0.35;
+            var hit = false;
+
+            // Syuriken yopiq g'or joyiga tekkanda g'orni ochadi
+            for (var cvIdx = 0; cvIdx < secretCaves.length; cvIdx++) {
+                var cv = secretCaves[cvIdx];
+                if (!cv.opened && shurikenHitsBox(sh, cv)) {
+                    cv.opened = true;
+                    hit = true;
+                    playSound('coin');
+                    break;
+                }
+            }
+
+            if (!hit) {
+                for (var eIdx = 0; eIdx < enemies.length; eIdx++) {
+                    var targetEn = enemies[eIdx];
+                    if (targetEn.alive && sh.x > targetEn.x && sh.x < targetEn.x + targetEn.w && sh.y > targetEn.y && sh.y < targetEn.y + targetEn.h) {
+                        targetEn.alive = false;
+                        hit = true;
+                        playSound('sword');
+                        break;
+                    }
+                }
+            }
+
+            if (!hit && boss && boss.hp > 0) {
+                if (sh.x > boss.x && sh.x < boss.x + boss.w && sh.y > boss.y && sh.y < boss.y + boss.h) {
+                    boss.hp -= shurikenDmg;
+                    boss.hitCooldown = 12;
+                    hit = true;
+                    playSound('sword');
+                }
+            }
+
+            if (hit || sh.x < cameraX - 50 || sh.x > cameraX + canvas.width + 50) {
+                shurikens.splice(k, 1);
+            }
+        }
+
+        if (boss && boss.hp > 0) {
+            if (boss.hitCooldown > 0) boss.hitCooldown--;
+            boss.wavePhase += 0.12;
+            boss.x += boss.vx;
+            if (boss.x < worldWidth - 520) boss.vx = Math.abs(boss.vx);
+            if (boss.x + boss.w > worldWidth - 110) boss.vx = -Math.abs(boss.vx);
+
+            boss.attackTimer--;
+            if (boss.attackTimer <= 0) {
+                boss.attackTimer = 110;
+                var dirToPlayer = (player.x < boss.x) ? -6 : 6;
+                bossProjectiles.push({
+                    x: boss.x + boss.w / 2,
+                    y: boss.y + boss.h / 2,
+                    vx: dirToPlayer,
+                    r: 9,
+                    kind: boss.type
+                });
+            }
+
+            if (swordBox && boss.hitCooldown <= 0 && rectsOverlap(swordBox, boss)) {
+                boss.hp -= 2;
+                boss.hitCooldown = 18;
+                playSound('sword');
+            }
+
+            if (rectsOverlap(player, boss)) {
+                killPlayer("Boss hujumiga uchradingiz! 🐍");
+                return;
+            }
+        }
+
+        for (var bpIdx = bossProjectiles.length - 1; bpIdx >= 0; bpIdx--) {
+            var bp = bossProjectiles[bpIdx];
+            bp.x += bp.vx;
+            if (bp.x > player.x && bp.x < player.x + player.w && bp.y > player.y && bp.y < player.y + player.h) {
+                bossProjectiles.splice(bpIdx, 1);
+                killPlayer("Boss zarbasi tegdi! 💥");
+                return;
+            }
+            if (bp.x < 0 || bp.x > worldWidth) {
+                bossProjectiles.splice(bpIdx, 1);
+            }
+        }
+
+        var bossDefeated = (!boss || boss.hp <= 0);
+        if (bossDefeated && rectsOverlap(player, goal)) {
+            completeLevel();
+            return;
+        }
+
+        var targetCam = player.x - canvas.width * 0.35;
+        if (targetCam < 0) targetCam = 0;
+        if (targetCam > worldWidth - canvas.width) targetCam = Math.max(0, worldWidth - canvas.width);
+        cameraX += (targetCam - cameraX) * 0.12;
+    }
+
+    function drawMountains(meta) {
+        ctx.fillStyle = meta.mountainFar;
+        var farStep = 260;
+        var farOffset = -(cameraX * 0.25) % farStep;
+        for (var x = farOffset - farStep; x < canvas.width + farStep; x += farStep) {
+            ctx.beginPath();
+            ctx.moveTo(x, canvas.height);
+            ctx.lineTo(x + farStep * 0.45, 165);
+            ctx.lineTo(x + farStep * 0.85, 250);
+            ctx.lineTo(x + farStep, canvas.height);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        ctx.fillStyle = meta.mountainNear;
+        var nearStep = 340;
+        var nearOffset = -(cameraX * 0.5) % nearStep;
+        for (var nx = nearOffset - nearStep; nx < canvas.width + nearStep; nx += nearStep) {
+            ctx.beginPath();
+            ctx.moveTo(nx, canvas.height);
+            ctx.lineTo(nx + nearStep * 0.35, 225);
+            ctx.lineTo(nx + nearStep * 0.65, 295);
+            ctx.lineTo(nx + nearStep, canvas.height);
+            ctx.closePath();
+            ctx.fill();
+        }
+    }
+
+    function drawHumanFigure(opts) {
+        var cx = opts.cx;
+        var topY = opts.topY;
+        var dir = opts.dir;
+        var legSwing = opts.legSwing;
+        var armSwing = opts.armSwing;
+        var suitColor = opts.suitColor;
+        var accentColor = opts.accentColor;
+        var skinColor = "#e2b49a";
+
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        var shoulderY = topY + 18;
+        var hipY = topY + 32;
+        var backElbowX = cx - dir * 5 - armSwing * 0.6;
+        var backElbowY = shoulderY + 6;
+        var backHandX = cx - dir * 2 - armSwing;
+        var backHandY = shoulderY + 12;
+
+        ctx.strokeStyle = suitColor;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx, shoulderY);
+        ctx.lineTo(backElbowX, backElbowY);
+        ctx.lineTo(backHandX, backHandY);
+        ctx.stroke();
+
+        ctx.fillStyle = skinColor;
+        ctx.beginPath();
+        ctx.arc(backHandX, backHandY, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        var backKneeX = cx - legSwing * 0.6;
+        var backKneeY = hipY + 8;
+        var backFootX = cx - legSwing;
+        var backFootY = topY + 47;
+
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 2, hipY);
+        ctx.lineTo(backKneeX, backKneeY);
+        ctx.lineTo(backFootX, backFootY);
+        ctx.stroke();
+
+        ctx.fillStyle = suitColor;
+        ctx.beginPath();
+        ctx.moveTo(cx - 8, shoulderY - 2);
+        ctx.quadraticCurveTo(cx, shoulderY - 4, cx + 8, shoulderY - 2);
+        ctx.lineTo(cx + 5.5, hipY);
+        ctx.lineTo(cx - 5.5, hipY);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 5.5, hipY - 1);
+        ctx.lineTo(cx + 5.5, hipY - 1);
+        ctx.stroke();
+
+        var frontKneeX = cx + legSwing * 0.7;
+        var frontKneeY = hipY + 8;
+        var frontFootX = cx + legSwing;
+        var frontFootY = topY + 47;
+
+        ctx.strokeStyle = suitColor;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(cx + 2, hipY);
+        ctx.lineTo(frontKneeX, frontKneeY);
+        ctx.lineTo(frontFootX, frontFootY);
+        ctx.stroke();
+
+        ctx.fillStyle = skinColor;
+        ctx.fillRect(cx - 2.2, topY + 12, 4.4, 5);
+
+        ctx.fillStyle = suitColor;
+        ctx.beginPath();
+        ctx.arc(cx, topY + 7, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = skinColor;
+        ctx.beginPath();
+        ctx.ellipse(cx + dir * 2.5, topY + 7, 4.5, 2.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#020617";
+        ctx.beginPath();
+        ctx.arc(cx + dir * 3.8, topY + 6.8, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(cx - 7.5, topY + 3.5);
+        ctx.lineTo(cx + 7.5, topY + 3.5);
+        ctx.stroke();
+
+        var frontElbowX = opts.frontElbowX !== undefined ? opts.frontElbowX : (cx + dir * 4 + armSwing * 0.5);
+        var frontElbowY = opts.frontElbowY !== undefined ? opts.frontElbowY : (shoulderY + 6);
+        var frontHandX = opts.frontHandX !== undefined ? opts.frontHandX : (cx + dir * 8 + armSwing);
+        var frontHandY = opts.frontHandY !== undefined ? opts.frontHandY : (shoulderY + 10);
+
+        ctx.strokeStyle = suitColor;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx, shoulderY);
+        ctx.lineTo(frontElbowX, frontElbowY);
+        ctx.lineTo(frontHandX, frontHandY);
+        ctx.stroke();
+
+        ctx.fillStyle = skinColor;
+        ctx.beginPath();
+        ctx.arc(frontHandX, frontHandY, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        return { handX: frontHandX, handY: frontHandY };
+    }
+
+    function drawShinobiHero(hero) {
+        var cx = player.x + player.w / 2;
+        var legSwing = Math.sin(player.animFrame) * 7;
+        var armSwing = Math.cos(player.animFrame) * 6;
+        var scarfWave = Math.sin(animClock * 2.2) * 5;
+
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - player.dir * 5, player.y + 32);
+        ctx.lineTo(cx - player.dir * 16, player.y + 10);
+        ctx.stroke();
+
+        ctx.strokeStyle = hero.scarf;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - player.dir * 5, player.y + 11);
+        ctx.quadraticCurveTo(cx - player.dir * 18, player.y + 8 + scarfWave, cx - player.dir * 28, player.y + 14 - scarfWave);
+        ctx.stroke();
+
+        var pose = {
+            cx: cx,
+            topY: player.y,
+            dir: player.dir,
+            legSwing: legSwing,
+            armSwing: armSwing,
+            suitColor: hero.color,
+            accentColor: hero.scarf
         };
 
-        function createFighterRig({ role, weaponType = null, primaryHex, secondaryHex, accentHex, isUser = false }) {
-            const root = new THREE.Group();
-            const bodyPivot = new THREE.Group();
-            root.add(bodyPivot);
+        if (player.isAttacking) {
+            pose.frontElbowX = cx + player.dir * 10;
+            pose.frontElbowY = player.y + 19;
+            pose.frontHandX = cx + player.dir * 18;
+            pose.frontHandY = player.y + 17;
+        }
 
-            const skinMat = new THREE.MeshStandardMaterial({ color: primaryHex, roughness: 0.65 });
-            const gearMat = new THREE.MeshStandardMaterial({ color: secondaryHex, roughness: 0.55 });
-            const accentMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.45 });
+        var hand = drawHumanFigure(pose);
 
-            let leftLeg, rightLeg, leftArm, rightArm;
+        if (player.isAttacking) {
+            ctx.strokeStyle = "#f8fafc";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(hand.handX, hand.handY);
+            ctx.lineTo(hand.handX + player.dir * 26, hand.handY - 10);
+            ctx.stroke();
 
-            if (role === 'hero') {
-                const torso = new THREE.Mesh(FIGHTER_GEO.ninjaTorso, gearMat);
-                torso.position.y = 2.05;
-                torso.castShadow = true;
-
-                const chestTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.57, 0.28, 10), accentMat);
-                chestTrim.position.y = 2.15;
-
-                const head = new THREE.Mesh(FIGHTER_GEO.head, skinMat);
-                head.position.y = 3.55;
-                head.castShadow = true;
-
-                const headband = new THREE.Mesh(FIGHTER_GEO.headband, accentMat);
-                headband.position.y = 3.75;
-
-                const lowerMask = new THREE.Mesh(FIGHTER_GEO.lowerMask, gearMat);
-                lowerMask.position.y = 3.28;
-
-                leftLeg = new THREE.Mesh(FIGHTER_GEO.limb, gearMat);
-                leftLeg.position.set(-0.28, 0.65, 0);
-                rightLeg = new THREE.Mesh(FIGHTER_GEO.limb, accentMat);
-                rightLeg.position.set(0.28, 0.65, 0);
-
-                leftArm = new THREE.Mesh(FIGHTER_GEO.limb, skinMat);
-                leftArm.scale.set(0.78, 0.85, 0.78);
-                leftArm.position.set(-0.76, 2.25, 0);
-
-                rightArm = new THREE.Mesh(FIGHTER_GEO.limb, skinMat);
-                rightArm.scale.set(0.78, 0.85, 0.78);
-                rightArm.position.set(0.76, 2.25, 0);
-
-                bodyPivot.add(torso, chestTrim, head, headband, lowerMask, leftLeg, rightLeg, leftArm, rightArm);
-
-                if (isUser) {
-                    const ring = new THREE.Mesh(
-                        new THREE.RingGeometry(1.15, 1.45, 24),
-                        new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
-                    );
-                    ring.rotation.x = -Math.PI / 2;
-                    ring.position.y = 0.05;
-                    root.add(ring);
-                }
-            } else if (role === 'enemy') {
-                const torso = new THREE.Mesh(FIGHTER_GEO.enemyTorso, gearMat);
-                torso.position.y = 2.05;
-                torso.castShadow = true;
-
-                const shoulderGuard = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.32, 0.92), accentMat);
-                shoulderGuard.position.y = 2.82;
-
-                const head = new THREE.Mesh(FIGHTER_GEO.head, skinMat);
-                head.position.y = 3.55;
-                head.castShadow = true;
-
-                const brow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.18, 0.3), accentMat);
-                brow.position.set(0, 3.66, 0.58);
-
-                leftLeg = new THREE.Mesh(FIGHTER_GEO.limb, gearMat);
-                leftLeg.position.set(-0.32, 0.65, 0);
-                rightLeg = new THREE.Mesh(FIGHTER_GEO.limb, gearMat);
-                rightLeg.position.set(0.32, 0.65, 0);
-
-                leftArm = new THREE.Mesh(FIGHTER_GEO.limb, skinMat);
-                leftArm.scale.set(0.85, 0.9, 0.85);
-                leftArm.position.set(-0.85, 2.2, 0);
-
-                rightArm = new THREE.Mesh(FIGHTER_GEO.limb, skinMat);
-                rightArm.scale.set(0.85, 0.9, 0.85);
-                rightArm.position.set(0.85, 2.2, 0);
-
-                bodyPivot.add(torso, shoulderGuard, head, brow, leftLeg, rightLeg, leftArm, rightArm);
-
-                const weaponGroup = new THREE.Group();
-                if (weaponType === 'spear') {
-                    const shaft = new THREE.Mesh(FIGHTER_GEO.spearShaft, new THREE.MeshStandardMaterial({ color: 0x92400e }));
-                    shaft.rotation.z = Math.PI / 2;
-                    const tip = new THREE.Mesh(FIGHTER_GEO.spearTip, new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.25 }));
-                    tip.rotation.z = -Math.PI / 2;
-                    tip.position.x = 1.95;
-                    weaponGroup.add(shaft, tip);
-                    weaponGroup.position.set(0.85, 2.35, 0.55);
-                } else if (weaponType === 'sword') {
-                    const blade = new THREE.Mesh(FIGHTER_GEO.swordBlade, new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.8, roughness: 0.2 }));
-                    blade.rotation.z = -0.55;
-                    blade.position.y = 0.85;
-                    const guard = new THREE.Mesh(FIGHTER_GEO.swordGuard, accentMat);
-                    weaponGroup.add(blade, guard);
-                    weaponGroup.position.set(0.95, 2.15, 0.45);
-                } else if (weaponType === 'shuriken') {
-                    const star = new THREE.Mesh(FIGHTER_GEO.shurikenStar, new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.75, roughness: 0.25 }));
-                    star.scale.set(1.2, 1.2, 0.25);
-                    weaponGroup.add(star);
-                    weaponGroup.position.set(0, 2.15, 0.62);
-                }
-                bodyPivot.add(weaponGroup);
+            ctx.strokeStyle = hero.slash;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            if (player.dir > 0) {
+                ctx.arc(hand.handX + 2, hand.handY, 22, -0.95, 0.85);
             } else {
-                const torso = new THREE.Mesh(FIGHTER_GEO.bossTorso, gearMat);
-                torso.position.y = 2.45;
-                torso.castShadow = true;
-
-                const cape = new THREE.Mesh(FIGHTER_GEO.cape, accentMat);
-                cape.position.set(0, 2.35, -0.58);
-                cape.rotation.x = 0.22;
-
-                const head = new THREE.Mesh(FIGHTER_GEO.bossHead, skinMat);
-                head.position.y = 4.25;
-                head.castShadow = true;
-
-                const crownBand = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.34, 16), accentMat);
-                crownBand.position.y = 4.55;
-
-                leftLeg = new THREE.Mesh(FIGHTER_GEO.bossLimb, gearMat);
-                leftLeg.position.set(-0.45, 0.78, 0);
-                rightLeg = new THREE.Mesh(FIGHTER_GEO.bossLimb, gearMat);
-                rightLeg.position.set(0.45, 0.78, 0);
-
-                leftArm = new THREE.Mesh(FIGHTER_GEO.bossLimb, skinMat);
-                leftArm.position.set(-1.12, 2.65, 0);
-                rightArm = new THREE.Mesh(FIGHTER_GEO.bossLimb, skinMat);
-                rightArm.position.set(1.12, 2.65, 0);
-
-                bodyPivot.add(cape, torso, head, crownBand, leftLeg, rightLeg, leftArm, rightArm);
+                ctx.arc(hand.handX - 2, hand.handY, 22, Math.PI - 0.85, Math.PI + 0.95);
             }
+            ctx.stroke();
+        }
+    }
 
-            return { root, bodyPivot, leftLeg, rightLeg, leftArm, rightArm };
+    function drawEnemyByRole(en) {
+        var cx = en.x + en.w / 2;
+        var stride = Math.sin(en.anim) * 6;
+        var armSwing = Math.cos(en.anim) * 5;
+        var dirW = en.vx >= 0 ? 1 : -1;
+
+        var suit = en.role === 'spearman' ? "#991b1b" : (en.role === 'swordsman' ? "#9a3412" : "#312e81");
+        var accent = en.role === 'spearman' ? "#f59e0b" : (en.role === 'swordsman' ? "#fde047" : "#38bdf8");
+
+        var hand = drawHumanFigure({
+            cx: cx,
+            topY: en.y - 2,
+            dir: dirW,
+            legSwing: stride,
+            armSwing: armSwing,
+            suitColor: suit,
+            accentColor: accent,
+            frontElbowX: cx + dirW * 8,
+            frontElbowY: en.y + 19,
+            frontHandX: cx + dirW * 14,
+            frontHandY: en.y + 20
+        });
+
+        if (en.role === 'spearman') {
+            ctx.fillStyle = "#f59e0b";
+            ctx.beginPath();
+            ctx.moveTo(cx - 12, en.y + 3);
+            ctx.lineTo(cx, en.y - 5);
+            ctx.lineTo(cx + 12, en.y + 3);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = "#e2e8f0";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(hand.handX - dirW * 16, hand.handY + 3);
+            ctx.lineTo(hand.handX + dirW * (12 + en.spearLen * 0.65), hand.handY - 2);
+            ctx.stroke();
+        } else if (en.role === 'swordsman') {
+            ctx.strokeStyle = "#fde047";
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.moveTo(hand.handX, hand.handY);
+            ctx.lineTo(hand.handX + dirW * (12 + en.slashReach * 0.55), hand.handY - 12);
+            ctx.stroke();
+        } else {
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(hand.handX + dirW * 3, hand.handY, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function drawSnakeBoss(b) {
+        var hitFlash = b.hitCooldown > 0;
+        var headX = b.vx < 0 ? b.x + 14 : b.x + b.w - 14;
+        var headY = b.y + 24 + Math.sin(b.wavePhase) * 6;
+        var tailDir = b.vx < 0 ? 1 : -1;
+
+        for (var i = 6; i >= 1; i--) {
+            var segX = headX + tailDir * (i * 15);
+            var segY = b.y + 44 + Math.sin(b.wavePhase - i * 0.75) * 12;
+            var segR = Math.max(8, 17 - i * 1.4);
+
+            ctx.fillStyle = hitFlash ? "#ffffff" : (i % 2 === 0 ? "#15803d" : "#166534");
+            ctx.beginPath();
+            ctx.arc(segX, segY, segR, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = hitFlash ? "#ffffff" : "#4ade80";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
         }
 
-        // =========================================================================
-        // 3. ASOSIY 3D SAHNA VA BOSHQARUV
-        // =========================================================================
-        const FIELD_W = 112;
-        const FIELD_H = 74;
+        ctx.fillStyle = hitFlash ? "#ffffff" : "#16a34a";
+        ctx.beginPath();
+        ctx.ellipse(headX, headY, 18, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2;
+        ctx.stroke();
 
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x06140d);
-        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 450);
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        document.getElementById('viewport-3d').appendChild(renderer.domElement);
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(headX - tailDir * 5, headY - 4, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#020617";
+        ctx.fillRect(headX - tailDir * 5 - 1, headY - 6, 2, 4);
 
-        scene.add(new THREE.AmbientLight(0xdbeafe, 0.8));
-        const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
-        dirLight.position.set(35, 65, 30);
-        scene.add(dirLight);
+        var tongueTipX = headX - tailDir * (22 + Math.sin(b.wavePhase * 2) * 4);
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(headX - tailDir * 15, headY + 3);
+        ctx.lineTo(tongueTipX, headY + 3);
+        ctx.lineTo(tongueTipX - tailDir * 4, headY);
+        ctx.moveTo(tongueTipX, headY + 3);
+        ctx.lineTo(tongueTipX - tailDir * 4, headY + 6);
+        ctx.stroke();
+    }
 
-        const turf = new THREE.Mesh(
-            new THREE.PlaneGeometry(FIELD_W + 14, FIELD_H + 14),
-            new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 })
-        );
-        turf.rotation.x = -Math.PI / 2;
-        scene.add(turf);
+    function drawDragonOrShogunBoss(b) {
+        var hitFlash = b.hitCooldown > 0;
+        var cx = b.x + b.w / 2;
+        var bob = Math.sin(b.wavePhase) * 5;
 
-        const ballMesh = new THREE.Mesh(
-            new THREE.SphereGeometry(0.62, 16, 14),
-            new THREE.MeshStandardMaterial({ color: 0xffffff })
-        );
-        ballMesh.position.set(0, 0.62, 0);
-        scene.add(ballMesh);
+        if (b.type === 'dragon') {
+            ctx.fillStyle = hitFlash ? "#ffffff" : "#991b1b";
+            ctx.beginPath();
+            ctx.moveTo(cx - 10, b.y + 30 + bob);
+            ctx.lineTo(cx - 38, b.y + 4 + bob);
+            ctx.lineTo(cx - 6, b.y + 22 + bob);
+            ctx.closePath();
+            ctx.fill();
 
-        let currentStage = 1;
-        let camMode = 'horiz';
-        const fighters = [];
+            ctx.fillStyle = hitFlash ? "#ffffff" : "#dc2626";
+            ctx.beginPath();
+            ctx.ellipse(cx, b.y + 42 + bob, 22, 24, 0, 0, Math.PI * 2);
+            ctx.fill();
 
-        function spawnSquads() {
-            while (fighters.length) scene.remove(fighters.pop().rig.root);
-            const cfg = getStageWeaponConfig(currentStage);
+            ctx.fillStyle = hitFlash ? "#ffffff" : "#ef4444";
+            ctx.beginPath();
+            ctx.arc(cx, b.y + 16 + bob, 16, 0, Math.PI * 2);
+            ctx.fill();
 
-            for (let i = 0; i < 11; i++) {
-                const rig = createFighterRig({
-                    role: 'hero',
-                    primaryHex: '#f1c27d',
-                    secondaryHex: i === 0 ? '#f59e0b' : '#16a34a',
-                    accentHex: '#4ade80',
-                    isUser: i === 1
-                });
-                rig.root.position.set(-10 - (i % 5) * 8, 0, (i - 5) * 6);
-                rig.bodyPivot.rotation.y = Math.PI / 2;
-                scene.add(rig.root);
-                fighters.push({ team: 'home', rig });
-            }
-
-            let bossPlaced = 0;
-            for (let j = 0; j < 11; j++) {
-                const isBoss = j !== 0 && bossPlaced < cfg.bossCount && j >= 9;
-                if (isBoss) bossPlaced++;
-                const weaponType = j !== 0 && !isBoss ? cfg.allowedWeapons[j % cfg.allowedWeapons.length] : null;
-                const rig = createFighterRig({
-                    role: isBoss ? 'boss' : 'enemy',
-                    weaponType,
-                    primaryHex: isBoss ? '#eab308' : '#e2e8f0',
-                    secondaryHex: isBoss ? '#450a0a' : '#7f1d1d',
-                    accentHex: isBoss ? '#facc15' : '#ef4444'
-                });
-                rig.root.position.set(10 + (j % 5) * 8, 0, (j - 5) * 6);
-                rig.bodyPivot.rotation.y = -Math.PI / 2;
-                scene.add(rig.root);
-                fighters.push({ team: 'away', rig });
-            }
-
-            document.getElementById('pre-play-title').textContent = `${currentStage}-BOSQICH • 1-MAVSUM`;
-            document.getElementById('pre-play-desc').textContent = cfg.tierLabel;
+            ctx.strokeStyle = "#facc15";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx - 8, b.y + 5 + bob);
+            ctx.lineTo(cx - 16, b.y - 8 + bob);
+            ctx.moveTo(cx + 8, b.y + 5 + bob);
+            ctx.lineTo(cx + 16, b.y - 8 + bob);
+            ctx.stroke();
+        } else {
+            drawHumanFigure({
+                cx: cx,
+                topY: b.y + 16 + bob,
+                dir: b.vx >= 0 ? 1 : -1,
+                legSwing: Math.sin(b.wavePhase) * 6,
+                armSwing: Math.cos(b.wavePhase) * 6,
+                suitColor: hitFlash ? "#ffffff" : "#7f1d1d",
+                accentColor: "#facc15"
+            });
         }
+    }
 
-        function animate() {
-            requestAnimationFrame(animate);
-            if (camMode === 'vert') {
-                camera.position.set(48, 38, 0);
-            } else if (camMode === 'top') {
-                camera.position.set(0, 84, 4);
-            } else if (camMode === 'low') {
-                camera.position.set(0, 12, 54);
+    function draw() {
+        var meta = seasonsMeta[currentSeason - 1] || seasonsMeta[0];
+        var grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, meta.bg1);
+        grad.addColorStop(1, meta.bg2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "rgba(254, 249, 195, 0.15)";
+        ctx.beginPath();
+        ctx.arc(680, 82, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawMountains(meta);
+
+        particles.forEach(function(pt) {
+            ctx.fillStyle = "rgba(255, 255, 255, " + pt.alpha + ")";
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        ctx.save();
+        ctx.translate(-cameraX, 0);
+
+        // Faqat syuriken tekkanda ochiladigan g'orlar (oldindan ko'rinmaydi, matn yo'q)
+        secretCaves.forEach(function(cv) {
+            if (!cv.opened) return;
+            ctx.fillStyle = "rgba(2, 6, 23, 0.92)";
+            ctx.beginPath();
+            ctx.roundRect(cv.x, cv.y, cv.w, cv.h, [20, 20, 4, 4]);
+            ctx.fill();
+            ctx.strokeStyle = "#facc15";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        });
+
+        platforms.forEach(function(pl) {
+            if (pl.isBridge) {
+                ctx.fillStyle = "#92400e";
+                ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+                ctx.fillStyle = "#f59e0b";
+                for (var bx = pl.x + 6; bx < pl.x + pl.w - 6; bx += 18) {
+                    ctx.fillRect(bx, pl.y, 10, pl.h);
+                }
             } else {
-                camera.position.set(0, 42, 48);
+                ctx.fillStyle = meta.platBody;
+                ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+                ctx.fillStyle = meta.platTop;
+                ctx.fillRect(pl.x, pl.y, pl.w, 6);
             }
-            camera.lookAt(0, 1.5, 0);
-            renderer.render(scene, camera);
+        });
+
+        pits.forEach(function(p) {
+            ctx.fillStyle = "#020617";
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = "#ef4444";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x, p.y + p.h);
+            ctx.moveTo(p.x + p.w, p.y);
+            ctx.lineTo(p.x + p.w, p.y + p.h);
+            ctx.stroke();
+        });
+
+        checkpoints.forEach(function(cp) {
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillRect(cp.x, cp.y, 4, cp.h);
+            ctx.fillStyle = cp.reached ? "#4ade80" : "#facc15";
+            ctx.beginPath();
+            ctx.moveTo(cp.x + 4, cp.y);
+            ctx.lineTo(cp.x + 28, cp.y + 10);
+            ctx.lineTo(cp.x + 4, cp.y + 20);
+            ctx.closePath();
+            ctx.fill();
+        });
+
+        coins.forEach(function(cn) {
+            if (cn.collected) return;
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.arc(cn.x, cn.y, cn.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#fef08a";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        });
+
+        // Beco faqat g'or ochilgach ichida ko'rinadi
+        becoScrolls.forEach(function(sc) {
+            if (sc.collected) return;
+            var parentCave = secretCaves.find(function(cv) { return cv.id === sc.caveId; });
+            if (!parentCave || !parentCave.opened) return;
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(sc.x - 8, sc.y - 10, 16, 20);
+            ctx.strokeStyle = "#fef08a";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(sc.x - 8, sc.y - 10, 16, 20);
+        });
+
+        spikes.forEach(function(sp) {
+            ctx.fillStyle = "#f43f5e";
+            var count = 4;
+            var step = sp.w / count;
+            for (var i = 0; i < count; i++) {
+                ctx.beginPath();
+                ctx.moveTo(sp.x + i * step, sp.y + sp.h);
+                ctx.lineTo(sp.x + i * step + step / 2, sp.y);
+                ctx.lineTo(sp.x + (i + 1) * step, sp.y + sp.h);
+                ctx.closePath();
+                ctx.fill();
+            }
+        });
+
+        var canExit = (!boss || boss.hp <= 0);
+        ctx.fillStyle = canExit ? "#22c55e" : "#64748b";
+        ctx.fillRect(goal.x, goal.y, goal.w, goal.h);
+        ctx.strokeStyle = canExit ? "#bbf7d0" : "#94a3b8";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(goal.x, goal.y, goal.w, goal.h);
+
+        enemies.forEach(function(en) {
+            if (!en.alive) return;
+            drawEnemyByRole(en);
+        });
+
+        enemyProjectiles.forEach(function(ep) {
+            ctx.save();
+            ctx.translate(ep.x, ep.y);
+            ctx.rotate(ep.rot);
+            ctx.fillStyle = "#f43f5e";
+            ctx.fillRect(-ep.r, -2, ep.r * 2, 4);
+            ctx.fillRect(-2, -ep.r, 4, ep.r * 2);
+            ctx.restore();
+        });
+
+        if (boss && boss.hp > 0) {
+            if (boss.type === 'snake') {
+                drawSnakeBoss(boss);
+            } else {
+                drawDragonOrShogunBoss(boss);
+            }
+
+            var hpRatio = Math.max(0, boss.hp / boss.maxHp);
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(boss.x - 10, boss.y - 18, boss.w + 20, 8);
+            ctx.fillStyle = boss.type === 'snake' ? "#22c55e" : "#ef4444";
+            ctx.fillRect(boss.x - 10, boss.y - 18, (boss.w + 20) * hpRatio, 8);
         }
 
-        const splash = document.getElementById('splashScreen');
-        setTimeout(() => {
-            splash.classList.add('fade-out');
-            setTimeout(() => splash.classList.add('hidden'), 260);
-        }, 2000);
-
-        document.getElementById('btn-play-stage').addEventListener('click', () => {
-            currentStage += 1;
-            spawnSquads();
+        bossProjectiles.forEach(function(bp) {
+            ctx.fillStyle = bp.kind === 'snake' ? "#4ade80" : "#fb923c";
+            ctx.beginPath();
+            ctx.arc(bp.x, bp.y, bp.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#fef08a";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
         });
 
-        const camButtons = {
-            horiz: document.getElementById('btn-cam-horiz'),
-            vert: document.getElementById('btn-cam-vert'),
-            top: document.getElementById('btn-cam-top'),
-            low: document.getElementById('btn-cam-low')
-        };
-
-        Object.entries(camButtons).forEach(([mode, btn]) => {
-            btn.addEventListener('click', () => {
-                camMode = mode;
-                Object.values(camButtons).forEach((b) => b.classList.remove('active-view'));
-                btn.classList.add('active-view');
-            });
+        shurikens.forEach(function(sh) {
+            ctx.save();
+            ctx.translate(sh.x, sh.y);
+            ctx.rotate(sh.rot);
+            ctx.fillStyle = "#e2e8f0";
+            ctx.fillRect(-sh.r, -2, sh.r * 2, 4);
+            ctx.fillRect(-2, -sh.r, 4, sh.r * 2);
+            ctx.restore();
         });
 
-        const modalBackdrop = document.getElementById('modal-backdrop');
-        const modalHeading = document.getElementById('modal-heading');
-        const modalBodyText = document.getElementById('modal-body-text');
-        const sections = [
-            'sec-char-select',
-            'sec-profile-custom',
-            'sec-season-map',
-            'sec-season-end',
-            'sec-career-awards',
-            'sec-how-to-play',
-            'sec-nastroyka'
-        ];
+        drawShinobiHero(getCurrentNinja());
 
-        function openModal(title, desc, activeSecId) {
-            modalHeading.textContent = title;
-            modalBodyText.textContent = desc;
-            sections.forEach((id) => {
-                document.getElementById(id).classList.toggle('hidden', id !== activeSecId);
-            });
-            modalBackdrop.classList.remove('hidden');
+        if (activeShieldTimer > 0) {
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(player.x + player.w / 2, player.y + player.h / 2, 32, 0, Math.PI * 2);
+            ctx.stroke();
         }
 
-        document.getElementById('btn-season-map').addEventListener('click', () => {
-            openModal('Mavsum Xaritasi (1–13)', getStageWeaponConfig(currentStage).tierLabel, 'sec-season-map');
-        });
-        document.getElementById('btn-profile-menu').addEventListener('click', () => {
-            openModal('Profil / Ko‘rinish', 'Ninja qahramon va 3D ko‘rinish', 'sec-profile-custom');
-        });
-        document.getElementById('btn-career-info').addEventListener('click', () => {
-            openModal('Oltin To‘p / Sardon', 'Karyera maqomi va statistikasi', 'sec-career-awards');
-        });
-        document.getElementById('btn-how-to-play').addEventListener('click', () => {
-            openModal('Qanday o‘ynaladi', 'Boshqaruv va qoidalar', 'sec-how-to-play');
-        });
-        document.getElementById('btn-nastroyka').addEventListener('click', () => {
-            openModal('Nastroyka', 'O‘yin sozlamalari', 'sec-nastroyka');
-        });
-        document.getElementById('modal-close-btn').addEventListener('click', () => {
-            modalBackdrop.classList.add('hidden');
-        });
-        document.getElementById('modal-primary-btn').addEventListener('click', () => {
-            modalBackdrop.classList.add('hidden');
-        });
+        if (player.doubleJumpEffect > 0) {
+            ctx.strokeStyle = "rgba(250, 204, 21, " + (player.doubleJumpEffect / 12) + ")";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(player.x + player.w / 2, player.y + player.h, 20, 6, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        }
 
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
+        ctx.restore();
+    }
 
-        spawnSquads();
-        animate();
-    })();
-    </script>
+    function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+    }
+
+    updateMainMenuUI();
+    loop();
+
+    // 2 soniyadan so'ng kirish ekranidan asosiy menyuga o'tish
+    setTimeout(function() {
+        splashScreen.classList.add('hidden');
+        mainMenu.classList.remove('hidden');
+        if (cycleJustReset) {
+            showNotice("🔄 7 kunlik sikl yangilandi!");
+        }
+    }, 2000);
+</script>
 </body>
 </html>
